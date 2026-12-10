@@ -178,6 +178,30 @@ export async function updateReading(
   return (await response.json()) as Paper
 }
 
+// 논문의 서지 정보. 태그·읽기 상태·메모 없이 바꿀 때 쓴다
+// @doc: docs/design/AddPaper.md#4-api
+export type PaperInfo = Pick<PaperInput, 'title' | 'authors' | 'item_type' | 'year' | 'venue' | 'doi' | 'url'>
+
+// @doc: docs/design/AddPaper.md#4-api
+export async function updatePaperInfo(paperId: number, info: PaperInfo): Promise<Paper> {
+  const response = await fetch(`/api/papers/${paperId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(info),
+  })
+  if (response.status === 404) {
+    throw new PaperNotFoundError(paperId)
+  }
+  if (response.status === 409) {
+    const body = (await response.json()) as { detail: { paper_id: number } }
+    throw new DuplicatePaperError(body.detail.paper_id)
+  }
+  if (!response.ok) {
+    throw new Error(`정보 저장 실패: ${response.status}`)
+  }
+  return (await response.json()) as Paper
+}
+
 // @doc: docs/design/DriveSync.md#7-화면
 export interface DriveStatus {
   state: 'not_configured' | 'disconnected' | 'idle' | 'syncing' | 'conflict' | 'error'

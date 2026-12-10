@@ -2,9 +2,11 @@
 // @doc: docs/design/LibraryFilter.md#3-화면-상태
 // @doc: docs/design/ReadingStatus.md#3-화면
 // @doc: docs/design/Tags.md#4-화면
+// @doc: docs/design/AddPaper.md#5-화면
 
 import { computed, reactive } from 'vue'
 import {
+  DuplicatePaperError,
   PaperNotFoundError,
   applyTags,
   deletePaper,
@@ -12,8 +14,10 @@ import {
   listPapers,
   renameTag,
   setPaperTags,
+  updatePaperInfo,
   updateReading,
   type Paper,
+  type PaperInfo,
 } from './api'
 import { timeKey } from './labels'
 import { emptyFilter, filterPapers, tagCounts } from './libraryFilter'
@@ -31,8 +35,9 @@ export type SortField = string | ((paper: Paper) => string) | undefined
 // @doc: docs/design/LibraryFilter.md#3-화면-상태
 // @doc: docs/design/ReadingStatus.md#3-화면
 // @doc: docs/design/Tags.md#4-화면
+// @doc: docs/design/AddPaper.md#5-화면
 export function createLibraryState(
-  deps = { listPapers, deletePaper, updateReading, setPaperTags, applyTags, renameTag, deleteTag },
+  deps = { listPapers, deletePaper, updateReading, updatePaperInfo, setPaperTags, applyTags, renameTag, deleteTag },
 ) {
   const state = reactive({
     papers: [] as Paper[],
@@ -118,6 +123,25 @@ export function createLibraryState(
     }
   }
 
+  // 서지 정보를 바꾼다. 성공하면 빈 글자를, 실패하면 보일 오류를 돌려준다
+  async function changeInfo(paper: Paper, info: PaperInfo): Promise<string> {
+    try {
+      const changed = await deps.updatePaperInfo(paper.id, info)
+      state.papers = state.papers.map((item) => (item.id === changed.id ? changed : item))
+      return ''
+    } catch (error) {
+      if (error instanceof PaperNotFoundError) {
+        forget(paper.id)
+        return '서재에 없는 논문입니다.'
+      }
+      if (error instanceof DuplicatePaperError) {
+        const owner = state.papers.find((item) => item.id === error.paperId)
+        return `같은 DOI의 항목이 이미 서재에 있습니다${owner ? `: ${owner.title}` : '.'}`
+      }
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
   function toggleTag(name: string): void {
     const tags = state.filter.tags
     state.filter.tags = tags.includes(name) ? tags.filter((tag) => tag !== name) : [...tags, name]
@@ -195,6 +219,7 @@ export function createLibraryState(
     select,
     remove,
     changeReading,
+    changeInfo,
     toggleTag,
     clearFilter,
     setTags,

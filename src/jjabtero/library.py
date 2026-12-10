@@ -56,11 +56,11 @@ def _strip_or_none(value: str | None) -> str | None:
     return value.strip() or None
 
 
-class PaperData(BaseModel):
-    """논문을 만들거나 고칠 때의 입력.
+class PaperInfo(BaseModel):
+    """논문의 서지 정보(제목, 저자, 항목 종류, 연도, 게재처, DOI, URL) 입력.
 
     @doc: docs/design/Library.md#4-저장-함수
-    @doc: docs/design/Citations.md#2-서재-논문과-openalex-연결
+    @doc: docs/design/AddPaper.md#4-api
     """
 
     title: str
@@ -70,8 +70,6 @@ class PaperData(BaseModel):
     venue: str | None = None
     doi: str | None = None
     url: str | None = None
-    tags: list[str] = []
-    openalex_id: str | None = None
 
     @field_validator("title")
     @classmethod
@@ -86,11 +84,6 @@ class PaperData(BaseModel):
     def _clean_authors(cls, value: list[str]) -> list[str]:
         return [name.strip() for name in value if name.strip()]
 
-    @field_validator("tags")
-    @classmethod
-    def _clean_tags(cls, value: list[str]) -> list[str]:
-        return list(dict.fromkeys(name.strip() for name in value if name.strip()))
-
     @field_validator("item_type")
     @classmethod
     def _check_item_type(cls, value: str) -> str:
@@ -103,6 +96,29 @@ class PaperData(BaseModel):
     def _clean_optional(cls, value: str | None) -> str | None:
         return _strip_or_none(value)
 
+    @field_validator("doi")
+    @classmethod
+    def _clean_doi(cls, value: str | None) -> str | None:
+        value = _strip_or_none(value)
+        return None if value is None else normalize_doi(value)
+
+
+class PaperData(PaperInfo):
+    """논문을 만들거나 고칠 때의 입력. 서지 정보에 태그와 OpenAlex ID를 더한다.
+
+    @doc: docs/design/Library.md#4-저장-함수
+    @doc: docs/design/Citations.md#2-서재-논문과-openalex-연결
+    @doc: docs/design/AddPaper.md#4-api
+    """
+
+    tags: list[str] = []
+    openalex_id: str | None = None
+
+    @field_validator("tags")
+    @classmethod
+    def _clean_tags(cls, value: list[str]) -> list[str]:
+        return list(dict.fromkeys(name.strip() for name in value if name.strip()))
+
     @field_validator("openalex_id")
     @classmethod
     def _clean_openalex_id(cls, value: str | None) -> str | None:
@@ -113,12 +129,6 @@ class PaperData(BaseModel):
             raise ValueError(f"OpenAlex 작업 ID가 아닙니다: {value}")
         return work_id
 
-    @field_validator("doi")
-    @classmethod
-    def _clean_doi(cls, value: str | None) -> str | None:
-        value = _strip_or_none(value)
-        return None if value is None else normalize_doi(value)
-
 
 def _check_doi_free(session: Session, doi: str | None, paper_id: int | None) -> None:
     if doi is None:
@@ -128,15 +138,13 @@ def _check_doi_free(session: Session, doi: str | None, paper_id: int | None) -> 
         raise DuplicateDoiError(doi, owner)
 
 
-def _apply(session: Session, paper: Paper, data: PaperData) -> None:
+def _apply_info(session: Session, paper: Paper, data: PaperInfo) -> None:
     paper.title = data.title
     paper.item_type = data.item_type
     paper.year = data.year
     paper.venue = data.venue
     paper.doi = data.doi
     paper.url = data.url
-    if data.openalex_id is not None:
-        paper.openalex_id = data.openalex_id
     # 같은 이름이 한 입력에 두 번 나와도 저자 행을 하나만 만들도록 이번 호출 안에서 기억한다.
     authors: dict[str, Author] = {}
     for name in data.authors:
@@ -146,6 +154,12 @@ def _apply(session: Session, paper: Paper, data: PaperData) -> None:
         PaperAuthor(position=position, author=authors[name])
         for position, name in enumerate(data.authors)
     ]
+
+
+def _apply(session: Session, paper: Paper, data: PaperData) -> None:
+    _apply_info(session, paper, data)
+    if data.openalex_id is not None:
+        paper.openalex_id = data.openalex_id
     paper.tags = [
         session.scalar(select(Tag).where(Tag.name == name)) or Tag(name=name) for name in data.tags
     ]
@@ -193,6 +207,29 @@ def update_paper(session: Session, paper_id: int, data: PaperData) -> Paper:
     paper.author_links.clear()
     session.flush()
     _apply(session, paper, data)
+    paper.updated_at = datetime.now(UTC)
+    session.commit()
+    return paper
+
+
+def update_info(session: Session, paper_id: int, data: PaperInfo) -> Paper:
+    """논문의 서지 정보만 바꾼다. 태그, 읽기 상태, 메모는 그대로 둔다.
+
+    DOI가 바뀌면 OpenAlex 연결을 비워, 인용 갱신이 새 DOI로 다시 찾게 한다.
+
+    @doc: docs/design/Library.md#4-저장-함수
+    @doc: docs/design/AddPaper.md#4-api
+    """
+    paper = session.get(Paper, paper_id)
+    if paper is None:
+        raise PaperNotFoundError(paper_id)
+    _check_doi_free(session, data.doi, paper_id)
+    if data.doi != paper.doi:
+        paper.openalex_id = None
+    # update_paper와 같이 옛 저자 연결을 먼저 지운다.
+    paper.author_links.clear()
+    session.flush()
+    _apply_info(session, paper, data)
     paper.updated_at = datetime.now(UTC)
     session.commit()
     return paper

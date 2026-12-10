@@ -44,11 +44,11 @@ PDF 정보는 브라우저에서 읽는다. 리더가 이미 쓰는 pdf.js로 �
 | --- | --- |
 | `POST /api/papers` (있음) | 정보를 받아 항목을 만든다. DOI가 겹치면 409와 이미 있는 항목 ID. |
 | `PUT /api/papers/{id}/pdf` (있음) | 본문의 PDF를 그 항목에 붙인다. PDF가 아니면 415, 너무 크면 413. |
-| `PUT /api/papers/{id}` (새로) | 서지 정보(제목, 저자, 연도, 게재처, 항목 종류, DOI, URL)를 바꾼다. 태그, 읽기 상태, 메모는 그대로 둔다. 없으면 404, DOI가 다른 항목과 겹치면 409, 입력이 틀리면 422. |
+| `PUT /api/papers/{id}` (새로, [change_info](../../src/jjabtero/papers_api.py#change_info)) | 서지 정보(제목, 저자, 연도, 게재처, 항목 종류, DOI, URL)를 바꾼다([update_info](../../src/jjabtero/library.py#update_info)). 태그, 읽기 상태, 메모는 그대로 둔다. 없으면 404, DOI가 다른 항목과 겹치면 409, 입력이 틀리면 422. |
 | `GET /api/lookup/doi?doi=<DOI>` (새로) | OpenAlex `GET /works/doi:<DOI>`로 그 DOI의 정보를 검색 결과와 같은 모양으로 돌려준다. 서재에 있으면 그 항목 ID도 담는다. DOI 형식이 아니면 422, 없으면 404, OpenAlex가 실패하면 502. |
 
 - 서지 정보를 바꿀 때 DOI가 바뀌면 OpenAlex 연결(`openalex_id`)을 비워, 인용 갱신이 새 DOI로 다시 찾게 한다. 서재를 바꾸므로 드라이브 올리기를 예약하고 인용 갱신을 깨운다. 만들 때와 같다.
-- 바꾸는 입력은 만드는 입력과 같은 검사(제목 비지 않음, 항목 종류, DOI 정규화)를 쓰되, 태그와 OpenAlex ID는 받지 않는 별도 모양으로 둔다. 바꿀 때 태그가 지워지지 않게 하기 위해서다.
+- 바꾸는 입력은 만드는 입력과 같은 검사(제목 비지 않음, 항목 종류, DOI 정규화)를 쓰되, 태그와 OpenAlex ID는 받지 않는 별도 모양([PaperInfo](../../src/jjabtero/library.py#PaperInfo))으로 둔다. 바꿀 때 태그가 지워지지 않게 하기 위해서다. 만드는 입력 [PaperData](../../src/jjabtero/library.py#PaperData)는 이것을 이어받아 태그와 OpenAlex ID를 더한다.
 - PDF와 함께 넣는 것은 API 하나로 묶지 않고, 화면이 항목을 만든 뒤 PDF를 올린다. 올리기가 본문 전체를 받는 `PUT`이라 여러 부분 양식 처리 의존성이 없기 때문이다([PDF 리더 설계](Reader.md#5-api)). PDF 올리기가 실패하면 화면이 방금 만든 항목을 지우고 오류를 보인다. PDF 없는 항목이 몰래 남지 않게 하기 위해서다.
 
 ## 5. 화면
@@ -60,13 +60,16 @@ PDF 정보는 브라우저에서 읽는다. 리더가 이미 쓰는 pdf.js로 �
   - "DOI로 채우기"는 빈칸만 채운다. 이미 적은 칸은 그대로 둔다. 그 DOI가 서재에 있으면 "이미 서재에 있음"과 그 항목으로 가는 링크를 보인다.
   - "추가"를 누르면 항목을 만들고 PDF를 올린 뒤 창을 닫고, 서재를 새로 고쳐 새 항목을 고른다.
   - 큰 PDF를 올리는 동안 버튼이 돌고 창을 닫지 못한다.
-- 논문 상세의 제목 옆에 "정보 고치기" 버튼을 둔다. 누르면 같은 정보 칸(태그·PDF 없이)을 가진 창이 열리고, "저장"으로 바꾼다.
+- 논문 상세의 항목 종류 옆에 "정보 고치기" 버튼을 둔다. 누르면 같은 정보 칸(태그·PDF 없이)을 가진 창이 열리고, "저장"으로 바꾼다. 입력에 문제가 있으면 저장 버튼이 꺼지고 문제를 창 아래에 보인다. 서버가 거절하면(같은 DOI의 다른 항목 등) 창 안에 오류를 보이고 창을 닫지 않는다.
 - 창의 상태와 동작은 `.vue` 밖의 상태 모듈에 두어 테스트한다([시스템 구조](../Architecture.md#2-디렉터리-구조)).
+  - 정보 칸의 값은 [paperInfoForm 모듈](../../frontend/src/paperInfoForm.ts)의 [PaperInfoForm](../../frontend/src/paperInfoForm.ts#PaperInfoForm)이다(저자는 한 줄에 한 명, 연도는 글자). [emptyForm](../../frontend/src/paperInfoForm.ts#emptyForm), [formFromPaper](../../frontend/src/paperInfoForm.ts#formFromPaper)가 만들고, [formProblem](../../frontend/src/paperInfoForm.ts#formProblem)이 빈 제목, 숫자가 아닌 연도, `10.`으로 시작하지 않는 DOI를 알리며, [infoFromForm](../../frontend/src/paperInfoForm.ts#infoFromForm)이 API 입력 [PaperInfo](../../frontend/src/api.ts#PaperInfo)로 바꾼다. [venueLabel](../../frontend/src/paperInfoForm.ts#venueLabel)은 게재처 칸 이름을 항목 종류에 맞춘다(책 "출판사", 책의 장 "책 제목", 프리프린트·보고서 "게재처·시리즈").
+  - 칸은 `PaperInfoFields.vue`가 그리고, 정보 고치기 창은 `PaperInfoDialog.vue`다. DOI 칸 옆에 다른 버튼을 끼울 자리(`doi` 슬롯)를 둔다.
+  - 저장은 [updatePaperInfo](../../frontend/src/api.ts#updatePaperInfo)(404는 `PaperNotFoundError`, 409는 `DuplicatePaperError`)를 부르는 서재 상태의 `changeInfo`다([createLibraryState](../../frontend/src/libraryState.ts#createLibraryState)). 성공하면 목록의 그 논문을 바꾸고, 실패하면 보일 오류 글을 돌려준다. 없는 논문이면 목록에서 뺀다.
 
 ## 6. 테스트
 
-- 서버: 서지 정보 바꾸기(태그·읽기 상태 유지, DOI가 바뀌면 OpenAlex 연결 비움, 404·409·422), DOI 찾기(가짜 OpenAlex로 성공·없음·실패, 서재에 있는 항목 ID).
-- 화면: PDF 정보에서 제목·저자·DOI 뽑기, 직접 추가 상태(미리 채우기, DOI로 빈칸만 채우기, 만들기 뒤 올리기, 올리기 실패 때 지우기, 409), 정보 고치기 상태.
+- 서버: [test_papers_api](../../tests/test_papers_api.py)가 서지 정보 바꾸기(태그·읽기 상태 유지, DOI가 바뀌면 OpenAlex 연결 비움, 404·409·422)를 확인한다. DOI 찾기(가짜 OpenAlex로 성공·없음·실패, 서재에 있는 항목 ID)는 M9-T4에서 더한다.
+- 화면: [paperInfoForm.test](../../frontend/src/paperInfoForm.test.ts)가 입력 칸 바꾸기와 문제 알리기를, [libraryState.test](../../frontend/src/libraryState.test.ts)가 정보 고치기 상태를, [api.test](../../frontend/src/api.test.ts)가 `updatePaperInfo`를 확인한다. PDF 정보에서 제목·저자·DOI 뽑기, 직접 추가 상태(미리 채우기, DOI로 빈칸만 채우기, 만들기 뒤 올리기, 올리기 실패 때 지우기, 409)는 M9-T3·T4에서 더한다.
 - 브라우저: 스크래치 서재에서 책 PDF를 직접 추가해 목록·상세·리더에 나오는 것과, 정보를 고친 것이 남는 것을 본다.
 
 ## 7. 미결정 사항

@@ -2,9 +2,10 @@
 // @doc: docs/design/LibraryFilter.md#5-테스트
 // @doc: docs/design/ReadingStatus.md#4-테스트
 // @doc: docs/design/Tags.md#6-테스트
+// @doc: docs/design/AddPaper.md#6-테스트
 
 import { describe, expect, it, vi } from 'vitest'
-import { PaperNotFoundError, type Paper } from './api'
+import { DuplicatePaperError, PaperNotFoundError, type Paper } from './api'
 import { SORT_BY_ADDED, SORT_BY_READ, createLibraryState } from './libraryState'
 
 function paper(id: number): Paper {
@@ -31,6 +32,7 @@ function setup(overrides: Partial<Parameters<typeof createLibraryState>[0]> = {}
     listPapers: vi.fn().mockResolvedValue([paper(2), paper(1)]),
     deletePaper: vi.fn().mockResolvedValue(undefined),
     updateReading: vi.fn(async (id: number, update: object) => ({ ...paper(id), ...update })),
+    updatePaperInfo: vi.fn(async (id: number, info: object) => ({ ...paper(id), ...info })),
     setPaperTags: vi.fn(async (id: number, tags: string[]) => ({ ...paper(id), tags: [...tags].sort() })),
     applyTags: vi.fn().mockResolvedValue(1),
     renameTag: vi.fn().mockResolvedValue(1),
@@ -218,5 +220,22 @@ describe('changeReading', () => {
     vi.mocked(deps.listPapers).mockResolvedValue([paper(2)])
     await library.load()
     expect(library.state.checked).toEqual([2])
+  })
+
+  it('서지 정보를 바꾸면 목록의 그 논문을 바꾸고, 실패하면 오류 글을 돌려준다', async () => {
+    const updatePaperInfo = vi.fn(async (id: number, info: object) => ({ ...paper(id), ...info }) as Paper)
+    const { library } = setup({ updatePaperInfo })
+    await library.load()
+    const info = { title: 'New', authors: ['Kim'], item_type: 'book', year: 2020, venue: 'MIT Press', doi: null, url: null }
+    expect(await library.changeInfo(paper(1), info)).toBe('')
+    expect(updatePaperInfo).toHaveBeenCalledWith(1, info)
+    expect(library.state.papers.find((item) => item.id === 1)?.title).toBe('New')
+
+    updatePaperInfo.mockRejectedValueOnce(new DuplicatePaperError(2))
+    expect(await library.changeInfo(paper(1), info)).toContain('이미 서재에 있습니다')
+
+    updatePaperInfo.mockRejectedValueOnce(new PaperNotFoundError(1))
+    expect(await library.changeInfo(paper(1), info)).toBe('서재에 없는 논문입니다.')
+    expect(library.state.papers.map((item) => item.id)).toEqual([2])
   })
 })
