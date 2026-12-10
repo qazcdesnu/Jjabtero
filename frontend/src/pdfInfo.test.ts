@@ -1,7 +1,7 @@
 // @doc: docs/design/AddPaper.md#6-테스트
 
 import { describe, expect, it } from 'vitest'
-import { splitAuthors, titleFrom } from './pdfInfo'
+import { findDoi, splitAuthors, titleFrom } from './pdfInfo'
 
 describe('pdfInfo', () => {
   it('쓸 만한 문서 제목을 쓰고, 파일 이름 같은 제목이면 파일 이름에서 .pdf를 뺀다', () => {
@@ -21,5 +21,11 @@ describe('pdfInfo', () => {
     expect(splitAuthors('Smith, John & Doe, Jane')).toEqual(['Smith, John', 'Doe, Jane'])
     expect(splitAuthors('')).toEqual([])
     expect(splitAuthors(null)).toEqual([])
+  })
+
+  it('글에서 처음 나오는 DOI를 찾고 끝의 문장 부호를 뺀다', () => {
+    expect(findDoi('Available at https://doi.org/10.1093/ije/dyaa213. Accessed')).toBe('10.1093/ije/dyaa213')
+    expect(findDoi('(doi: 10.48550/arXiv.1706.03762), and 10.1/x')).toBe('10.48550/arXiv.1706.03762')
+    expect(findDoi('no identifier here 10.12/short')).toBeNull()
   })
 })

@@ -8,10 +8,11 @@
 
 from pathlib import Path
 
+import httpx2
 import pytest
+from fakes import OPENALEX_BODY, fixed_responses, make_client
 from fastapi.testclient import TestClient
 
-from fakes import fixed_responses, make_client
 from jjabtero.app import create_app
 
 
@@ -239,3 +240,56 @@ def test_change_info_errors(client: TestClient) -> None:
     assert duplicate.status_code == 409
     assert duplicate.json()["detail"]["paper_id"] == first["id"]
     assert client.put(f"/api/papers/{second['id']}", json={"title": " "}).status_code == 422
+
+
+def _doi_web(request: httpx2.Request) -> httpx2.Response:
+    # DOI 찾기의 가짜 OpenAlex. 10.1/found만 있고, 10.1/broken은 서버 오류다.
+    path = request.url.path
+    if path.endswith("/doi:10.1/found"):
+        return httpx2.Response(200, json={**OPENALEX_BODY["results"][0], "doi": "https://doi.org/10.1/FOUND"})
+    if path.endswith("/doi:10.1/broken"):
+        return httpx2.Response(500)
+    return httpx2.Response(404)
+
+
+@pytest.fixture
+def doi_client(tmp_path: Path) -> TestClient:
+    """DOI 찾기용 가짜 OpenAlex를 쓰는 앱의 테스트 클라이언트.
+
+    @doc: docs/design/AddPaper.md#6-테스트
+    """
+    app = create_app(
+        frontend_dist=tmp_path / "missing",
+        db_path=tmp_path / "library.db",
+        http_client=make_client(_doi_web),
+    )
+    return TestClient(app)
+
+
+def test_lookup_doi_returns_openalex_info(doi_client: TestClient) -> None:
+    """DOI의 정보를 검색 결과 모양으로 돌려주고, 서재에 있으면 그 항목 ID를 담는다.
+
+    @doc: docs/design/AddPaper.md#6-테스트
+    """
+    response = doi_client.get("/api/lookup/doi", params={"doi": "https://doi.org/10.1/Found"})
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["title"], body["doi"], body["year"], body["library_paper_id"]) == (
+        "Attention Is All You Need",
+        "10.1/found",
+        2017,
+        None,
+    )
+    paper = doi_client.post("/api/papers", json={"title": "A", "doi": "10.1/found"}).json()
+    again = doi_client.get("/api/lookup/doi", params={"doi": "10.1/found"}).json()
+    assert again["library_paper_id"] == paper["id"]
+
+
+def test_lookup_doi_errors(doi_client: TestClient) -> None:
+    """DOI 형식이 아니면 422, OpenAlex에 없으면 404, OpenAlex가 실패하면 502다.
+
+    @doc: docs/design/AddPaper.md#6-테스트
+    """
+    assert doi_client.get("/api/lookup/doi", params={"doi": "abc"}).status_code == 422
+    assert doi_client.get("/api/lookup/doi", params={"doi": "10.1/none"}).status_code == 404
+    assert doi_client.get("/api/lookup/doi", params={"doi": "10.1/broken"}).status_code == 502

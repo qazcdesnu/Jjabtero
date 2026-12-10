@@ -114,6 +114,23 @@ export async function addPaper(input: PaperInput): Promise<Paper> {
   return (await response.json()) as Paper
 }
 
+// DOI 하나의 정보를 OpenAlex에서 찾는다. 실패하면 서버가 준 이유를 담은 오류를 던진다
+// @doc: docs/design/AddPaper.md#4-api
+export async function lookupDoi(doi: string): Promise<SearchResult> {
+  const response = await fetch(`/api/lookup/doi?${new URLSearchParams({ doi })}`)
+  if (!response.ok) {
+    let detail = ''
+    try {
+      const body = await response.json()
+      detail = typeof body.detail === 'string' ? body.detail : ''
+    } catch {
+      detail = ''
+    }
+    throw new Error(detail || `DOI 찾기 실패: ${response.status}`)
+  }
+  return (await response.json()) as SearchResult
+}
+
 // @doc: docs/design/PaperSearch.md#4-화면
 export function toPaperInput(result: SearchResult, tags: string[]): PaperInput {
   return {

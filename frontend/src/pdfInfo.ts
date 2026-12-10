@@ -6,6 +6,8 @@ export interface PdfInfo {
   title: string
   authors: string[]
   pages: number | null
+  // 앞쪽 두 쪽의 글에서 찾은 DOI
+  doi: string | null
 }
 
 const JUNK_TITLE = /(\.(pdf|docx?|tex|dvi)$)|^microsoft word\s*-|^untitled$/i
@@ -28,7 +30,14 @@ export function splitAuthors(infoAuthor: unknown): string[] {
     .filter((name) => name !== '')
 }
 
-// pdf.js로 문서 정보와 쪽 수를 읽는다. 읽지 못하면 파일 이름만 제목으로 쓴다.
+// 글에서 처음 나오는 DOI를 찾는다. 끝의 마침표, 쉼표, 닫는 괄호는 뺀다
+// @doc: docs/design/AddPaper.md#3-pdf-정보-읽기
+export function findDoi(text: string): string | null {
+  const found = /\b10\.\d{4,9}\/\S+/.exec(text)
+  return found ? found[0].replace(/[.,;:)\]}>'"]+$/, '') : null
+}
+
+// pdf.js로 문서 정보, 쪽 수, 앞쪽 두 쪽의 DOI를 읽는다. 읽지 못하면 파일 이름만 제목으로 쓴다.
 // pdf.js는 여기서 불러, 첫 화면 번들에 넣지 않는다.
 // @doc: docs/design/AddPaper.md#3-pdf-정보-읽기
 export async function readPdfInfo(file: File): Promise<PdfInfo> {
@@ -42,11 +51,21 @@ export async function readPdfInfo(file: File): Promise<PdfInfo> {
     try {
       const pdf = await task.promise
       const { info } = (await pdf.getMetadata()) as { info: Record<string, unknown> }
-      return { title: titleFrom(info?.Title, file.name), authors: splitAuthors(info?.Author), pages: pdf.numPages }
+      let text = ''
+      for (let page = 1; page <= Math.min(2, pdf.numPages); page += 1) {
+        const content = await (await pdf.getPage(page)).getTextContent()
+        text += content.items.map((item) => ('str' in item ? item.str : '')).join(' ') + '\n'
+      }
+      return {
+        title: titleFrom(info?.Title, file.name),
+        authors: splitAuthors(info?.Author),
+        pages: pdf.numPages,
+        doi: findDoi(text),
+      }
     } finally {
       void task.destroy()
     }
   } catch {
-    return { title: titleFrom(null, file.name), authors: [], pages: null }
+    return { title: titleFrom(null, file.name), authors: [], pages: null, doi: null }
   }
 }

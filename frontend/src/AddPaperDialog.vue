@@ -81,7 +81,24 @@ function showDuplicate() {
       <span v-else class="text-surface-500">PDF 없이 정보만 넣어도 됩니다.</span>
     </div>
 
-    <PaperInfoFields v-model="state.form" />
+    <PaperInfoFields v-model="state.form">
+      <template #doi>
+        <Button
+          label="DOI로 채우기"
+          size="small"
+          severity="secondary"
+          outlined
+          class="shrink-0"
+          :disabled="!state.form.doi.trim() || state.saving"
+          :loading="state.lookingUp"
+          @click="add.fillFromDoi()"
+        />
+      </template>
+    </PaperInfoFields>
+    <p v-if="state.lookupMessage" class="mt-2 text-xs text-surface-500">
+      {{ state.lookupMessage }}
+      <Button v-if="duplicate && !state.error" :label="`'${duplicate.title}' 보기`" size="small" text @click="showDuplicate" />
+    </p>
     <div class="mt-2 grid grid-cols-[6rem_1fr] items-center gap-x-3 text-sm">
       <label for="add-tags" class="text-surface-500">태그</label>
       <InputText id="add-tags" v-model="state.tagsText" size="small" placeholder="쉼표로 나눠 적기" fluid />
