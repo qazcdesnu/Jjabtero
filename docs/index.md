@@ -39,6 +39,7 @@
 | [앱 골격 설계](design/AppSkeleton.md) | 백엔드 앱과 실행 명령, 프론트엔드 API 모듈, 상태 확인 | M1-T8 |
 | [서재 데이터 설계](design/Library.md) | 논문 데이터 모델, 데이터베이스 파일과 연결, 마이그레이션, 저장 함수 | M1-T3 |
 | [논문 검색과 추가 설계](design/PaperSearch.md) | OpenAlex·arXiv 검색, 검색·추가 API, 검색 화면 | M1-T4, M1-T10 |
+| [직접 추가 설계](design/AddPaper.md) | 로컬 PDF·직접 입력으로 넣기, 스키마 검토(바꾸지 않음), PDF 정보 읽기, 서지 정보 고치기·DOI 찾기 API, 화면 | M9-T1 |
 | [UI 기반 설계](design/UiLayout.md) | PrimeVue·Tailwind, 테마, 3단 화면 배치 | M1-T10 |
 | [서재 화면 설계](design/LibraryView.md) | 서재 목록·삭제 API, 목록 표와 상세 | M1-T5 |
 | [서재 필터 설계](design/LibraryFilter.md) | 글자·태그·항목 종류·연도 필터, 사이드바 태그 목록 | M1-T6, M1-T7 |
