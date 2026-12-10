@@ -3,6 +3,7 @@
 @doc: docs/design/PaperSearch.md#5-테스트
 @doc: docs/design/LibraryView.md#4-테스트
 @doc: docs/design/ReadingStatus.md#4-테스트
+@doc: docs/design/AddPaper.md#6-테스트
 """
 
 from pathlib import Path
@@ -181,3 +182,60 @@ def test_change_reading_invalid_returns_422(client: TestClient) -> None:
     paper = client.post("/api/papers", json={"title": "A"}).json()
     assert client.patch(f"/api/papers/{paper['id']}", json={"read_status": "done"}).status_code == 422
 
+
+
+def test_change_info_keeps_tags_and_reading(client: TestClient) -> None:
+    """서지 정보를 바꾸면 200과 바뀐 논문을 돌려주고, 태그·읽기 상태·메모는 그대로다.
+
+    @doc: docs/design/AddPaper.md#6-테스트
+    """
+    paper = client.post("/api/papers", json={"title": "Draft", "tags": ["책"]}).json()
+    client.patch(f"/api/papers/{paper['id']}", json={"read_status": "reading", "note": "메모"})
+    info = {
+        "title": " The Book ",
+        "authors": ["Kim", " ", "Lee"],
+        "item_type": "book",
+        "year": 2020,
+        "venue": "MIT Press",
+        "doi": None,
+        "url": None,
+    }
+    response = client.put(f"/api/papers/{paper['id']}", json=info)
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["title"], body["authors"], body["item_type"], body["year"], body["venue"]) == (
+        "The Book",
+        ["Kim", "Lee"],
+        "book",
+        2020,
+        "MIT Press",
+    )
+    assert (body["tags"], body["read_status"], body["note"]) == (["책"], "reading", "메모")
+
+
+def test_change_info_clears_openalex_link_when_doi_changes(client: TestClient) -> None:
+    """DOI가 바뀌면 OpenAlex 연결을 비우고, 그대로면 둔다.
+
+    @doc: docs/design/AddPaper.md#6-테스트
+    """
+    paper = client.post(
+        "/api/papers", json={"title": "A", "doi": "10.1/a", "openalex_id": "W1"}
+    ).json()
+    same = client.put(f"/api/papers/{paper['id']}", json={"title": "A2", "doi": "10.1/A"}).json()
+    assert same["openalex_id"] == "W1"
+    changed = client.put(f"/api/papers/{paper['id']}", json={"title": "A2", "doi": "10.1/b"}).json()
+    assert (changed["doi"], changed["openalex_id"]) == ("10.1/b", None)
+
+
+def test_change_info_errors(client: TestClient) -> None:
+    """없는 ID는 404, 다른 논문의 DOI는 409와 그 논문 ID, 빈 제목은 422다.
+
+    @doc: docs/design/AddPaper.md#6-테스트
+    """
+    first = client.post("/api/papers", json={"title": "A", "doi": "10.1/a"}).json()
+    second = client.post("/api/papers", json={"title": "B"}).json()
+    assert client.put("/api/papers/999", json={"title": "X"}).status_code == 404
+    duplicate = client.put(f"/api/papers/{second['id']}", json={"title": "B", "doi": "10.1/a"})
+    assert duplicate.status_code == 409
+    assert duplicate.json()["detail"]["paper_id"] == first["id"]
+    assert client.put(f"/api/papers/{second['id']}", json={"title": " "}).status_code == 422

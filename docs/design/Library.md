@@ -79,11 +79,12 @@
 - [get_paper](../../src/jjabtero/library.py#get_paper)는 ID로 논문을 찾아 돌려주고, 없으면 `None`을 돌려준다.
 - [list_papers](../../src/jjabtero/library.py#list_papers)는 모든 논문을 최근에 만든 것부터 돌려준다. 검색과 필터는 M1-T6에서 더한다.
 - [update_paper](../../src/jjabtero/library.py#update_paper)는 논문의 모든 서지 항목을 `PaperData`로 바꾸고 `updated_at`을 갱신한다. 저자와 태그도 입력 그대로 바꾼다. 읽기 상태와 메모는 건드리지 않는다.
+- [update_info](../../src/jjabtero/library.py#update_info)는 서지 정보([PaperInfo](../../src/jjabtero/library.py#PaperInfo), `PaperData`에서 태그와 OpenAlex ID를 뺀 모양)만 바꾼다. 태그, 읽기 상태, 메모는 그대로 두고, DOI가 바뀌면 OpenAlex 연결을 비운다([직접 추가 설계](AddPaper.md#4-api)).
 - [delete_paper](../../src/jjabtero/library.py#delete_paper)는 논문을 지운다.
 
 **오류**
 
-- [PaperNotFoundError](../../src/jjabtero/library.py#PaperNotFoundError): `update_paper`, `delete_paper`에 없는 ID를 주었을 때.
+- [PaperNotFoundError](../../src/jjabtero/library.py#PaperNotFoundError): `update_paper`, `update_info`, `delete_paper`에 없는 ID를 주었을 때.
 - [DuplicateDoiError](../../src/jjabtero/library.py#DuplicateDoiError): 다른 논문이 이미 쓰는 DOI로 만들거나 고칠 때. 오류에 그 논문의 ID를 담는다. 데이터베이스는 바뀌지 않는다.
 
 ## 5. 테스트

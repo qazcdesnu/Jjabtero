@@ -7,6 +7,7 @@
 // @doc: docs/design/Citations.md#7-테스트
 // @doc: docs/design/Reader.md#8-테스트
 // @doc: docs/design/PdfVersions.md#7-테스트
+// @doc: docs/design/AddPaper.md#6-테스트
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -24,6 +25,7 @@ import {
   searchPapers,
   toPaperInput,
   updateReading,
+  updatePaperInfo,
   fetchSettings,
   saveSettings,
   fetchCitationStatus,
@@ -213,6 +215,24 @@ describe('updateReading', () => {
 
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 500 })))
     await expect(updateReading(3, { note: 'x' })).rejects.toThrow('500')
+  })
+})
+
+describe('updatePaperInfo', () => {
+  const info = { title: 'B', authors: [], item_type: 'book', year: null, venue: null, doi: null, url: null }
+
+  it('서지 정보를 PUT으로 보내고 바뀐 논문을 돌려준다', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 3, ...info })))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(updatePaperInfo(3, info)).resolves.toMatchObject({ id: 3, title: 'B' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/papers/3', expect.objectContaining({ method: 'PUT', body: JSON.stringify(info) }))
+  })
+
+  it('404는 PaperNotFoundError, 409는 이미 있는 논문 ID를 담은 DuplicatePaperError다', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 404 })))
+    await expect(updatePaperInfo(3, info)).rejects.toBeInstanceOf(PaperNotFoundError)
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: { paper_id: 7 } }), { status: 409 })))
+    await expect(updatePaperInfo(3, info)).rejects.toMatchObject({ paperId: 7 })
   })
 })
 

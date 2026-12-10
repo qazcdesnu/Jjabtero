@@ -2,6 +2,39 @@
 
 이 문서는 끝난 작업의 상세 기록이다. 최신 기록이 맨 위에 온다. 기록 형식은 [작업 관리 규칙](TaskRule.md#5-기록-형식)을 따르며, 할 일 목록은 [로드맵](Roadmap.md)과 [이슈](Issue.md)에 있다. 닫힌 마일스톤의 기록은 [작업 관리 규칙](TaskRule.md#47-완료-기록-보관)에 따라 보관 문서로 옮긴다. 보관 문서: [M0 시작](Done-M0.md), [M1 기본 서재](Done-M1.md), [M2 Render 배포](Done-M2.md), [M4 PDF 리더](Done-M4.md), [M3 인용 기반 연결·추천](Done-M3.md), [M6 리더 인용 미리보기](Done-M6.md), [M7 태그](Done-M7.md), [M8 AI 대화](Done-M8.md). 전체 문서 목록은 [문서 인덱스](index.md)에서 확인한다.
 
+## M9-T2 서지 정보 고치기 API와 논문 상세의 정보 고치기 창
+
+- 시작일: 2026-12-10
+- 완료일: 2026-12-10
+- 근거 문서: [직접 추가 설계](design/AddPaper.md#4-api)
+- 참고 자료: 없음
+
+### 계획
+- 서지 정보만 바꾸는 입력 모양과 저장 함수, `PUT /api/papers/{id}`를 만든다. 태그, 읽기 상태, 메모는 그대로 두고, DOI가 바뀌면 OpenAlex 연결을 비운다.
+- 논문 상세에 "정보 고치기" 창을 둔다. 입력 칸은 직접 추가 창(M9-T3)과 함께 쓰도록 따로 만든다.
+
+### 진행 기록
+- 2026-12-10: 병합되지 않은 가장 최근 브랜치 `m9-t1-add-paper-design`에서 작업 브랜치를 만들었다.
+- 2026-12-10: `PaperData`의 서지 칸과 검사를 `PaperInfo`로 떼어 내고 `PaperData`가 이어받게 했다. 만들기와 `update_paper`의 동작은 그대로다.
+- 2026-12-10: 스크래치 서재(포트 8010)에서 "Draft manuscript" 항목의 정보를 책 "Deep Learning"(저자 세 명, 2016, MIT Press)으로 고쳐, 목록과 상세가 바뀌고 태그가 남는 것을 브라우저로 확인했다. 연도에 글자를 넣으면 저장 버튼이 꺼지고 문제가 보였다. 콘솔 오류는 없었다.
+
+### 결정 사항
+- 게재처 칸 이름은 책 "출판사", 책의 장 "책 제목"에 더해 프리프린트·보고서는 "게재처·시리즈"로 한다. working paper의 시리즈 이름을 적는 곳임을 알리기 위해서다([직접 추가 설계](design/AddPaper.md#5-화면)).
+- 서버가 거절하면 창을 닫지 않고 창 안에 오류를 보인다. 고친 입력을 잃지 않게 하기 위해서다.
+
+### 변경 파일
+- `src/jjabtero/library.py`, `src/jjabtero/papers_api.py`, `tests/test_papers_api.py`
+- `frontend/src/api.ts`, `frontend/src/api.test.ts`, `frontend/src/paperInfoForm.ts`, `frontend/src/paperInfoForm.test.ts`, `frontend/src/libraryState.ts`, `frontend/src/libraryState.test.ts`, `frontend/src/PaperInfoFields.vue`, `frontend/src/PaperInfoDialog.vue`, `frontend/src/PaperDetail.vue`
+- `docs/design/AddPaper.md`, `docs/design/Library.md`, `docs/Roadmap.md`, `docs/Done.md`
+
+### 결과
+- 논문 상세의 "정보 고치기"로 제목, 저자, 항목 종류, 연도, 게재처, DOI, URL을 고칠 수 있다. 검색으로 넣은 논문도 같다.
+
+### 검증
+- `uvx --from git+https://github.com/qazcdesnu/ProjInit@v0.2.0 projinit check`: 통과(pytest 305개, vitest 통과)
+- `npx vue-tsc --noEmit -p tsconfig.app.json`, `npm run build`: 통과
+- 브라우저(스크래치 서재, Playwright, Chrome): 정보 고치기 창, 입력 문제 표시, 저장 뒤 목록·상세 반영 확인
+
 ## M9-T1 직접 추가 설계(추가 방법 범위, 스키마 검토, PDF 정보 읽기, API, 화면)
 
 - 시작일: 2026-12-10

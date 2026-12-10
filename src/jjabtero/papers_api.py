@@ -18,11 +18,13 @@ from sqlalchemy.orm import Session
 from jjabtero.library import (
     DuplicateDoiError,
     PaperData,
+    PaperInfo,
     PaperNotFoundError,
     ReadingUpdate,
     add_paper,
     delete_paper,
     list_papers,
+    update_info,
     update_reading,
 )
 from jjabtero.models import Paper
@@ -166,6 +168,30 @@ def remove_paper(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
     request.app.state.drive.schedule_push()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/papers/{paper_id}")
+def change_info(
+    paper_id: int,
+    info: PaperInfo,
+    request: Request,
+    session: Annotated[Session, Depends(_session)],
+) -> PaperOut:
+    """`PUT /api/papers/{paper_id}`를 처리한다. 서지 정보만 바꾼다.
+
+    @doc: docs/design/AddPaper.md#4-api
+    """
+    try:
+        paper = update_info(session, paper_id, info)
+    except PaperNotFoundError as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
+    except DuplicateDoiError as error:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, {"message": str(error), "paper_id": error.paper_id}
+        ) from error
+    request.app.state.drive.schedule_push()
+    request.app.state.citations.wake()
+    return PaperOut.from_paper(paper)
 
 
 @router.patch("/papers/{paper_id}")

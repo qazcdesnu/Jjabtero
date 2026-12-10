@@ -3,6 +3,7 @@
 <!-- @doc: docs/design/Citations.md#6-api와-화면 -->
 <!-- @doc: docs/design/ReadingStatus.md#3-화면 -->
 <!-- @doc: docs/design/CitationStyles.md#5-복사 -->
+<!-- @doc: docs/design/AddPaper.md#5-화면 -->
 <!-- @doc: docs/design/Tags.md#4-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
@@ -19,6 +20,7 @@ import { ITEM_TYPE_LABELS, READ_STATUSES, formatDateTime } from './labels'
 import { createLibraryState } from './libraryState'
 import CitationLists from './CitationLists.vue'
 import CiteDialog from './CiteDialog.vue'
+import PaperInfoDialog from './PaperInfoDialog.vue'
 import PdfPanel from './PdfPanel.vue'
 
 const props = defineProps<{ library: ReturnType<typeof createLibraryState> }>()
@@ -26,6 +28,7 @@ const emit = defineEmits<{ read: [paper: { id: number; title: string }] }>()
 const paper = computed(() => props.library.selected.value)
 const removing = ref(false)
 const citing = ref(false)
+const editing = ref(false)
 const newTag = ref('')
 
 // 태그를 붙이거나 떼면 바로 저장한다.
@@ -105,7 +108,10 @@ function askRemove(event: Event) {
     <div class="flex flex-col gap-1">
       <div class="flex items-center justify-between gap-2">
         <Tag :value="ITEM_TYPE_LABELS[paper.item_type] ?? paper.item_type" severity="secondary" />
-        <Button icon="pi pi-copy" label="인용" size="small" text @click="citing = true" />
+        <div class="flex items-center">
+          <Button icon="pi pi-pencil" label="정보 고치기" size="small" text @click="editing = true" />
+          <Button icon="pi pi-copy" label="인용" size="small" text @click="citing = true" />
+        </div>
       </div>
       <h2 class="text-lg leading-snug font-semibold">{{ paper.title }}</h2>
       <p class="text-sm text-surface-600 dark:text-surface-300">
@@ -165,6 +171,7 @@ function askRemove(event: Event) {
     </dl>
 
     <CiteDialog v-model:visible="citing" :work="paper" />
+    <PaperInfoDialog v-model:visible="editing" :paper="paper" :library="library" />
 
     <PdfPanel :paper="paper" @changed="library.load()" @read="openPdf" />
 
