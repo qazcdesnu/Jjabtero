@@ -1,6 +1,7 @@
 """외부 논문 검색.
 
 @doc: docs/design/PaperSearch.md#2-검색-결과
+@doc: docs/design/AddPaper.md#4-api
 """
 
 import os
@@ -161,6 +162,22 @@ def search_openalex(client: httpx2.Client, query: str, limit: int, mode: SearchM
     response.raise_for_status()
     results = (_openalex_result(work) for work in response.json().get("results", []))
     return [result for result in results if result is not None]
+
+
+def lookup_doi(client: httpx2.Client, doi: str) -> SearchResult | None:
+    """OpenAlex에서 DOI 하나의 정보를 찾는다. 없으면 `None`이다.
+
+    @doc: docs/design/AddPaper.md#4-api
+    """
+    params = {"select": "id,display_name,doi,publication_year,type,authorships,primary_location"}
+    api_key = os.environ.get("OPENALEX_API_KEY")
+    if api_key:
+        params["api_key"] = api_key
+    response = client.get(f"{OPENALEX_URL}/doi:{doi}", params=params)
+    if response.status_code == 404:
+        return None
+    response.raise_for_status()
+    return _openalex_result(response.json())
 
 
 def _arxiv_query(query: str, mode: SearchMode = "all") -> str:

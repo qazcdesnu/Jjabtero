@@ -2,12 +2,12 @@
 // @doc: docs/design/AddPaper.md#5-화면
 
 import { reactive } from 'vue'
-import { DuplicatePaperError, addPaper, deletePaper, uploadPdf, type Paper } from './api'
-import { emptyForm, formProblem, infoFromForm } from './paperInfoForm'
+import { DuplicatePaperError, addPaper, deletePaper, lookupDoi, uploadPdf, type Paper, type SearchResult } from './api'
+import { emptyForm, formProblem, infoFromForm, type PaperInfoForm } from './paperInfoForm'
 import { readPdfInfo } from './pdfInfo'
 
 // @doc: docs/design/AddPaper.md#5-화면
-export function createAddPaperState(deps = { readPdfInfo, addPaper, uploadPdf, deletePaper }) {
+export function createAddPaperState(deps = { readPdfInfo, addPaper, uploadPdf, deletePaper, lookupDoi }) {
   const state = reactive({
     form: emptyForm(),
     tagsText: '',
@@ -18,7 +18,11 @@ export function createAddPaperState(deps = { readPdfInfo, addPaper, uploadPdf, d
     error: '',
     // 같은 DOI로 이미 서재에 있는 항목
     duplicateId: null as number | null,
+    lookingUp: false,
+    lookupMessage: '',
   })
+  // PDF 정보로 채운 칸의 값. 사용자가 고치지 않은 이 칸은 DOI 정보가 바꿀 수 있다
+  let prefilled: Partial<PaperInfoForm> = {}
   // 늦게 끝난 PDF 읽기가 새로 고른 파일의 정보를 덮지 않게 한다
   let round = 0
 
@@ -33,7 +37,16 @@ export function createAddPaperState(deps = { readPdfInfo, addPaper, uploadPdf, d
       saving: false,
       error: '',
       duplicateId: null,
+      lookingUp: false,
+      lookupMessage: '',
     })
+    prefilled = {}
+  }
+
+  // 비었거나 PDF 정보로 채운 그대로인 칸이면 참이다
+  function open(field: keyof PaperInfoForm): boolean {
+    const value = state.form[field]
+    return !value.trim() || (field === 'item_type' ? value === 'other' : prefilled[field] === value)
   }
 
   // PDF를 고르면 정보를 읽어 빈 제목·저자 칸만 채운다
@@ -47,10 +60,53 @@ export function createAddPaperState(deps = { readPdfInfo, addPaper, uploadPdf, d
       const info = await deps.readPdfInfo(file)
       if (mine !== round) return
       state.pages = info.pages
-      if (!state.form.title.trim()) state.form.title = info.title
-      if (!state.form.authorsText.trim()) state.form.authorsText = info.authors.join('\n')
+      const values: Partial<PaperInfoForm> = { title: info.title, authorsText: info.authors.join('\n'), doi: info.doi ?? '' }
+      for (const [field, value] of Object.entries(values) as [keyof PaperInfoForm, string][]) {
+        if (value && !state.form[field].trim()) {
+          state.form[field] = value
+          prefilled[field] = value
+        }
+      }
     } finally {
       if (mine === round) state.reading = false
+    }
+  }
+
+  // DOI의 정보를 OpenAlex에서 받아 빈칸(PDF 정보로 채운 칸 포함)만 채운다
+  async function fillFromDoi(): Promise<void> {
+    const doi = state.form.doi.trim()
+    if (!doi || state.lookingUp) return
+    state.lookingUp = true
+    state.lookupMessage = ''
+    state.duplicateId = null
+    try {
+      const found: SearchResult = await deps.lookupDoi(doi)
+      const values: Partial<PaperInfoForm> = {
+        title: found.title,
+        authorsText: found.authors.join('\n'),
+        item_type: found.item_type,
+        year: found.year === null ? '' : String(found.year),
+        venue: found.venue ?? '',
+        url: found.url ?? '',
+      }
+      const filled: string[] = []
+      for (const [field, value] of Object.entries(values) as [keyof PaperInfoForm, string][]) {
+        if (value && open(field) && state.form[field] !== value) {
+          state.form[field] = value
+          delete prefilled[field]
+          filled.push(field)
+        }
+      }
+      if (found.library_paper_id !== null) {
+        state.duplicateId = found.library_paper_id
+        state.lookupMessage = '이 DOI의 항목이 이미 서재에 있습니다.'
+      } else {
+        state.lookupMessage = filled.length ? `OpenAlex 정보로 ${filled.length}칸을 채웠습니다.` : '채울 빈칸이 없습니다.'
+      }
+    } catch (error) {
+      state.lookupMessage = error instanceof Error ? error.message : String(error)
+    } finally {
+      state.lookingUp = false
     }
   }
 
@@ -97,5 +153,5 @@ export function createAddPaperState(deps = { readPdfInfo, addPaper, uploadPdf, d
     }
   }
 
-  return { state, reset, pickFile, clearFile, problem, submit }
+  return { state, reset, pickFile, clearFile, fillFromDoi, problem, submit }
 }

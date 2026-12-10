@@ -24,11 +24,19 @@ from jjabtero.library import (
     add_paper,
     delete_paper,
     list_papers,
+    normalize_doi,
     update_info,
     update_reading,
 )
 from jjabtero.models import Paper
-from jjabtero.search import SOURCES, SearchMode, SearchResponse, search_papers
+from jjabtero.search import (
+    SOURCES,
+    SearchMode,
+    SearchResponse,
+    SearchResult,
+    lookup_doi,
+    search_papers,
+)
 
 router = APIRouter(prefix="/api")
 
@@ -124,6 +132,30 @@ def search(
     for result in response.results:
         result.library_paper_id = owners.get(result.doi)
     return response
+
+
+@router.get("/lookup/doi")
+def lookup_by_doi(
+    doi: str,
+    session: Annotated[Session, Depends(_session)],
+    client: Annotated[httpx2.Client, Depends(_http_client)],
+) -> SearchResult:
+    """`GET /api/lookup/doi`를 처리한다. OpenAlex에서 DOI 하나의 정보를 찾는다.
+
+    @doc: docs/design/AddPaper.md#4-api
+    """
+    try:
+        normalized = normalize_doi(doi)
+    except ValueError as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error
+    try:
+        result = lookup_doi(client, normalized)
+    except httpx2.HTTPError as error:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"OpenAlex에서 찾지 못했습니다: {error}") from error
+    if result is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "OpenAlex에 없는 DOI입니다.")
+    result.library_paper_id = session.scalar(select(Paper.id).where(Paper.doi == (result.doi or normalized)))
+    return result
 
 
 @router.post("/papers", status_code=status.HTTP_201_CREATED)
