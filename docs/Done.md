@@ -2,6 +2,38 @@
 
 이 문서는 끝난 작업의 상세 기록이다. 최신 기록이 맨 위에 온다. 기록 형식은 [작업 관리 규칙](TaskRule.md#5-기록-형식)을 따르며, 할 일 목록은 [로드맵](Roadmap.md)과 [이슈](Issue.md)에 있다. 닫힌 마일스톤의 기록은 [작업 관리 규칙](TaskRule.md#47-완료-기록-보관)에 따라 보관 문서로 옮긴다. 보관 문서: [M0 시작](Done-M0.md), [M1 기본 서재](Done-M1.md), [M2 Render 배포](Done-M2.md), [M4 PDF 리더](Done-M4.md), [M3 인용 기반 연결·추천](Done-M3.md), [M6 리더 인용 미리보기](Done-M6.md), [M7 태그](Done-M7.md), [M8 AI 대화](Done-M8.md). 전체 문서 목록은 [문서 인덱스](index.md)에서 확인한다.
 
+## M9-T3 로컬 PDF로 서재에 직접 추가(PDF 정보로 미리 채우기)
+
+- 시작일: 2026-12-10
+- 완료일: 2026-12-10
+- 근거 문서: [직접 추가 설계](design/AddPaper.md#5-화면)
+- 참고 자료: 없음
+
+### 계획
+- 서재 머리에 "직접 추가" 버튼과 창을 둔다. 로컬 PDF를 고르면 pdf.js로 문서 정보(제목, 저자, 쪽 수)를 읽어 빈칸을 채운다.
+- "추가"는 항목을 만든 뒤 PDF를 올리고, 올리기가 실패하면 만든 항목을 지운다. PDF 없이도 넣는다.
+
+### 진행 기록
+- 2026-12-10: 병합되지 않은 가장 최근 브랜치 `m9-t2-edit-paper-info`에서 작업 브랜치를 만들었다.
+- 2026-12-10: pdf.js를 PDF를 고를 때 동적으로 불러, 빌드에서 pdf.js가 따로 떨어진 청크(`pdf-*.js`)에만 들어가고 첫 화면 번들에는 불러오는 코드만 남는 것을 확인했다.
+- 2026-12-10: 스크래치 서재(포트 8010)에서 문서 정보(Title "Causal Inference: What If", Author "Miguel Hernan; James Robins")가 든 3쪽 PDF를 골라, 제목과 저자 두 명이 채워지고 쪽 수가 보이는 것, 책·2020·출판사·태그 두 개로 추가하면 목록·상세·태그 목록에 나오고 리더에서 3쪽이 열리는 것을 브라우저로 확인했다. 콘솔 오류는 없었다.
+
+### 결정 사항
+- PDF 정보는 빈칸만 채운다. 먼저 적은 칸을 PDF 정보가 덮지 않게 하기 위해서다.
+- 태그는 쉼표로 나눠 적는 한 칸으로 받는다. 창 안에서 칩 입력을 따로 두지 않아도 되기 때문이다.
+
+### 변경 파일
+- `frontend/src/pdfInfo.ts`, `frontend/src/pdfInfo.test.ts`, `frontend/src/addPaperState.ts`, `frontend/src/addPaperState.test.ts`, `frontend/src/AddPaperDialog.vue`, `frontend/src/LibraryView.vue`
+- `docs/design/AddPaper.md`, `docs/design/LibraryView.md`, `docs/Roadmap.md`, `docs/Done.md`
+
+### 결과
+- 서재의 "직접 추가"로 로컬 PDF(책, working paper 등)를 고르면 제목·저자가 채워지고, 정보를 고쳐 서재에 넣으면 PDF와 함께 들어가 바로 리더로 읽을 수 있다. PDF 없이 정보만 넣을 수도 있다.
+
+### 검증
+- `uvx --from git+https://github.com/qazcdesnu/ProjInit@v0.2.0 projinit check`: 통과
+- `npx vue-tsc --noEmit -p tsconfig.app.json`, `npm run build`: 통과
+- 브라우저(스크래치 서재, Playwright, Chrome): PDF 고르기와 미리 채우기, 추가, 목록·상세·리더 확인
+
 ## M9-T2 서지 정보 고치기 API와 논문 상세의 정보 고치기 창
 
 - 시작일: 2026-12-10

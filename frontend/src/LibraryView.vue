@@ -2,6 +2,7 @@
 <!-- @doc: docs/design/LibraryFilter.md#4-화면 -->
 <!-- @doc: docs/design/ReadingStatus.md#3-화면 -->
 <!-- @doc: docs/design/Tags.md#4-화면 -->
+<!-- @doc: docs/design/AddPaper.md#5-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
@@ -20,9 +21,11 @@ import type { Paper } from './api'
 import { ITEM_TYPE_LABELS, READ_STATUSES, formatDateTime, formatShortDate, readStatusInfo } from './labels'
 import { isFilterActive } from './libraryFilter'
 import { SORT_BY_ADDED, SORT_BY_READ, createLibraryState } from './libraryState'
+import AddPaperDialog from './AddPaperDialog.vue'
 
 const props = defineProps<{ library: ReturnType<typeof createLibraryState> }>()
 const state = props.library.state
+const adding = ref(false)
 
 const itemTypeOptions = Object.entries(ITEM_TYPE_LABELS).map(([value, label]) => ({ value, label }))
 const filtering = computed(() => isFilterActive(state.filter))
@@ -53,15 +56,18 @@ const selection = computed({
           {{ filtering ? `전체 ${state.papers.length}편 중 ${library.visible.value.length}편` : `${state.papers.length}편` }}
         </span>
       </div>
-      <Button
-        icon="pi pi-refresh"
-        severity="secondary"
-        text
-        rounded
-        aria-label="새로 고침"
-        :loading="state.loading"
-        @click="library.load()"
-      />
+      <div class="flex items-center gap-1">
+        <Button label="직접 추가" icon="pi pi-plus" size="small" severity="secondary" outlined @click="adding = true" />
+        <Button
+          icon="pi pi-refresh"
+          severity="secondary"
+          text
+          rounded
+          aria-label="새로 고침"
+          :loading="state.loading"
+          @click="library.load()"
+        />
+      </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
@@ -148,7 +154,7 @@ const selection = computed({
         <div class="py-8 text-center text-surface-500">
           <template v-if="state.loading">불러오는 중입니다…</template>
           <template v-else-if="state.papers.length > 0">조건에 맞는 논문이 없습니다.</template>
-          <template v-else>서재가 비었습니다. "논문 검색"에서 논문을 넣으세요.</template>
+          <template v-else>서재가 비었습니다. "논문 검색"에서 넣거나 "직접 추가"로 넣으세요.</template>
         </div>
       </template>
       <Column header-style="width: 2.5rem">
@@ -217,6 +223,7 @@ const selection = computed({
       </Column>
 
     </DataTable>
+    <AddPaperDialog v-model:visible="adding" :library="library" />
   </div>
 </template>
 

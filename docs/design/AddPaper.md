@@ -29,12 +29,12 @@
 
 ## 3. PDF 정보 읽기
 
-PDF 정보는 브라우저에서 읽는다. 리더가 이미 쓰는 pdf.js로 읽으므로 서버 의존성을 더하지 않는다. pdf.js는 창을 열 때 불러, 첫 화면 번들을 키우지 않는다([이슈 I11](../Issue.md)).
+PDF 정보는 브라우저에서 읽는다. 리더가 이미 쓰는 pdf.js로 읽으므로 서버 의존성을 더하지 않는다. pdf.js는 PDF를 고를 때 불러, 첫 화면 번들을 키우지 않는다([이슈 I11](../Issue.md)). 읽기는 [readPdfInfo](../../frontend/src/pdfInfo.ts#readPdfInfo)가 맡고 [PdfInfo](../../frontend/src/pdfInfo.ts#PdfInfo)(제목, 저자, 쪽 수)를 돌려준다.
 
-- 제목: PDF 문서 정보의 `Title`. 비었거나 파일 이름 같으면(`.pdf`, `.doc`로 끝나거나 `Microsoft Word -`로 시작) 파일 이름에서 `.pdf`를 뺀 글을 쓴다.
-- 저자: 문서 정보의 `Author`를 `;`, ` and `, `&`로 나눈다. 쉼표는 "성, 이름" 형식과 헷갈려 나누지 않는다.
+- 제목: PDF 문서 정보의 `Title`([titleFrom](../../frontend/src/pdfInfo.ts#titleFrom)). 비었거나 파일 이름 같으면(`.pdf`, `.doc`로 끝나거나 `Microsoft Word -`로 시작) 파일 이름에서 `.pdf`를 뺀 글을 쓴다.
+- 저자: 문서 정보의 `Author`를 `;`, ` and `, `&`로 나눈다([splitAuthors](../../frontend/src/pdfInfo.ts#splitAuthors)). 쉼표는 "성, 이름" 형식과 헷갈려 나누지 않는다.
 - 연도: 채우지 않는다. 문서 정보의 만든 날짜는 출판 연도가 아니기 때문이다.
-- DOI: 앞쪽 두 쪽의 글에서 `10.<숫자 4~9자리>/<공백이 아닌 글>`을 찾아 처음 것을 쓴다. 끝의 마침표, 쉼표, 닫는 괄호는 뺀다.
+- DOI(M9-T4): 앞쪽 두 쪽의 글에서 `10.<숫자 4~9자리>/<공백이 아닌 글>`을 찾아 처음 것을 쓴다. 끝의 마침표, 쉼표, 닫는 괄호는 뺀다.
 - 쪽 수는 보이기만 한다.
 - 읽지 못하는 PDF(암호, 깨진 파일)면 미리 채우지 않고 파일 이름만 제목으로 쓴다. 올리기는 서버가 다시 확인한다.
 
@@ -58,8 +58,10 @@ PDF 정보는 브라우저에서 읽는다. 리더가 이미 쓰는 pdf.js로 �
   - 맨 위에 "PDF 고르기"(PDF 파일만)와 고른 파일 이름·크기·쪽 수, "PDF 빼기".
   - 정보 칸: 제목(필수), 저자(한 줄에 한 명), 연도, 항목 종류(드롭다운, 기본 `그 밖`), 게재처(항목 종류가 책이면 안내 글이 "출판사", 책의 장이면 "책 제목"), DOI와 "DOI로 채우기", URL, 태그.
   - "DOI로 채우기"는 빈칸만 채운다. 이미 적은 칸은 그대로 둔다. 그 DOI가 서재에 있으면 "이미 서재에 있음"과 그 항목으로 가는 링크를 보인다.
+  - PDF를 고르면 빈 제목·저자 칸만 채운다. 이미 적은 칸은 그대로 둔다. 태그는 쉼표로 나눠 적는다.
   - "추가"를 누르면 항목을 만들고 PDF를 올린 뒤 창을 닫고, 서재를 새로 고쳐 새 항목을 고른다.
-  - 큰 PDF를 올리는 동안 버튼이 돌고 창을 닫지 못한다.
+  - 큰 PDF를 올리는 동안 버튼이 돌고 창을 닫지 못한다. PDF 정보를 읽는 동안은 "추가"가 꺼진다.
+  - 창의 상태는 [createAddPaperState](../../frontend/src/addPaperState.ts#createAddPaperState)가 만든다. PDF 읽기, 만들기, 올리기, 지우기를 인자로 받아 테스트에서 가짜로 바꾼다. PDF를 빼거나 다시 고르면, 늦게 끝난 앞의 읽기는 칸을 덮지 않는다. 창은 `AddPaperDialog.vue`다.
 - 논문 상세의 항목 종류 옆에 "정보 고치기" 버튼을 둔다. 누르면 같은 정보 칸(태그·PDF 없이)을 가진 창이 열리고, "저장"으로 바꾼다. 입력에 문제가 있으면 저장 버튼이 꺼지고 문제를 창 아래에 보인다. 서버가 거절하면(같은 DOI의 다른 항목 등) 창 안에 오류를 보이고 창을 닫지 않는다.
 - 창의 상태와 동작은 `.vue` 밖의 상태 모듈에 두어 테스트한다([시스템 구조](../Architecture.md#2-디렉터리-구조)).
   - 정보 칸의 값은 [paperInfoForm 모듈](../../frontend/src/paperInfoForm.ts)의 [PaperInfoForm](../../frontend/src/paperInfoForm.ts#PaperInfoForm)이다(저자는 한 줄에 한 명, 연도는 글자). [emptyForm](../../frontend/src/paperInfoForm.ts#emptyForm), [formFromPaper](../../frontend/src/paperInfoForm.ts#formFromPaper)가 만들고, [formProblem](../../frontend/src/paperInfoForm.ts#formProblem)이 빈 제목, 숫자가 아닌 연도, `10.`으로 시작하지 않는 DOI를 알리며, [infoFromForm](../../frontend/src/paperInfoForm.ts#infoFromForm)이 API 입력 [PaperInfo](../../frontend/src/api.ts#PaperInfo)로 바꾼다. [venueLabel](../../frontend/src/paperInfoForm.ts#venueLabel)은 게재처 칸 이름을 항목 종류에 맞춘다(책 "출판사", 책의 장 "책 제목", 프리프린트·보고서 "게재처·시리즈").
@@ -69,7 +71,7 @@ PDF 정보는 브라우저에서 읽는다. 리더가 이미 쓰는 pdf.js로 �
 ## 6. 테스트
 
 - 서버: [test_papers_api](../../tests/test_papers_api.py)가 서지 정보 바꾸기(태그·읽기 상태 유지, DOI가 바뀌면 OpenAlex 연결 비움, 404·409·422)를 확인한다. DOI 찾기(가짜 OpenAlex로 성공·없음·실패, 서재에 있는 항목 ID)는 M9-T4에서 더한다.
-- 화면: [paperInfoForm.test](../../frontend/src/paperInfoForm.test.ts)가 입력 칸 바꾸기와 문제 알리기를, [libraryState.test](../../frontend/src/libraryState.test.ts)가 정보 고치기 상태를, [api.test](../../frontend/src/api.test.ts)가 `updatePaperInfo`를 확인한다. PDF 정보에서 제목·저자·DOI 뽑기, 직접 추가 상태(미리 채우기, DOI로 빈칸만 채우기, 만들기 뒤 올리기, 올리기 실패 때 지우기, 409)는 M9-T3·T4에서 더한다.
+- 화면: [paperInfoForm.test](../../frontend/src/paperInfoForm.test.ts)가 입력 칸 바꾸기와 문제 알리기를, [libraryState.test](../../frontend/src/libraryState.test.ts)가 정보 고치기 상태를, [api.test](../../frontend/src/api.test.ts)가 `updatePaperInfo`를 확인한다. [pdfInfo.test](../../frontend/src/pdfInfo.test.ts)가 PDF 정보에서 제목·저자 뽑기를, [addPaperState.test](../../frontend/src/addPaperState.test.ts)가 직접 추가 상태(빈칸만 미리 채우기, 늦은 읽기 무시, 만들기 뒤 올리기, PDF 없이 만들기, 올리기 실패 때 지우기, 409)를 확인한다. DOI 뽑기와 DOI로 빈칸만 채우기는 M9-T4에서 더한다.
 - 브라우저: 스크래치 서재에서 책 PDF를 직접 추가해 목록·상세·리더에 나오는 것과, 정보를 고친 것이 남는 것을 본다.
 
 ## 7. 미결정 사항
