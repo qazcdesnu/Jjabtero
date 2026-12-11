@@ -619,8 +619,9 @@ def test_fetched_topic_is_in_every_paper_response(tmp_path: Path) -> None:
     assert app.state.citations.store.rows("fetches")[0]["subfield_id"] == "1702"
 
 
-def test_cache_version_2_is_upgraded_in_place(tmp_path: Path) -> None:
-    """버전 2 캐시는 지우지 않고 학문 열을 더한 뒤 모든 논문을 다시 가져올 대상으로 둔다.
+@pytest.mark.parametrize("version", [2, 3])
+def test_old_cache_version_is_upgraded_in_place(tmp_path: Path, version: int) -> None:
+    """버전 2·3 캐시는 지우지 않고 없는 열을 더한 뒤 모든 논문을 다시 가져올 대상으로 둔다.
 
     @doc: docs/design/LibraryStats.md#7-테스트
     """
@@ -633,11 +634,15 @@ def test_cache_version_2_is_upgraded_in_place(tmp_path: Path) -> None:
     connection.execute('create table "references" (paper varchar, work varchar, primary key (paper, work))')
     connection.execute("insert into fetches values ('W100', '2026-11-14T00:00:00+00:00', '2017-06-12', '2018-06-12', 10, 3)")
     connection.execute("insert into \"references\" values ('W100', 'W1')")
-    connection.execute("pragma user_version = 2")
+    if version == 3:
+        for name in ("field_id", "field", "subfield_id", "subfield"):
+            connection.execute(f"alter table fetches add column {name} varchar")
+    connection.execute(f"pragma user_version = {version}")
     connection.commit()
     connection.close()
     store = CitationStore(path)
     assert [row["work"] for row in store.rows("references")] == ["W1"]
+    assert store.rows("fetches")[0]["cited_by_count"] is None
     assert store.rows("fetches")[0]["fetched_at"] is None
     assert store.stale([A], NOW) == [A]
     assert store.topics({A}) == {A: Topic()}

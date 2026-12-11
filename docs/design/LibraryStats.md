@@ -46,17 +46,32 @@
 
 - 서재 논문의 인용을 가져올 때 이미 부르는 OpenAlex 요청(논문 하나의 `referenced_works`)에 `primary_topic`을 함께 청한다([fetch_citations](../../src/jjabtero/citations.py#fetch_citations)). 새 요청이 늘지 않는다.
 - 대표 주제(`primary_topic`)의 `field`와 `subfield`의 ID와 이름만 인용 캐시의 `fetches` 표에 둔다(`field_id`, `field`, `subfield_id`, `subfield`, [Topic](../../src/jjabtero/citations.py#Topic), [topic_of](../../src/jjabtero/citations.py#topic_of)). ID는 `https://openalex.org/subfields/1702`의 끝 숫자(`1702`)다. 주제 단계 이름과 신뢰 점수는 버린다. `primary_topic`이 없거나 일부만 있으면 없는 칸은 비운다.
-- 인용 캐시 버전([CACHE_VERSION](../../src/jjabtero/citations.py#CACHE_VERSION))을 3으로 올린다. 버전 2 파일은 지우지 않고 네 열을 더한 뒤 모든 서재 논문을 "가져온 적 없음"으로 바꾼다([_upgrade_from_2](../../src/jjabtero/citations.py#_upgrade_from_2)). 다음 갱신 때 모든 서재 논문을 다시 가져와 세부 학문이 채워지고, 그동안에도 그래프와 인용 목록은 옛 데이터로 보인다. 다른 버전 파일은 지금처럼 표를 지우고 다시 만든다.
+- 인용 캐시 버전([CACHE_VERSION](../../src/jjabtero/citations.py#CACHE_VERSION))을 3으로 올린다. 버전 2 파일은 지우지 않고 네 열을 더한 뒤 모든 서재 논문을 "가져온 적 없음"으로 바꾼다([_upgrade_old](../../src/jjabtero/citations.py#_upgrade_old)). 다음 갱신 때 모든 서재 논문을 다시 가져와 세부 학문이 채워지고, 그동안에도 그래프와 인용 목록은 옛 데이터로 보인다. 다른 버전 파일은 지금처럼 표를 지우고 다시 만든다.
 - 인용 캐시는 드라이브에도 올라가므로([인용 데이터 설계](Citations.md#4-저장)), 다른 컴퓨터도 받은 캐시에서 세부 학문을 읽는다.
-- 서재 논문 응답 `PaperOut`에 `field`, `subfield`(이름)를 더해 상세와 세부 학문 거르기에 쓴다. OpenAlex에 연결되지 않았거나 아직 가져오지 않은 논문은 비어 있다. 응답을 만드는 곳마다 인용 캐시에서 그 논문의 학문을 찾아 [PaperOut.from_paper](../../src/jjabtero/papers_api.py#PaperOut.from_paper)에 넘긴다([paper_out](../../src/jjabtero/papers_api.py#paper_out), [CitationStore.topics](../../src/jjabtero/citations.py#CitationStore.topics)). 목록은 한 번에 찾는다([papers_out](../../src/jjabtero/papers_api.py#papers_out)). 캐시 파일이 아직 없으면 학문을 비워 두고 파일을 만들지 않는다([CitationSync.topics](../../src/jjabtero/citations.py#CitationSync.topics)). 시작할 때 드라이브에서 캐시를 받기 전에 빈 파일이 생기면 받기를 건너뛰기 때문이다. 읽기 상태나 태그를 바꾼 응답이 목록의 논문을 바꿀 때 학문이 빠지지 않게 하기 위해서다.
+- 서재 논문 응답 `PaperOut`에 `field`, `subfield`(이름)를 더해 상세와 세부 학문 거르기에 쓴다. OpenAlex에 연결되지 않았거나 아직 가져오지 않은 논문은 비어 있다. 응답을 만드는 곳마다 인용 캐시에서 그 논문의 학문을 찾아 [PaperOut.from_paper](../../src/jjabtero/papers_api.py#PaperOut.from_paper)에 넘긴다([paper_out](../../src/jjabtero/papers_api.py#paper_out), [CitationStore.topics](../../src/jjabtero/citations.py#CitationStore.topics)). 목록은 한 번에 찾는다([papers_out](../../src/jjabtero/papers_api.py#papers_out)). 캐시 파일이 아직 없으면 학문을 비워 두고 파일을 만들지 않는다([CitationSync.topics](../../src/jjabtero/citations.py#CitationSync.topics), [CitationSync.existing_store](../../src/jjabtero/citations.py#CitationSync.existing_store)). 시작할 때 드라이브에서 캐시를 받기 전에 빈 파일이 생기면 받기를 건너뛰기 때문이다. 읽기 상태나 태그를 바꾼 응답이 목록의 논문을 바꿀 때 학문이 빠지지 않게 하기 위해서다.
 - 상세([PaperDetail](../../frontend/src/PaperDetail.vue))의 게재처 아래에 "분야"를 "학문 › 세부 학문"으로 보여 준다. 모르면 "—"다.
 - 서재 필터에 세부 학문 조건 `subfields`를 더한다([서재 필터 설계](LibraryFilter.md#2-필터-조건)). 필터 줄에 서재 논문에 있는 세부 학문을 고르는 칸을 둔다.
 
 ## 4. API
 
-- `GET /api/stats?tags=<이름>&tags=<이름>`가 2절의 모든 항목을 한 번에 돌려준다. 고른 태그를 모두 가진 서재 논문만 센다. 로그인이 켜져 있으면 로그인해야 쓴다.
-- 응답은 항목마다 `[{"key": 값, "label": 표시 이름, "count": 수}, …]` 꼴의 목록이다. 많이 인용된 논문 두 표는 `[{"paper_id", "title", "count"}, …]`다.
-- 새 모듈 `stats.py`에 둔다. 서재 데이터베이스와 인용 캐시를 읽기만 하므로 드라이브 올리기를 예약하지 않는다.
+- `GET /api/stats?tags=<이름>&tags=<이름>&offset=<분>`가 2절의 모든 항목을 한 번에 돌려준다([library_stats](../../src/jjabtero/stats.py#library_stats)). 고른 태그를 모두 가진 서재 논문만 센다. 로그인이 켜져 있으면 로그인해야 쓴다.
+- `offset`은 브라우저 시간대의 UTC와의 차이(분, 한국은 540)다. 담은 시기와 다 읽은 시기의 달은 이 시간대로 나눈다. 서버는 사용자의 시간대를 모르기 때문이다. 없으면 0(UTC)이다.
+- 응답은 [LibraryStats](../../src/jjabtero/stats.py#LibraryStats)다. 항목마다 [StatItem](../../src/jjabtero/stats.py#StatItem) `{"key", "label", "count", "group"}`의 목록이고, 많이 인용된 논문 두 표는 [TopPaper](../../src/jjabtero/stats.py#TopPaper) `{"paper_id", "title", "count"}`의 목록이다. 계산은 [compute_stats](../../src/jjabtero/stats.py#compute_stats)가 한다.
+
+| 필드 | `key` | `label` | 순서 |
+| --- | --- | --- | --- |
+| `summary` | `total`, `to-read`, `reading`, `read`, `has_pdf`, `annotated`(하이라이트·영역 메모), `noted`(메모), `linked`(OpenAlex 연결) | 한국어 이름 | 이 순서 |
+| `years` | 연도, 없으면 `null` | 연도, "연도 없음" | 연도 오름차순, 연도 없음은 끝 |
+| `added`, `finished` | `YYYY-MM` | 같음 | 처음 달부터 마지막 달까지. 빈 달은 0으로 채운다 |
+| `item_types` | 항목 종류 값 | 값 그대로(화면이 한국어로 바꾼다) | 많은 순 |
+| `tags` | 태그 이름 | 같음 | 많은 순, 같으면 이름순 |
+| `subfields` | 세부 학문 이름, 모르면 `null` | 이름, "주제 모름". `group`은 학문 이름 | 많은 순, 주제 모름은 끝 |
+| `authors`, `venues` | 이름 | 같음 | 많은 순 상위 15개, 같으면 이름순. 게재처가 없는 논문은 세지 않는다 |
+
+- `finished_unknown`은 다 읽었지만 시각을 모르는 논문 수다([Paper.finished_at](../../src/jjabtero/models.py#Paper.finished_at)이 비어 있음).
+- `cited_in_library`는 인용 그래프와 같은 방법([build_graph](../../src/jjabtero/citation_graph.py#build_graph))으로 고른 논문들 사이의 인용 선을 그려, 들어오는 선이 많은 순으로 상위 10편이다. 0편인 논문은 뺀다.
+- `cited_overall`은 OpenAlex 피인용 수가 많은 순으로 상위 10편이다. 서재 논문의 피인용 수는 인용을 가져올 때 같은 요청에서 `cited_by_count`를 함께 받아 인용 캐시 `fetches`에 둔다. 새 요청이 늘지 않는다. 이 열을 더하며 캐시 버전을 4로 올린다([CitationStore.cited_counts](../../src/jjabtero/citations.py#CitationStore.cited_counts)). 버전 2·3 파일은 3.2와 같이 지우지 않고 열을 더해 다시 가져온다.
+- 새 모듈 [stats 모듈](../../src/jjabtero/stats.py)에 둔다. 서재 데이터베이스와 인용 캐시를 읽기만 하므로 드라이브 올리기를 예약하지 않는다. 인용 캐시 파일이 아직 없으면 인용 항목은 비운다(3.2의 `CitationSync.topics`와 같은 까닭).
 
 ## 5. 화면
 
@@ -72,12 +87,12 @@
 | --- | --- |
 | M5-T2 | 다 읽은 시각(3.1): 마이그레이션 0009, `update_reading`, `PaperOut`, 상세 표시, 합치기 테스트 |
 | M5-T3 | OpenAlex 학문·세부 학문(3.2): 인용 캐시 버전 3, `PaperOut`, 상세 표시, 서재 필터의 세부 학문 조건과 고르는 칸 |
-| M5-T4 | 통계 API(4절) |
+| M5-T4 | 통계 API(4절), 서재 논문의 피인용 수(인용 캐시 버전 4) |
 | M5-T5 | 통계 화면(5절)과 누르면 서재 거르기 |
 
 ## 7. 테스트
 
-- 백엔드: `read_at` 넣기·비우기·그대로 두기와 `finished_at`([test_library](../../tests/test_library.py)), 응답의 `read_at`([test_papers_api](../../tests/test_papers_api.py)), 마이그레이션 0009([test_db](../../tests/test_db.py)), 합치기에서 `read_at`이 따라가는지([test_drive_merge](../../tests/test_drive_merge.py)), `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 2에서 3으로 올리며 다시 가져오기, 응답의 학문([test_citations](../../tests/test_citations.py)), 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기).
+- 백엔드: `read_at` 넣기·비우기·그대로 두기와 `finished_at`([test_library](../../tests/test_library.py)), 응답의 `read_at`([test_papers_api](../../tests/test_papers_api.py)), 마이그레이션 0009([test_db](../../tests/test_db.py)), 합치기에서 `read_at`이 따라가는지([test_drive_merge](../../tests/test_drive_merge.py)), `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 2에서 3으로 올리며 다시 가져오기, 응답의 학문([test_citations](../../tests/test_citations.py)), 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기, 빈 달 채우기, 시간대, 서재 안 인용)([test_stats](../../tests/test_stats.py)).
 - 프론트엔드: 세부 학문 필터([libraryFilter.test](../../frontend/src/libraryFilter.test.ts)), 통계 상태가 고른 태그로 통계를 청하는지, 차트 누르기가 만드는 필터.
 - 브라우저: 로컬 서재와 시연 서재에서 통계 화면을 열고 누르기로 서재 목록이 걸러지는지 확인한다.
 
