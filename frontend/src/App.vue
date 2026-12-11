@@ -9,6 +9,7 @@
 <!-- @doc: docs/design/Citations.md#6-api와-화면 -->
 <!-- @doc: docs/design/CitationGraph.md#4-화면 -->
 <!-- @doc: docs/design/AiChat.md#6-화면 -->
+<!-- @doc: docs/design/LibraryStats.md#5-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Splitter from 'primevue/splitter'
@@ -22,6 +23,7 @@ import { createDriveState } from './driveState'
 import DriveStatus from './DriveStatus.vue'
 import LibraryView from './LibraryView.vue'
 import { lazyView } from './lazyView'
+import type { LibraryFilter } from './libraryFilter'
 import { createLibraryState } from './libraryState'
 import { DEFAULT_VIEW } from './navigation'
 import PaperDetail from './PaperDetail.vue'
@@ -36,6 +38,7 @@ import RecommendView from './RecommendView.vue'
 const ReaderView = lazyView(() => import('./ReaderView.vue'))
 // ECharts도 무거우므로 그래프 화면을 처음 열 때 불러온다.
 const GraphView = lazyView(() => import('./GraphView.vue'))
+const StatsView = lazyView(() => import('./StatsView.vue'))
 import Sidebar from './Sidebar.vue'
 
 const view = ref<string>(DEFAULT_VIEW)
@@ -61,6 +64,11 @@ watch(view, (name) => {
 function openInLibrary(paperId: number) {
   library.clearFilter()
   library.state.selectedId = paperId
+  view.value = 'library'
+}
+// 통계 차트를 누르면 그 조건으로 거른 서재 화면으로 간다.
+function filterLibrary(filter: LibraryFilter) {
+  library.state.filter = filter
   view.value = 'library'
 }
 // 리더를 닫으면 서재 목록을 다시 불러와 마지막으로 읽은 시각을 보인다.
@@ -144,13 +152,22 @@ onMounted(async () => {
         />
       </SplitterPanel>
     </Splitter>
-    <Splitter v-else-if="view === 'settings' || view === 'recommend' || view === 'graph'" key="wide" class="min-h-0 flex-1 rounded-none border-0">
+    <Splitter v-else-if="view === 'settings' || view === 'recommend' || view === 'graph' || view === 'stats'" key="wide" class="min-h-0 flex-1 rounded-none border-0">
       <SplitterPanel :size="15" :min-size="10" class="overflow-auto">
         <Sidebar v-model="view" :library="library" />
       </SplitterPanel>
       <SplitterPanel :size="85" :min-size="50" class="overflow-auto">
         <SettingsView v-if="view === 'settings'" />
         <RecommendView v-else-if="view === 'recommend'" @added="library.load()" />
+        <StatsView
+          v-else-if="view === 'stats'"
+          :tags="library.state.filter.tags"
+          :all-tags="library.tags.value"
+          @update:tags="(names: string[]) => (library.state.filter.tags = names)"
+          @untag="library.toggleTag"
+          @filter="filterLibrary"
+          @open="openInLibrary"
+        />
         <GraphView
           v-else
           :tags="library.state.filter.tags"

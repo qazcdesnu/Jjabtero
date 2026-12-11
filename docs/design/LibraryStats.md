@@ -75,11 +75,15 @@
 
 ## 5. 화면
 
-- 왼쪽 메뉴의 "그래프" 아래에 "통계"를 둔다. 그래프와 같이 넓은 화면(상세 칸 없음)이며, 처음 열 때 불러온다(`lazyView`).
-- 차트는 인용 그래프와 같은 ECharts를 쓴다. 다크 모드 색을 따른다.
-- 맨 위에 요약 숫자 칸, 그 아래에 차트를 두 줄씩 놓는다(좁은 화면에서는 한 줄씩).
-- 도구 줄에 그래프 화면과 같은 태그 선택 칸을 둔다. 왼쪽 목록의 태그 선택과 같은 상태다.
-- 차트를 누르면 서재 필터를 그 조건으로 바꾸고 서재 화면으로 간다(2절 "누르면" 칸). 태그 선택은 그대로 둔다.
+- 왼쪽 메뉴의 "그래프" 아래에 "통계"를 둔다([VIEWS](../../frontend/src/navigation.ts#VIEWS)). 그래프와 같이 넓은 화면(상세 칸 없음)이며, 처음 열 때 불러온다(`lazyView`). 화면은 [StatsView](../../frontend/src/StatsView.vue)다.
+- 상태는 [createStatsState](../../frontend/src/statsState.ts#createStatsState)가 가진다. 고른 태그와 브라우저 시간대(`offset`)로 [fetchStats](../../frontend/src/api.ts#fetchStats)를 부르고, 태그가 바뀌면 다시 부른다. 응답 형은 [LibraryStats](../../frontend/src/api.ts#LibraryStats), [StatItem](../../frontend/src/api.ts#StatItem), [TopPaper](../../frontend/src/api.ts#TopPaper)다. 막대 차트 하나는 [StatsBar](../../frontend/src/StatsBar.vue)가 그린다.
+- 차트는 인용 그래프와 같은 ECharts(막대 차트)를 쓴다. 차트 설정은 [statsOption 모듈](../../frontend/src/statsOption.ts)의 [barOption](../../frontend/src/statsOption.ts#barOption)이 만든다. 다크 모드는 그래프와 같이 시스템 설정을 따르고, 바뀌면 다시 그린다.
+  - 막대는 모두 한 가지 색(서재 점과 같은 초록, 다크 모드는 밝은 초록)이다. 한 차트에 계열이 하나뿐이므로 범례를 두지 않는다. 마우스를 올리면 이름과 수가 보이고, 숫자를 막대마다 적지 않는다. 격자와 축은 옅게, 막대 끝은 4px 둥글게 한다.
+  - 세부 학문은 2절과 달리 학문별 색을 쓰지 않는다. OpenAlex 학문은 26개라 색을 학문마다 고정해 줄 수 없고, 태그로 거를 때 색이 바뀌면 같은 학문을 다르게 읽게 되기 때문이다. 대신 막대 이름에 "세부 학문 (학문)"으로 학문을 적는다.
+  - 연도, 담은 시기, 다 읽은 시기는 세로 막대, 나머지는 가로 막대(많은 것이 위)다. 막대가 많으면 가로 막대 차트의 높이를 막대 수에 맞춰 늘린다.
+- 맨 위에 요약 숫자 칸, 그 아래에 차트를 두 줄씩 놓는다(좁은 화면에서는 한 줄씩). 많이 인용된 논문 두 표는 맨 아래에 둔다. 다 읽은 시기 아래에는 시각을 모르는 다 읽은 논문 수를 적는다. 항목이 비면 차트 대신 "아직 없습니다"를 적는다.
+- 도구 줄에 그래프 화면과 같은 태그 선택 칸을 둔다. 왼쪽 목록의 태그 선택과 같은 상태다. 왼쪽 태그를 눌러도 통계 화면에 머물며 다시 센다.
+- 차트를 누르면 서재 필터를 그 조건으로 바꾸고 서재 화면으로 간다(2절 "누르면" 칸). 태그 선택은 그대로 두고 다른 조건은 지운다. 조건은 누른 항목([StatSection](../../frontend/src/statsState.ts#StatSection))과 막대로 [statClickFilter](../../frontend/src/statsState.ts#statClickFilter)가 만든다. 거를 수 없는 막대("연도 없음", "주제 모름", 달별 막대, 읽기 상태가 아닌 요약 칸)는 누를 수 없다. 표의 논문을 누르면 서재에서 그 논문 상세를 연다(그래프에서 여는 것과 같다).
 
 ## 6. 태스크
 
@@ -93,7 +97,7 @@
 ## 7. 테스트
 
 - 백엔드: `read_at` 넣기·비우기·그대로 두기와 `finished_at`([test_library](../../tests/test_library.py)), 응답의 `read_at`([test_papers_api](../../tests/test_papers_api.py)), 마이그레이션 0009([test_db](../../tests/test_db.py)), 합치기에서 `read_at`이 따라가는지([test_drive_merge](../../tests/test_drive_merge.py)), `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 2에서 3으로 올리며 다시 가져오기, 응답의 학문([test_citations](../../tests/test_citations.py)), 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기, 빈 달 채우기, 시간대, 서재 안 인용)([test_stats](../../tests/test_stats.py)).
-- 프론트엔드: 세부 학문 필터([libraryFilter.test](../../frontend/src/libraryFilter.test.ts)), 통계 상태가 고른 태그로 통계를 청하는지, 차트 누르기가 만드는 필터.
+- 프론트엔드: 세부 학문 필터([libraryFilter.test](../../frontend/src/libraryFilter.test.ts)), 통계 상태가 고른 태그로 통계를 청하는지와 차트 누르기가 만드는 필터([statsState.test](../../frontend/src/statsState.test.ts)), 차트 설정([statsOption.test](../../frontend/src/statsOption.test.ts)).
 - 브라우저: 로컬 서재와 시연 서재에서 통계 화면을 열고 누르기로 서재 목록이 걸러지는지 확인한다.
 
 ## 8. 미결정 사항
