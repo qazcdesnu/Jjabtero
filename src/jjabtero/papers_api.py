@@ -67,6 +67,7 @@ class PaperOut(BaseModel):
     tags: list[str]
     read_status: str
     note: str | None
+    read_at: datetime | None = None
     openalex_id: str | None
     has_pdf: bool
     pdf_source: str | None = None
@@ -92,6 +93,7 @@ class PaperOut(BaseModel):
             url=paper.url,
             tags=paper.tag_names,
             read_status=paper.read_status,
+            read_at=paper.finished_at,
             note=paper.note,
             openalex_id=paper.openalex_id,
             has_pdf=paper.pdf is not None,
