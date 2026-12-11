@@ -8,13 +8,15 @@ export interface LibraryFilter {
   tags: string[]
   itemTypes: string[]
   readStatuses: string[]
+  // OpenAlex 세부 학문 이름
+  subfields: string[]
   yearFrom: number | null
   yearTo: number | null
 }
 
 // @doc: docs/design/LibraryFilter.md#2-필터-조건
 export function emptyFilter(): LibraryFilter {
-  return { text: '', tags: [], itemTypes: [], readStatuses: [], yearFrom: null, yearTo: null }
+  return { text: '', tags: [], itemTypes: [], readStatuses: [], subfields: [], yearFrom: null, yearTo: null }
 }
 
 // @doc: docs/design/LibraryFilter.md#2-필터-조건
@@ -24,6 +26,7 @@ export function isFilterActive(filter: LibraryFilter): boolean {
     filter.tags.length > 0 ||
     filter.itemTypes.length > 0 ||
     filter.readStatuses.length > 0 ||
+    filter.subfields.length > 0 ||
     filter.yearFrom !== null ||
     filter.yearTo !== null
   )
@@ -43,6 +46,7 @@ function matches(paper: Paper, filter: LibraryFilter, words: string[]): boolean 
   if (!filter.tags.every((tag) => paper.tags.includes(tag))) return false
   if (filter.itemTypes.length > 0 && !filter.itemTypes.includes(paper.item_type)) return false
   if (filter.readStatuses.length > 0 && !filter.readStatuses.includes(paper.read_status)) return false
+  if (filter.subfields.length > 0 && !(paper.subfield && filter.subfields.includes(paper.subfield))) return false
   if (filter.yearFrom !== null || filter.yearTo !== null) {
     if (paper.year === null) return false
     if (filter.yearFrom !== null && paper.year < filter.yearFrom) return false
@@ -68,4 +72,16 @@ export function tagCounts(papers: Paper[]): { name: string; count: number }[] {
   return [...counts.entries()]
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => a.name.localeCompare(b.name))
+}
+
+// 서재 논문에 있는 세부 학문을 이름순으로 돌려준다. 학문 이름을 함께 보여 준다
+// @doc: docs/design/LibraryFilter.md#4-화면
+export function subfieldOptions(papers: Paper[]): { value: string; label: string }[] {
+  const fields = new Map<string, string>()
+  for (const paper of papers) {
+    if (paper.subfield && !fields.has(paper.subfield)) fields.set(paper.subfield, paper.field ?? '')
+  }
+  return [...fields.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([value, field]) => ({ value, label: field ? `${value} (${field})` : value }))
 }

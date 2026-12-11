@@ -44,11 +44,13 @@
 
 ### 3.2 OpenAlex 학문·세부 학문
 
-- 서재 논문의 인용을 가져올 때 이미 부르는 OpenAlex 요청(논문 하나의 `referenced_works`)에 `primary_topic`을 함께 청한다. 새 요청이 늘지 않는다.
-- 대표 주제(`primary_topic`)의 `field`와 `subfield`의 ID와 이름만 인용 캐시의 `fetches` 표에 둔다(`field_id`, `field`, `subfield_id`, `subfield`). 주제 단계 이름과 신뢰 점수는 버린다.
-- 인용 캐시 버전(`CACHE_VERSION`)을 3으로 올린다. 그래서 다음 갱신 때 모든 서재 논문을 다시 가져와 세부 학문이 채워진다.
+- 서재 논문의 인용을 가져올 때 이미 부르는 OpenAlex 요청(논문 하나의 `referenced_works`)에 `primary_topic`을 함께 청한다([fetch_citations](../../src/jjabtero/citations.py#fetch_citations)). 새 요청이 늘지 않는다.
+- 대표 주제(`primary_topic`)의 `field`와 `subfield`의 ID와 이름만 인용 캐시의 `fetches` 표에 둔다(`field_id`, `field`, `subfield_id`, `subfield`, [Topic](../../src/jjabtero/citations.py#Topic), [topic_of](../../src/jjabtero/citations.py#topic_of)). ID는 `https://openalex.org/subfields/1702`의 끝 숫자(`1702`)다. 주제 단계 이름과 신뢰 점수는 버린다. `primary_topic`이 없거나 일부만 있으면 없는 칸은 비운다.
+- 인용 캐시 버전([CACHE_VERSION](../../src/jjabtero/citations.py#CACHE_VERSION))을 3으로 올린다. 버전 2 파일은 지우지 않고 네 열을 더한 뒤 모든 서재 논문을 "가져온 적 없음"으로 바꾼다([_upgrade_from_2](../../src/jjabtero/citations.py#_upgrade_from_2)). 다음 갱신 때 모든 서재 논문을 다시 가져와 세부 학문이 채워지고, 그동안에도 그래프와 인용 목록은 옛 데이터로 보인다. 다른 버전 파일은 지금처럼 표를 지우고 다시 만든다.
 - 인용 캐시는 드라이브에도 올라가므로([인용 데이터 설계](Citations.md#4-저장)), 다른 컴퓨터도 받은 캐시에서 세부 학문을 읽는다.
-- 서재 논문 응답 `PaperOut`에 `field`, `subfield`를 더해 상세와 세부 학문 거르기에 쓴다. OpenAlex에 연결되지 않았거나 아직 가져오지 않은 논문은 비어 있다.
+- 서재 논문 응답 `PaperOut`에 `field`, `subfield`(이름)를 더해 상세와 세부 학문 거르기에 쓴다. OpenAlex에 연결되지 않았거나 아직 가져오지 않은 논문은 비어 있다. 응답을 만드는 곳마다 인용 캐시에서 그 논문의 학문을 찾아 [PaperOut.from_paper](../../src/jjabtero/papers_api.py#PaperOut.from_paper)에 넘긴다([paper_out](../../src/jjabtero/papers_api.py#paper_out), [CitationStore.topics](../../src/jjabtero/citations.py#CitationStore.topics)). 목록은 한 번에 찾는다([papers_out](../../src/jjabtero/papers_api.py#papers_out)). 캐시 파일이 아직 없으면 학문을 비워 두고 파일을 만들지 않는다([CitationSync.topics](../../src/jjabtero/citations.py#CitationSync.topics)). 시작할 때 드라이브에서 캐시를 받기 전에 빈 파일이 생기면 받기를 건너뛰기 때문이다. 읽기 상태나 태그를 바꾼 응답이 목록의 논문을 바꿀 때 학문이 빠지지 않게 하기 위해서다.
+- 상세([PaperDetail](../../frontend/src/PaperDetail.vue))의 게재처 아래에 "분야"를 "학문 › 세부 학문"으로 보여 준다. 모르면 "—"다.
+- 서재 필터에 세부 학문 조건 `subfields`를 더한다([서재 필터 설계](LibraryFilter.md#2-필터-조건)). 필터 줄에 서재 논문에 있는 세부 학문을 고르는 칸을 둔다.
 
 ## 4. API
 
@@ -69,14 +71,14 @@
 | 태스크 | 내용 |
 | --- | --- |
 | M5-T2 | 다 읽은 시각(3.1): 마이그레이션 0009, `update_reading`, `PaperOut`, 상세 표시, 합치기 테스트 |
-| M5-T3 | OpenAlex 학문·세부 학문(3.2): 인용 캐시 버전 3, `PaperOut`, 상세 표시, 서재 필터의 세부 학문 조건 |
+| M5-T3 | OpenAlex 학문·세부 학문(3.2): 인용 캐시 버전 3, `PaperOut`, 상세 표시, 서재 필터의 세부 학문 조건과 고르는 칸 |
 | M5-T4 | 통계 API(4절) |
 | M5-T5 | 통계 화면(5절)과 누르면 서재 거르기 |
 
 ## 7. 테스트
 
-- 백엔드: `read_at` 넣기·비우기·그대로 두기와 `finished_at`([test_library](../../tests/test_library.py)), 응답의 `read_at`([test_papers_api](../../tests/test_papers_api.py)), 마이그레이션 0009([test_db](../../tests/test_db.py)), 합치기에서 `read_at`이 따라가는지([test_drive_merge](../../tests/test_drive_merge.py)), `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 3에서 다시 가져오기, 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기).
-- 프론트엔드: 세부 학문 필터, 통계 상태가 고른 태그로 통계를 청하는지, 차트 누르기가 만드는 필터.
+- 백엔드: `read_at` 넣기·비우기·그대로 두기와 `finished_at`([test_library](../../tests/test_library.py)), 응답의 `read_at`([test_papers_api](../../tests/test_papers_api.py)), 마이그레이션 0009([test_db](../../tests/test_db.py)), 합치기에서 `read_at`이 따라가는지([test_drive_merge](../../tests/test_drive_merge.py)), `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 2에서 3으로 올리며 다시 가져오기, 응답의 학문([test_citations](../../tests/test_citations.py)), 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기).
+- 프론트엔드: 세부 학문 필터([libraryFilter.test](../../frontend/src/libraryFilter.test.ts)), 통계 상태가 고른 태그로 통계를 청하는지, 차트 누르기가 만드는 필터.
 - 브라우저: 로컬 서재와 시연 서재에서 통계 화면을 열고 누르기로 서재 목록이 걸러지는지 확인한다.
 
 ## 8. 미결정 사항

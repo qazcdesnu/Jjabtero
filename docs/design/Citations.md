@@ -45,12 +45,12 @@
 - 인용 데이터는 서재가 아니다. 가져온 논문은 서재에 추가하지 않고, 사용자가 화면에서 골라 "서재에 담기"를 누를 때만 서재에 들어간다([제품 비전](../ProductVision.md#6-인용-기반-연결추천)).
 - 인용 데이터는 서재 파일과 **다른 파일 `citations.db`**(SQLite)에 둔다. 위치는 서재 파일과 같은 폴더다. [CitationStore](../../src/jjabtero/citations.py#CitationStore)가 이 파일을 다룬다.
   - 서재 파일은 고칠 때마다 드라이브에 통째로 올라간다([구글 드라이브 동기화 설계](DriveSync.md#5-동기화)). 인용 데이터는 서재보다 훨씬 크고 OpenAlex에서 다시 받을 수 있으므로, 함께 두면 올리기만 무거워진다.
-  - 다시 받을 수 있는 캐시이므로 Alembic 마이그레이션을 쓰지 않는다. 파일의 `user_version`이 [CACHE_VERSION](../../src/jjabtero/citations.py#CACHE_VERSION)과 다르면 표를 지우고 다시 만든다.
+  - 다시 받을 수 있는 캐시이므로 Alembic 마이그레이션을 쓰지 않는다. 파일의 `user_version`이 [CACHE_VERSION](../../src/jjabtero/citations.py#CACHE_VERSION)과 다르면 표를 지우고 다시 만든다. 예외로 버전 2 파일은 열을 더하고 모두 다시 가져오게 한다([서재 통계 설계](LibraryStats.md#32-openalex-학문세부-학문)).
 - 저장하는 것(A는 서재 논문의 OpenAlex ID):
 
 | 표 | 내용 |
 | --- | --- |
-| `fetches` | A마다 가져온 시각, A의 공개일과 피인용 기간의 끝 날짜, 그때의 `citing_limit`, 기간 안 피인용 전체 건수 |
+| `fetches` | A마다 가져온 시각, A의 공개일과 피인용 기간의 끝 날짜, 그때의 `citing_limit`, 기간 안 피인용 전체 건수, A의 OpenAlex 학문·세부 학문 ID와 이름(캐시 버전 3에서 더함, [서재 통계 설계](LibraryStats.md#32-openalex-학문세부-학문)) |
 | `references` | A → A가 인용한 논문 |
 | `citations` | A를 인용한 논문 → A, 그 논문의 출판일, A와 공유하는 참고문헌 수(서지 결합) |
 | `cocitations` | A와 함께 인용된 논문, 함께 인용된 횟수. 2회 이상인 것 가운데 많은 순으로 A마다 최대 100건 |

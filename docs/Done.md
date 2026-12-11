@@ -2,6 +2,56 @@
 
 이 문서는 끝난 작업의 상세 기록이다. 최신 기록이 맨 위에 온다. 기록 형식은 [작업 관리 규칙](TaskRule.md#5-기록-형식)을 따르며, 할 일 목록은 [로드맵](Roadmap.md)과 [이슈](Issue.md)에 있다. 닫힌 마일스톤의 기록은 [작업 관리 규칙](TaskRule.md#47-완료-기록-보관)에 따라 보관 문서로 옮긴다. 보관 문서: [M0 시작](Done-M0.md), [M1 기본 서재](Done-M1.md), [M2 Render 배포](Done-M2.md), [M4 PDF 리더](Done-M4.md), [M3 인용 기반 연결·추천](Done-M3.md), [M6 리더 인용 미리보기](Done-M6.md), [M7 태그](Done-M7.md), [M8 AI 대화](Done-M8.md), [M9 직접 추가](Done-M9.md). 전체 문서 목록은 [문서 인덱스](index.md)에서 확인한다.
 
+## M5-T3 OpenAlex 학문·세부 학문 가져오기와 세부 학문 필터
+
+- 시작일: 2026-12-11
+- 완료일: 2026-12-11
+- 근거 문서: [서재 통계 설계](design/LibraryStats.md#32-openalex-학문세부-학문)
+- 참고 자료: 없음
+
+### 계획
+- 인용을 가져오는 OpenAlex 요청에 `primary_topic`을 더해 학문·세부 학문을 인용 캐시에 두고(캐시 버전 3), 논문 응답·상세·서재 필터에서 쓴다.
+
+### 진행 기록
+- 2026-12-11: M5-T2(PR #81) 브랜치에서 작업 브랜치를 만들었다.
+- 2026-12-11: 설계는 캐시 버전을 올려 표를 모두 지우게 했으나, 그러면 다시 가져오는 동안 그래프와 인용 목록이 빈다. 버전 2 파일은 열을 더하고 다시 가져오게 바꿨다. 또 읽기 상태나 태그를 바꾼 응답이 목록의 논문을 바꾸므로, 목록만이 아니라 모든 논문 응답에 학문을 넣기로 설계에 적었다. 필터 줄에 세부 학문 고르는 칸도 더했다.
+- 2026-12-11: `Topic`, `topic_of`, 캐시 버전 3과 버전 2 올리기, `CitationStore.topics`, 논문 응답의 `field`·`subfield`(`paper_out`, `papers_out`), 상세의 "분야", 서재 필터의 `subfields`와 "세부 학문" 고르는 칸을 더했다.
+- 2026-12-11: 응답마다 인용 캐시를 열면, 서버가 막 켜졌을 때 드라이브에서 캐시를 받기 전에 빈 캐시 파일이 생겨 받기를 건너뛸 수 있음을 알았다. 학문을 찾을 때는 파일이 없으면 만들지 않게 했다(`CitationSync.topics`). 인용 상태 API(`CitationSync.status`)에도 같은 문제가 이미 있어 이슈 I37로 등록했다.
+- 2026-12-11: 시험용 서버(버전 2 인용 캐시)에서 캐시가 버전 3으로 올라가는 것을 확인했다. DOI가 있는 두 항목을 더하자 실제 OpenAlex에서 "Computer Science › Artificial Intelligence"(Attention Is All You Need)와 "Computer Science › Software"(Category Theory for the Sciences)가 붙었고, 세부 학문 칸에서 Software를 고르면 1편만 남았다.
+
+### 결정 사항
+- 버전 2 캐시는 지우지 않고 열을 더한 뒤 모든 서재 논문을 다시 가져오게 한다. 다시 가져오는 동안에도 그래프가 보이게 하기 위해서다.
+- 세부 학문 거르기와 화면 표시는 이름으로 한다. OpenAlex 세부 학문 이름은 겹치지 않고, 화면에 ID가 필요 없기 때문이다. ID는 통계 API를 위해 캐시에 둔다.
+- 학문은 서재 데이터베이스가 아니라 인용 캐시에만 두고, 논문 응답을 만들 때 찾아 넣는다. 서재 스키마를 바꾸지 않고, 캐시를 다시 받으면 함께 고쳐지게 하기 위해서다.
+- 인용 상태 API의 같은 문제(I37)는 이 작업에서 고치지 않는다. 범위가 다르고, 갱신 스레드가 시작하자마자 받기를 하므로 드물기 때문이다.
+
+### 변경 파일
+- `docs/Roadmap.md`
+- `docs/Ongoing.md`
+- `docs/design/LibraryStats.md`
+- `docs/design/Citations.md`
+- `docs/design/LibraryFilter.md`
+- `docs/Issue.md`
+- `docs/Done.md`
+- `src/jjabtero/citations.py`
+- `src/jjabtero/papers_api.py`
+- `src/jjabtero/tags.py`
+- `frontend/src/api.ts`
+- `frontend/src/libraryFilter.ts`
+- `frontend/src/libraryFilter.test.ts`
+- `frontend/src/libraryState.test.ts`
+- `frontend/src/LibraryView.vue`
+- `frontend/src/PaperDetail.vue`
+- `tests/test_citations.py`
+
+### 결과
+- 인용을 가져올 때 OpenAlex 학문·세부 학문이 인용 캐시에 쌓이고, 모든 논문 응답과 상세의 "분야"에 보인다. 서재 필터 줄의 "세부 학문"으로 거를 수 있다. 버전 2 캐시는 지우지 않고 다시 가져온다.
+
+### 검증
+- `uvx --from git+https://github.com/qazcdesnu/ProjInit@v0.2.0 projinit check`: 모든 검사기와 백엔드·프론트엔드 테스트 통과.
+- `npx vue-tsc --noEmit -p tsconfig.app.json`, `npm run build`: 통과.
+- 브라우저(시험용 서버 8010, 실제 OpenAlex): 상세 "분야", 세부 학문 고르는 칸의 두 항목, 고른 뒤 "전체 4편 중 1편". 콘솔 오류 없음.
+
 ## M5-T2 다 읽은 시각 기록(마이그레이션 0009, 상세 표시)
 
 - 시작일: 2026-12-11
