@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from jjabtero.citations import Topic
 from jjabtero.library import (
     DuplicateDoiError,
     PaperData,
@@ -67,6 +68,7 @@ class PaperOut(BaseModel):
     tags: list[str]
     read_status: str
     note: str | None
+    read_at: datetime | None = None
     openalex_id: str | None
     has_pdf: bool
     pdf_source: str | None = None
@@ -74,13 +76,18 @@ class PaperOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     last_read_at: datetime
+    # OpenAlex 대표 주제의 학문과 세부 학문 이름. 모르면 비어 있다.
+    field: str | None = None
+    subfield: str | None = None
 
     @classmethod
-    def from_paper(cls, paper: Paper) -> "PaperOut":
-        """모델 객체를 응답으로 바꾼다.
+    def from_paper(cls, paper: Paper, topic: Topic | None = None) -> "PaperOut":
+        """모델 객체를 응답으로 바꾼다. 학문은 인용 캐시에서 찾은 `topic`에서 온다.
 
         @doc: docs/design/PaperSearch.md#3-api
+        @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
         """
+        topic = topic or Topic()
         return cls(
             id=paper.id,
             title=paper.title,
@@ -92,6 +99,7 @@ class PaperOut(BaseModel):
             url=paper.url,
             tags=paper.tag_names,
             read_status=paper.read_status,
+            read_at=paper.finished_at,
             note=paper.note,
             openalex_id=paper.openalex_id,
             has_pdf=paper.pdf is not None,
@@ -100,7 +108,26 @@ class PaperOut(BaseModel):
             created_at=paper.created_at,
             updated_at=paper.updated_at,
             last_read_at=paper.last_read_at,
+            field=topic.field,
+            subfield=topic.subfield,
         )
+
+
+def papers_out(request: Request, papers: list[Paper]) -> list[PaperOut]:
+    """논문들을 인용 캐시의 학문과 함께 응답으로 바꾼다. 학문은 한 번에 찾는다.
+
+    @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+    """
+    topics = request.app.state.citations.topics({paper.openalex_id for paper in papers if paper.openalex_id})
+    return [PaperOut.from_paper(paper, topics.get(paper.openalex_id or "")) for paper in papers]
+
+
+def paper_out(request: Request, paper: Paper) -> PaperOut:
+    """논문 하나를 인용 캐시의 학문과 함께 응답으로 바꾼다.
+
+    @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+    """
+    return papers_out(request, [paper])[0]
 
 
 @router.get("/search")
@@ -174,16 +201,16 @@ def create_paper(
         ) from error
     request.app.state.drive.schedule_push()
     request.app.state.citations.wake()
-    return PaperOut.from_paper(paper)
+    return paper_out(request, paper)
 
 
 @router.get("/papers")
-def read_papers(session: Annotated[Session, Depends(_session)]) -> list[PaperOut]:
+def read_papers(request: Request, session: Annotated[Session, Depends(_session)]) -> list[PaperOut]:
     """`GET /api/papers`를 처리한다.
 
     @doc: docs/design/LibraryView.md#1-api
     """
-    return [PaperOut.from_paper(paper) for paper in list_papers(session)]
+    return papers_out(request, list_papers(session))
 
 
 @router.delete("/papers/{paper_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -223,7 +250,7 @@ def change_info(
         ) from error
     request.app.state.drive.schedule_push()
     request.app.state.citations.wake()
-    return PaperOut.from_paper(paper)
+    return paper_out(request, paper)
 
 
 @router.patch("/papers/{paper_id}")
@@ -242,5 +269,5 @@ def change_reading(
     except PaperNotFoundError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
     request.app.state.drive.schedule_push()
-    return PaperOut.from_paper(paper)
+    return paper_out(request, paper)
 

@@ -1,6 +1,7 @@
 """인용 데이터의 연결, 가져오기, 저장, 갱신, API를 검증한다.
 
 @doc: docs/design/Citations.md#7-테스트
+@doc: docs/design/LibraryStats.md#7-테스트
 """
 
 import sqlite3
@@ -18,8 +19,10 @@ from jjabtero.citations import (
     CACHE_VERSION,
     CitationStore,
     CitationSync,
+    Topic,
     citing_window,
     fetch_citations,
+    topic_of,
 )
 from jjabtero.db import create_db_engine, upgrade_database
 from jjabtero.library import PaperData, add_paper
@@ -558,3 +561,84 @@ def test_recommendations_api(tmp_path: Path) -> None:
     w1 = next(item for item in body["works"] if item["openalex_id"] == "W1")
     assert (w1["direction"], w1["sources"][0]["direction_basis"]) == ("prior", "citation")
     assert next(item for item in body["works"] if item["openalex_id"] == "W50")["title"] == "Paper W50"
+
+
+AI_TOPIC = {
+    "id": "https://openalex.org/T10028",
+    "display_name": "Topic Modeling",
+    "score": 0.99,
+    "subfield": {"id": "https://openalex.org/subfields/1702", "display_name": "Artificial Intelligence"},
+    "field": {"id": "https://openalex.org/fields/17", "display_name": "Computer Science"},
+    "domain": {"id": "https://openalex.org/domains/3", "display_name": "Physical Sciences"},
+}
+
+
+@pytest.mark.parametrize(
+    ("work_body", "expected"),
+    [
+        ({"primary_topic": AI_TOPIC}, Topic("17", "Computer Science", "1702", "Artificial Intelligence")),
+        ({"primary_topic": {"field": {"id": "https://openalex.org/fields/17", "display_name": "Computer Science"}}}, Topic("17", "Computer Science")),
+        ({"primary_topic": None}, Topic()),
+        ({}, Topic()),
+    ],
+)
+def test_topic_of_keeps_field_and_subfield_only(work_body: dict, expected: Topic) -> None:
+    """대표 주제에서 학문과 세부 학문의 ID 끝 숫자와 이름만 꺼내고, 없는 칸은 비운다.
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    assert topic_of(work_body) == expected
+
+
+def test_fetched_topic_is_in_every_paper_response(tmp_path: Path) -> None:
+    """가져온 학문은 목록, 읽기 상태, 태그 응답에 모두 들어 있다. 가져오기 전에는 비어 있고 캐시 파일을 만들지 않는다.
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    openalex = FakeOpenAlex()
+    openalex.base[A]["primary_topic"] = AI_TOPIC
+    app = create_app(
+        frontend_dist=tmp_path / "missing",
+        db_path=tmp_path / "library.db",
+        http_client=httpx2.Client(transport=httpx2.MockTransport(openalex)),
+    )
+    client = TestClient(app)
+    paper_id = client.post("/api/papers", json={"title": "T", "openalex_id": A}).json()["id"]
+    before = client.get("/api/papers").json()[0]
+    assert (before["field"], before["subfield"]) == (None, None)
+    assert not (tmp_path / CACHE_FILE).exists()
+    app.state.citations.run_once()
+    assert any("primary_topic" in request.url.params.get("select", "") for request in openalex.requests)
+    expected = ("Computer Science", "Artificial Intelligence")
+    listed = client.get("/api/papers").json()[0]
+    assert (listed["field"], listed["subfield"]) == expected
+    reading = client.patch(f"/api/papers/{paper_id}", json={"read_status": "reading"}).json()
+    assert (reading["field"], reading["subfield"]) == expected
+    tagged = client.put(f"/api/papers/{paper_id}/tags", json={"tags": ["nlp"]}).json()
+    assert (tagged["field"], tagged["subfield"]) == expected
+    assert app.state.citations.store.rows("fetches")[0]["subfield_id"] == "1702"
+
+
+def test_cache_version_2_is_upgraded_in_place(tmp_path: Path) -> None:
+    """버전 2 캐시는 지우지 않고 학문 열을 더한 뒤 모든 논문을 다시 가져올 대상으로 둔다.
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    path = tmp_path / CACHE_FILE
+    connection = sqlite3.connect(path)
+    connection.execute(
+        "create table fetches (paper varchar primary key, fetched_at varchar, publication_date varchar,"
+        " window_end varchar, citing_limit integer, citing_total integer)"
+    )
+    connection.execute('create table "references" (paper varchar, work varchar, primary key (paper, work))')
+    connection.execute("insert into fetches values ('W100', '2026-11-14T00:00:00+00:00', '2017-06-12', '2018-06-12', 10, 3)")
+    connection.execute("insert into \"references\" values ('W100', 'W1')")
+    connection.execute("pragma user_version = 2")
+    connection.commit()
+    connection.close()
+    store = CitationStore(path)
+    assert [row["work"] for row in store.rows("references")] == ["W1"]
+    assert store.rows("fetches")[0]["fetched_at"] is None
+    assert store.stale([A], NOW) == [A]
+    assert store.topics({A}) == {A: Topic()}
+    assert sqlite3.connect(path).execute("pragma user_version").fetchone() == (CACHE_VERSION,)

@@ -119,22 +119,29 @@ function askRemove(event: Event) {
       </p>
     </div>
 
-    <SelectButton
-      :model-value="paper.read_status"
-      :options="[...READ_STATUSES]"
-      option-label="label"
-      option-value="value"
-      :allow-empty="false"
-      size="small"
-      aria-label="읽기 상태"
-      @update:model-value="changeStatus"
-    />
+    <div class="flex flex-col gap-1">
+      <SelectButton
+        :model-value="paper.read_status"
+        :options="[...READ_STATUSES]"
+        option-label="label"
+        option-value="value"
+        :allow-empty="false"
+        size="small"
+        aria-label="읽기 상태"
+        @update:model-value="changeStatus"
+      />
+      <!-- @doc: docs/design/LibraryStats.md#31-다-읽은-시각 -->
+      <p v-if="paper.read_at" class="text-xs text-surface-500 tabular-nums">다 읽은 날 {{ formatDateTime(paper.read_at) }}</p>
+    </div>
 
     <dl class="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-2 text-sm">
       <dt class="text-surface-500">연도</dt>
       <dd>{{ paper.year ?? '—' }}</dd>
       <dt class="text-surface-500">게재처</dt>
       <dd>{{ paper.venue ?? '—' }}</dd>
+      <!-- @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문 -->
+      <dt class="text-surface-500">분야</dt>
+      <dd>{{ [paper.field, paper.subfield].filter(Boolean).join(' › ') || '—' }}</dd>
       <dt class="text-surface-500">DOI</dt>
       <dd class="break-all">
         <a v-if="paper.doi" :href="`https://doi.org/${paper.doi}`" target="_blank" rel="noopener" class="text-primary hover:underline">{{ paper.doi }}</a>
