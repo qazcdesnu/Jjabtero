@@ -4,6 +4,7 @@
 @doc: docs/design/LibraryView.md#4-테스트
 @doc: docs/design/ReadingStatus.md#4-테스트
 @doc: docs/design/AddPaper.md#6-테스트
+@doc: docs/design/LibraryStats.md#7-테스트
 """
 
 from pathlib import Path
@@ -165,6 +166,19 @@ def test_change_reading_returns_updated_paper(client: TestClient) -> None:
     response = client.patch(f"/api/papers/{paper['id']}", json={"read_status": "read", "note": "메모"})
     assert response.status_code == 200
     assert (response.json()["read_status"], response.json()["note"]) == ("read", "메모")
+
+
+def test_change_reading_returns_read_at(client: TestClient) -> None:
+    """다 읽음으로 바꾸면 응답에 다 읽은 시각이 있고, 다른 상태로 바꾸면 비어 있다.
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    paper = client.post("/api/papers", json={"title": "A"}).json()
+    assert paper["read_at"] is None
+    read = client.patch(f"/api/papers/{paper['id']}", json={"read_status": "read"}).json()
+    assert read["read_at"] is not None
+    assert client.get("/api/papers").json()[0]["read_at"] == read["read_at"]
+    assert client.patch(f"/api/papers/{paper['id']}", json={"read_status": "to-read"}).json()["read_at"] is None
 
 
 def test_change_reading_missing_returns_404(client: TestClient) -> None:

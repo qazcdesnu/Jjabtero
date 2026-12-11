@@ -63,6 +63,13 @@ export interface Paper extends PaperInput {
   id: number
   read_status: string
   note: string | null
+  // 다 읽음으로 바꾼 시각. 다 읽음이 아니거나 시각을 모르면 비어 있다
+  // @doc: docs/design/LibraryStats.md#31-다-읽은-시각
+  read_at?: string | null
+  // OpenAlex 대표 주제의 학문과 세부 학문 이름. 모르면 비어 있다
+  // @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+  field?: string | null
+  subfield?: string | null
   created_at: string
   updated_at: string
   // 리더에서 마지막으로 열었거나 읽은 시각. 연 적이 없으면 담은 시각이다
@@ -869,4 +876,48 @@ export function chatAi(
 ): Promise<{ text: string; model: string }> {
   const body = { paper_id: paperId, page, context, messages }
   return aiRequest<{ text: string; model: string }>('/api/ai/chat', { method: 'POST', body: JSON.stringify(body) })
+}
+
+// @doc: docs/design/LibraryStats.md#4-api
+export interface StatItem {
+  key: string | number | null
+  label: string
+  count: number
+  // 세부 학문이 속한 학문
+  group: string | null
+}
+
+// @doc: docs/design/LibraryStats.md#4-api
+export interface TopPaper {
+  paper_id: number
+  title: string
+  count: number
+}
+
+// @doc: docs/design/LibraryStats.md#4-api
+export interface LibraryStats {
+  summary: StatItem[]
+  years: StatItem[]
+  added: StatItem[]
+  finished: StatItem[]
+  finished_unknown: number
+  item_types: StatItem[]
+  tags: StatItem[]
+  subfields: StatItem[]
+  authors: StatItem[]
+  venues: StatItem[]
+  cited_in_library: TopPaper[]
+  cited_overall: TopPaper[]
+}
+
+// 고른 태그를 모두 가진 논문의 통계. offset은 브라우저 시간대의 UTC와의 차이(분)다
+// @doc: docs/design/LibraryStats.md#5-화면
+export async function fetchStats(tags: string[] = [], offset = -new Date().getTimezoneOffset()): Promise<LibraryStats> {
+  const params = new URLSearchParams({ offset: String(offset) })
+  for (const tag of tags) params.append('tags', tag)
+  const response = await fetch(`/api/stats?${params}`)
+  if (!response.ok) {
+    throw new Error(`통계 불러오기 실패: ${response.status}`)
+  }
+  return (await response.json()) as LibraryStats
 }

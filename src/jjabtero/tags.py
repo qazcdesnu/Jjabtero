@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from jjabtero.models import Paper, Tag, paper_tags
-from jjabtero.papers_api import PaperOut
+from jjabtero.papers_api import PaperOut, paper_out
 
 # @doc: docs/design/Tags.md#2-태그-이름-규칙
 MAX_TAG_LENGTH = 50
@@ -213,7 +213,7 @@ def put_paper_tags(
     except TagNameError as error:
         raise _bad_name(error) from error
     request.app.state.drive.schedule_push()
-    return PaperOut.from_paper(paper)
+    return paper_out(request, paper)
 
 
 @router.post("/tags/apply")

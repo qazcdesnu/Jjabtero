@@ -270,18 +270,25 @@ class ReadingUpdate(BaseModel):
 
 
 def update_reading(session: Session, paper_id: int, update: ReadingUpdate) -> Paper:
-    """논문의 읽기 상태와 메모를 바꾼다.
+    """논문의 읽기 상태와 메모를 바꾼다. 다 읽음으로 바꾸면 그 시각을 기록한다.
 
     @doc: docs/design/ReadingStatus.md#2-저장-함수와-api
+    @doc: docs/design/LibraryStats.md#31-다-읽은-시각
     """
     paper = session.get(Paper, paper_id)
     if paper is None:
         raise PaperNotFoundError(paper_id)
+    now = datetime.now(UTC)
     if "read_status" in update.model_fields_set:
+        # 다 읽음으로 바꿀 때만 시각을 넣고, 다 읽음에서 벗어나면 비운다. read를 다시 보내면 그대로 둔다.
+        if update.read_status == "read" and paper.read_status != "read":
+            paper.read_at = now
+        elif update.read_status != "read":
+            paper.read_at = None
         paper.read_status = update.read_status
     if "note" in update.model_fields_set:
         paper.note = update.note
-    paper.updated_at = datetime.now(UTC)
+    paper.updated_at = now
     session.commit()
     return paper
 
