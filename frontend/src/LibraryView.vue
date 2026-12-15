@@ -19,7 +19,7 @@ import Tag from 'primevue/tag'
 import { computed, ref } from 'vue'
 import type { Paper } from './api'
 import { ITEM_TYPE_LABELS, READ_STATUSES, formatDateTime, formatShortDate, readStatusInfo } from './labels'
-import { isFilterActive } from './libraryFilter'
+import { isFilterActive, subfieldOptions } from './libraryFilter'
 import { SORT_BY_ADDED, SORT_BY_READ, createLibraryState } from './libraryState'
 import AddPaperDialog from './AddPaperDialog.vue'
 
@@ -29,6 +29,7 @@ const adding = ref(false)
 
 const itemTypeOptions = Object.entries(ITEM_TYPE_LABELS).map(([value, label]) => ({ value, label }))
 const filtering = computed(() => isFilterActive(state.filter))
+const subfields = computed(() => subfieldOptions(state.papers))
 
 const bulkTag = ref('')
 const allChecked = computed(
@@ -96,6 +97,20 @@ const selection = computed({
         selected-items-label="상태 {0}개"
         size="small"
         class="w-32"
+      />
+      <!-- @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문 -->
+      <MultiSelect
+        v-model="state.filter.subfields"
+        :options="subfields"
+        option-label="label"
+        option-value="value"
+        placeholder="세부 학문"
+        :max-selected-labels="1"
+        selected-items-label="세부 학문 {0}개"
+        :filter="subfields.length > 8"
+        empty-message="아직 가져온 학문이 없습니다"
+        size="small"
+        class="w-40"
       />
       <InputNumber v-model="state.filter.yearFrom" placeholder="연도부터" :use-grouping="false" size="small" input-class="w-24" />
       <span class="text-surface-400">–</span>

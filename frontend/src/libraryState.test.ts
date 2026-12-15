@@ -137,7 +137,7 @@ describe('필터', () => {
     expect(library.state.filter.tags).toEqual(['b'])
     library.state.filter.text = 'x'
     library.clearFilter()
-    expect(library.state.filter).toEqual({ text: '', tags: [], itemTypes: [], readStatuses: [], yearFrom: null, yearTo: null })
+    expect(library.state.filter).toEqual({ text: '', tags: [], itemTypes: [], readStatuses: [], subfields: [], yearFrom: null, yearTo: null })
   })
 
   it('고른 논문이 거르기로 사라지면 상세도 빈다', async () => {

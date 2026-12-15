@@ -1,9 +1,10 @@
 // @doc: docs/design/LibraryFilter.md#5-테스트
 // @doc: docs/design/ReadingStatus.md#4-테스트
+// @doc: docs/design/LibraryStats.md#7-테스트
 
 import { describe, expect, it } from 'vitest'
 import type { Paper } from './api'
-import { emptyFilter, filterPapers, isFilterActive, tagCounts } from './libraryFilter'
+import { emptyFilter, filterPapers, isFilterActive, subfieldOptions, tagCounts } from './libraryFilter'
 
 function paper(id: number, fields: Partial<Paper>): Paper {
   return {
@@ -26,8 +27,8 @@ function paper(id: number, fields: Partial<Paper>): Paper {
 }
 
 const papers = [
-  paper(1, { title: 'Graph Neural Networks', authors: ['Kim'], year: 2019, item_type: 'journal-article', tags: ['gnn', 'survey'] }),
-  paper(2, { title: 'Attention', authors: ['Vaswani'], year: 2017, item_type: 'preprint', venue: 'arXiv', tags: ['nlp'], read_status: 'read' }),
+  paper(1, { title: 'Graph Neural Networks', authors: ['Kim'], year: 2019, item_type: 'journal-article', tags: ['gnn', 'survey'], field: 'Computer Science', subfield: 'Artificial Intelligence' }),
+  paper(2, { title: 'Attention', authors: ['Vaswani'], year: 2017, item_type: 'preprint', venue: 'arXiv', tags: ['nlp'], read_status: 'read', field: 'Computer Science', subfield: 'Computer Vision and Pattern Recognition' }),
   paper(3, { title: 'Social Recommendation', authors: ['Fan'], year: 2021, item_type: 'conference-paper', doi: '10.1145/abc', tags: ['gnn'], read_status: 'reading' }),
   paper(4, { title: 'No Year', item_type: 'report' }),
 ]
@@ -75,6 +76,23 @@ describe('filterPapers', () => {
   })
 })
 
+describe('세부 학문', () => {
+  it('고른 세부 학문 가운데 하나면 남기고, 세부 학문을 모르는 논문은 뺀다', () => {
+    expect(ids(filterPapers(papers, { ...emptyFilter(), subfields: ['Artificial Intelligence'] }))).toEqual([1])
+    expect(
+      ids(filterPapers(papers, { ...emptyFilter(), subfields: ['Artificial Intelligence', 'Computer Vision and Pattern Recognition'] })),
+    ).toEqual([1, 2])
+  })
+
+  it('고르는 칸에는 서재에 있는 세부 학문만 이름순으로 학문과 함께 나온다', () => {
+    expect(subfieldOptions(papers)).toEqual([
+      { value: 'Artificial Intelligence', label: 'Artificial Intelligence (Computer Science)' },
+      { value: 'Computer Vision and Pattern Recognition', label: 'Computer Vision and Pattern Recognition (Computer Science)' },
+    ])
+    expect(subfieldOptions([paper(9, { subfield: 'Algebra' })])).toEqual([{ value: 'Algebra', label: 'Algebra' }])
+  })
+})
+
 describe('isFilterActive', () => {
   it('조건이 하나라도 있으면 참이다', () => {
     expect(isFilterActive(emptyFilter())).toBe(false)
@@ -83,6 +101,7 @@ describe('isFilterActive', () => {
     expect(isFilterActive({ ...emptyFilter(), tags: ['a'] })).toBe(true)
     expect(isFilterActive({ ...emptyFilter(), itemTypes: ['book'] })).toBe(true)
     expect(isFilterActive({ ...emptyFilter(), yearTo: 2000 })).toBe(true)
+    expect(isFilterActive({ ...emptyFilter(), subfields: ['Artificial Intelligence'] })).toBe(true)
   })
 })
 

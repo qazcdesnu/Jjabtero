@@ -139,6 +139,9 @@ function askRemove(event: Event) {
       <dd>{{ paper.year ?? '—' }}</dd>
       <dt class="text-surface-500">게재처</dt>
       <dd>{{ paper.venue ?? '—' }}</dd>
+      <!-- @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문 -->
+      <dt class="text-surface-500">분야</dt>
+      <dd>{{ [paper.field, paper.subfield].filter(Boolean).join(' › ') || '—' }}</dd>
       <dt class="text-surface-500">DOI</dt>
       <dd class="break-all">
         <a v-if="paper.doi" :href="`https://doi.org/${paper.doi}`" target="_blank" rel="noopener" class="text-primary hover:underline">{{ paper.doi }}</a>

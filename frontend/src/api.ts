@@ -66,6 +66,10 @@ export interface Paper extends PaperInput {
   // 다 읽음으로 바꾼 시각. 다 읽음이 아니거나 시각을 모르면 비어 있다
   // @doc: docs/design/LibraryStats.md#31-다-읽은-시각
   read_at?: string | null
+  // OpenAlex 대표 주제의 학문과 세부 학문 이름. 모르면 비어 있다
+  // @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+  field?: string | null
+  subfield?: string | null
   created_at: string
   updated_at: string
   // 리더에서 마지막으로 열었거나 읽은 시각. 연 적이 없으면 담은 시각이다
