@@ -55,11 +55,11 @@ afterEach(() => {
 describe('fetchHealth', () => {
   it('성공 응답이면 상태를 돌려준다', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ status: 'ok', version: '0.1.0' }), { status: 200 }),
+      new Response(JSON.stringify({ status: 'ok', version: '1.0.0' }), { status: 200 }),
     )
     vi.stubGlobal('fetch', fetchMock)
 
-    await expect(fetchHealth()).resolves.toEqual({ status: 'ok', version: '0.1.0' })
+    await expect(fetchHealth()).resolves.toEqual({ status: 'ok', version: '1.0.0' })
     expect(fetchMock).toHaveBeenCalledWith('/api/health')
   })
 
