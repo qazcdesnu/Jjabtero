@@ -364,6 +364,22 @@ def test_restore_from_drive_when_local_missing(engine, tmp_path: Path) -> None:
     assert second.restore_from_drive() is False
 
 
+def test_request_before_restore_still_gets_drive_cache(engine, tmp_path: Path) -> None:
+    """시작 직후 상태 요청이 캐시를 먼저 열어도 드라이브의 캐시를 받는다(이슈 I37).
+
+    @doc: docs/design/Citations.md#7-테스트
+    """
+    drive = FakeDrive()
+    first = make_sync(engine, tmp_path / "one", FakeOpenAlex(), drive)
+    add(engine, openalex_id=A)
+    first.run_once()
+    second = make_sync(engine, tmp_path / "two", FakeOpenAlex(), drive)
+    assert second.existing_store() is None
+    assert second.status().fetched == 1
+    assert len(second.store.rows("citations")) == 3
+    assert second.restore_from_drive() is False
+
+
 def test_api_status_and_refresh(tmp_path: Path) -> None:
     """상태 API는 서재·연결·가져온 수를, 새로 받기는 상태를 돌려준다.
 
