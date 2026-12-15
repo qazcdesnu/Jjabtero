@@ -67,6 +67,7 @@
 | [0006](../../src/jjabtero/migrations/versions/0006_reading_positions.py) | 읽던 위치 `reading_positions` 테이블을 만든다([PDF 리더 설계](Reader.md#4-데이터)). |
 | [0007](../../src/jjabtero/migrations/versions/0007_annotations.py) | PDF 주석 `annotations` 테이블을 만든다([PDF 리더 설계](Reader.md#4-데이터)). |
 | [0008](../../src/jjabtero/migrations/versions/0008_pdf_versions.py) | 논문마다 PDF 판을 여럿 두고, 읽던 위치와 주석을 판과 잇는다([PDF 판 설계](PdfVersions.md#3-데이터)). |
+| [0009](../../src/jjabtero/migrations/versions/0009_read_at.py) | `papers`에 다 읽은 시각 `read_at`을 더한다([서재 통계 설계](LibraryStats.md#31-다-읽은-시각)). |
 
 ## 4. 저장 함수
 

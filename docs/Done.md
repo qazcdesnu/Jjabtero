@@ -2,6 +2,55 @@
 
 이 문서는 끝난 작업의 상세 기록이다. 최신 기록이 맨 위에 온다. 기록 형식은 [작업 관리 규칙](TaskRule.md#5-기록-형식)을 따르며, 할 일 목록은 [로드맵](Roadmap.md)과 [이슈](Issue.md)에 있다. 닫힌 마일스톤의 기록은 [작업 관리 규칙](TaskRule.md#47-완료-기록-보관)에 따라 보관 문서로 옮긴다. 보관 문서: [M0 시작](Done-M0.md), [M1 기본 서재](Done-M1.md), [M2 Render 배포](Done-M2.md), [M4 PDF 리더](Done-M4.md), [M3 인용 기반 연결·추천](Done-M3.md), [M6 리더 인용 미리보기](Done-M6.md), [M7 태그](Done-M7.md), [M8 AI 대화](Done-M8.md), [M9 직접 추가](Done-M9.md). 전체 문서 목록은 [문서 인덱스](index.md)에서 확인한다.
 
+## M5-T2 다 읽은 시각 기록(마이그레이션 0009, 상세 표시)
+
+- 시작일: 2026-12-11
+- 완료일: 2026-12-11
+- 근거 문서: [서재 통계 설계](design/LibraryStats.md#31-다-읽은-시각)
+- 참고 자료: 없음
+
+### 계획
+- 설계 3.1대로 `papers.read_at`을 더하는 마이그레이션 0009, `update_reading`의 시각 넣기·비우기, 논문 응답의 `read_at`, 상세의 "다 읽은 날"을 만든다.
+- 드라이브 자동 합치기에서 `read_at`이 읽기 상태와 어긋나지 않는지 테스트로 확인한다.
+
+### 진행 기록
+- 2026-12-11: 사용자가 추천대로 M5를 진행하라고 했다. `main`에서 작업 브랜치를 만들었다.
+- 2026-12-11: 설계는 드라이브 합치기가 `papers` 행을 통째로 고른다고 적었으나, 실제로는 칸 단위로 합친다([구글 드라이브 동기화 설계](design/DriveSync.md#10-자동-합치기)). 한쪽이 "다 읽음"으로, 다른 쪽이 더 늦게 "읽는 중"으로 바꾸면 상태는 "읽는 중", `read_at`은 다 읽은 시각이 남아 어긋날 수 있다.
+- 2026-12-11: 설계 문서 3.1을 칸 단위 합치기에 맞게 고치고, 스키마 변경 목록과 읽기 상태 설계에 다 읽은 시각을 적었다. `Paper.read_at`과 `Paper.finished_at`, 마이그레이션 0009, `update_reading`의 시각 넣기·비우기, `PaperOut.read_at`, 상세의 "다 읽은 날"을 더했다.
+- 2026-12-11: 테스트를 더하자 0008 마이그레이션 테스트가 실패했다. 0009를 되돌릴 때 batch 모드가 `papers`를 다시 만들며 지워, 외래 키 연쇄 삭제로 PDF 판이 지워졌다. 되돌리기는 SQLite의 `ALTER TABLE … DROP COLUMN`을 그대로 쓰게 고쳤다.
+- 2026-12-11: 검사를 모두 통과시키고, 시험용 서버에서 상세의 "다 읽은 날"이 다 읽음으로 바꾸면 보이고 새로고침 뒤에도 남으며 읽는 중으로 바꾸면 사라지는 것을 확인했다.
+
+### 결정 사항
+- `read_at`은 읽기 상태가 `read`일 때만 뜻이 있다고 본다. 응답과 통계는 상태가 `read`가 아니면 `read_at`을 비운 것으로 다룬다. 합치기 모듈에 논문 표만의 예외 규칙을 넣지 않기 위해서다.
+- 0009 되돌리기는 batch 모드를 쓰지 않는다. `papers`를 다시 만들면 자식 행이 지워지기 때문이다. SQLite 3.35 이상이 필요하다(로컬 3.53).
+- "다 읽은 날"은 상세의 읽기 상태 단추 바로 아래에 작게 보여 준다. 아래 목록의 "읽은 날"(리더에서 마지막으로 연 시각)과 구분하기 위해서다.
+
+### 변경 파일
+- `docs/Roadmap.md`
+- `docs/Ongoing.md`
+- `docs/design/LibraryStats.md`
+- `docs/design/Library.md`
+- `docs/design/ReadingStatus.md`
+- `src/jjabtero/models.py`
+- `src/jjabtero/migrations/versions/0009_read_at.py`
+- `src/jjabtero/library.py`
+- `src/jjabtero/papers_api.py`
+- `frontend/src/api.ts`
+- `frontend/src/PaperDetail.vue`
+- `tests/test_library.py`
+- `tests/test_db.py`
+- `tests/test_drive_merge.py`
+- `tests/test_papers_api.py`
+- `docs/Done.md`
+
+### 결과
+- 논문을 다 읽음으로 바꾸면 그 시각이 `read_at`에 남고, 상세의 읽기 상태 아래에 "다 읽은 날"로 보인다. 다른 상태로 바꾸면 지워지고, 이미 다 읽은 논문은 시각이 비어 있다.
+
+### 검증
+- `uvx --from git+https://github.com/qazcdesnu/ProjInit@v0.2.0 projinit check`: 모든 검사기와 백엔드·프론트엔드 테스트 통과.
+- `npx vue-tsc --noEmit -p tsconfig.app.json`, `npm run build`: 통과.
+- 브라우저(시험용 서버 8010, 0008 서재를 0009로 올림): 다 읽음으로 바꾸면 "다 읽은 날 2026-12-11 10:40"이 보이고 새로고침 뒤에도 남으며, 읽는 중으로 바꾸면 사라짐. 콘솔 오류 없음.
+
 ## M5-T1 통계·시각화 항목 결정과 태스크 계획
 
 - 시작일: 2026-11-18

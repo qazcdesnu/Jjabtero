@@ -103,6 +103,8 @@ class Paper(Base):
     url: Mapped[str | None] = mapped_column(String)
     read_status: Mapped[str] = mapped_column(String, default="to-read", server_default="to-read")
     note: Mapped[str | None] = mapped_column(Text)
+    # 다 읽음으로 바꾼 시각. 읽기 상태가 read일 때만 뜻이 있다(finished_at).
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     openalex_id: Mapped[str | None] = mapped_column(String)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
@@ -130,6 +132,16 @@ class Paper(Base):
         @doc: docs/design/Library.md#1-데이터-모델
         """
         return [link.author.name for link in self.author_links]
+
+    @property
+    def finished_at(self) -> datetime | None:
+        """다 읽은 시각. 읽기 상태가 read가 아니거나 시각을 모르면 `None`이다.
+
+        드라이브 합치기가 칸 단위라 상태와 `read_at`이 어긋날 수 있어 상태로 거른다.
+
+        @doc: docs/design/LibraryStats.md#31-다-읽은-시각
+        """
+        return self.read_at if self.read_status == "read" else None
 
     @property
     def tag_names(self) -> list[str]:

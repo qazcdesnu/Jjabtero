@@ -2,6 +2,7 @@
 
 @doc: docs/design/Library.md#5-테스트
 @doc: docs/design/ReadingStatus.md#4-테스트
+@doc: docs/design/LibraryStats.md#7-테스트
 """
 
 from pathlib import Path
@@ -105,6 +106,26 @@ def test_upgrade_0002_keeps_papers_and_sets_defaults(tmp_path: Path) -> None:
         row = connection.execute(text("SELECT title, read_status, note FROM papers")).one()
     assert tuple(row) == ("Old", "to-read", None)
 
+
+
+def test_upgrade_0009_leaves_read_papers_without_time(tmp_path: Path) -> None:
+    """0008 상태에서 이미 다 읽은 논문은 0009로 올린 뒤 다 읽은 시각이 비어 있다.
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    engine = create_db_engine(tmp_path / "library.db")
+    with engine.begin() as connection:
+        command.upgrade(_alembic_config(connection), "0008")
+        connection.execute(
+            text(
+                "INSERT INTO papers (id, title, item_type, read_status, created_at, updated_at) "
+                "VALUES (1, 'Old', 'other', 'read', '2026-01-01', '2026-01-01')"
+            )
+        )
+    upgrade_database(engine)
+    with engine.connect() as connection:
+        row = connection.execute(text("SELECT read_status, read_at FROM papers")).one()
+    assert tuple(row) == ("read", None)
 
 
 def test_upgrade_0008_links_positions_and_annotations_to_pdf_versions(tmp_path: Path) -> None:

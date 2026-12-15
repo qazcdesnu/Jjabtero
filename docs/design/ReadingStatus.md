@@ -19,7 +19,7 @@
 - [ReadingUpdate](../../src/jjabtero/library.py#ReadingUpdate)는 읽기 상태와 메모를 바꾸는 입력이다. `read_status`와 `note`를 가지며, 둘 다 빠져도 된다. 보낸 항목만 바꾼다.
   - `read_status`는 `READ_STATUSES` 중 하나여야 한다. `null`이면 검증 오류다.
   - `note`는 앞뒤 공백을 지운 뒤 비면 메모를 지운다(`null`과 같다).
-- [update_reading](../../src/jjabtero/library.py#update_reading)은 논문의 읽기 상태와 메모를 바꾸고 `updated_at`을 갱신해 돌려준다. 없는 ID면 `PaperNotFoundError`다. 서지 정보, 저자, 태그는 건드리지 않는다.
+- [update_reading](../../src/jjabtero/library.py#update_reading)은 논문의 읽기 상태와 메모를 바꾸고 `updated_at`을 갱신해 돌려준다. 상태를 `read`로 바꾸면 다 읽은 시각 `read_at`을 넣고, `read`에서 다른 상태로 바꾸면 비운다([서재 통계 설계](LibraryStats.md#31-다-읽은-시각)). 없는 ID면 `PaperNotFoundError`다. 서지 정보, 저자, 태그는 건드리지 않는다.
 - 서지 정보를 고치는 `update_paper`는 읽기 상태와 메모를 건드리지 않는다. 두 기능이 서로의 값을 덮어쓰지 않게 하기 위해서다.
 - `PATCH /api/papers/{paper_id}`는 [change_reading](../../src/jjabtero/papers_api.py#change_reading)이 처리한다. 본문은 `ReadingUpdate`이고, 성공하면 200과 논문(`PaperOut`)을, 없는 ID면 404를, 검증 오류면 422를 돌려준다.
 - 논문 응답 `PaperOut`에 `read_status`와 `note`를 더한다.

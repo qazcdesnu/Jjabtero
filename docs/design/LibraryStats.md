@@ -37,10 +37,10 @@
 
 ### 3.1 다 읽은 시각
 
-- `papers`에 `read_at`(시각, 없어도 됨) 열을 더한다. 마이그레이션 0009가 더하며(0008은 [PDF 판](PdfVersions.md#3-데이터)이 먼저 썼다), 이미 있는 논문은 비어 있다.
-- 읽기 상태를 다른 값에서 `read`로 바꿀 때 지금 시각을 넣는다. `read`에서 다른 값으로 바꾸면 비운다. `read`를 다시 `read`로 보내면 그대로 둔다([읽기 상태 저장 함수](ReadingStatus.md#2-저장-함수와-api)).
-- 드라이브 자동 합치기는 `papers` 행을 통째로 고르므로(`updated_at`이 늦은 쪽) 따로 할 일이 없다([구글 드라이브 동기화 설계](DriveSync.md#10-자동-합치기)). 테스트로 확인한다.
-- 논문 응답 `PaperOut`에 `read_at`을 더하고, 상세의 읽기 상태 아래에 "다 읽은 날"을 보여 준다.
+- `papers`에 `read_at`(시각, 없어도 됨) 열을 더한다. 마이그레이션 [0009](../../src/jjabtero/migrations/versions/0009_read_at.py)가 더하며(0008은 [PDF 판](PdfVersions.md#3-데이터)이 먼저 썼다), 이미 있는 논문은 비어 있다.
+- 읽기 상태를 다른 값에서 `read`로 바꿀 때 지금 시각을 넣는다([update_reading](../../src/jjabtero/library.py#update_reading)). `read`에서 다른 값으로 바꾸면 비운다. `read`를 다시 `read`로 보내면 그대로 둔다([읽기 상태 저장 함수](ReadingStatus.md#2-저장-함수와-api)).
+- 드라이브 자동 합치기는 칸 단위로 합친다([구글 드라이브 동기화 설계](DriveSync.md#10-자동-합치기)). 그래서 한쪽이 "다 읽음"으로, 다른 쪽이 더 늦게 "읽는 중"으로 바꾸면 상태는 "읽는 중"인데 `read_at`에 다 읽은 시각이 남을 수 있다. 합치기에 논문 표만의 규칙을 넣지 않고, `read_at`은 상태가 `read`일 때만 뜻이 있다고 본다. [Paper.finished_at](../../src/jjabtero/models.py#Paper.finished_at)이 상태가 `read`일 때만 `read_at`을 돌려주며, 응답과 통계는 이 값을 쓴다. 테스트로 확인한다.
+- 논문 응답 `PaperOut`과 화면의 [Paper](../../frontend/src/api.ts#Paper) 형에 `read_at`(`finished_at`)을 더하고, 상세의 읽기 상태 아래에 "다 읽은 날"을 보여 준다([PaperDetail](../../frontend/src/PaperDetail.vue)). 다 읽었는데 시각을 모르면 보여 주지 않는다.
 
 ### 3.2 OpenAlex 학문·세부 학문
 
@@ -75,7 +75,7 @@
 
 ## 7. 테스트
 
-- 백엔드: `read_at` 넣기·비우기·그대로 두기, 마이그레이션 0009, 합치기에서 `read_at`이 따라가는지, `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 3에서 다시 가져오기, 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기).
+- 백엔드: `read_at` 넣기·비우기·그대로 두기와 `finished_at`([test_library](../../tests/test_library.py)), 응답의 `read_at`([test_papers_api](../../tests/test_papers_api.py)), 마이그레이션 0009([test_db](../../tests/test_db.py)), 합치기에서 `read_at`이 따라가는지([test_drive_merge](../../tests/test_drive_merge.py)), `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 3에서 다시 가져오기, 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기).
 - 프론트엔드: 세부 학문 필터, 통계 상태가 고른 태그로 통계를 청하는지, 차트 누르기가 만드는 필터.
 - 브라우저: 로컬 서재와 시연 서재에서 통계 화면을 열고 누르기로 서재 목록이 걸러지는지 확인한다.
 

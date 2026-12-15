@@ -2,6 +2,7 @@
 
 @doc: docs/design/Library.md#5-테스트
 @doc: docs/design/ReadingStatus.md#4-테스트
+@doc: docs/design/LibraryStats.md#7-테스트
 """
 
 from collections.abc import Iterator
@@ -276,6 +277,34 @@ def test_update_reading_changes_only_sent_fields(session: Session) -> None:
     assert paper.author_names == ["Kim"] and paper.tag_names == ["nlp"]
     update_reading(session, paper.id, ReadingUpdate(note="   "))
     assert (paper.read_status, paper.note) == ("reading", None)
+
+
+def test_update_reading_records_when_read(session: Session) -> None:
+    """다 읽음으로 바꾸면 시각을 넣고, 다 읽음을 다시 보내면 그대로 두고, 다른 상태로 바꾸면 비운다.
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    paper = add_paper(session, PaperData(title="A"))
+    assert paper.read_at is None
+    update_reading(session, paper.id, ReadingUpdate(read_status="read"))
+    read_at = paper.read_at
+    assert read_at is not None and paper.finished_at == read_at
+    update_reading(session, paper.id, ReadingUpdate(read_status="read", note="다시"))
+    update_reading(session, paper.id, ReadingUpdate(note="메모만"))
+    assert paper.read_at == read_at
+    update_reading(session, paper.id, ReadingUpdate(read_status="reading"))
+    assert (paper.read_at, paper.finished_at) == (None, None)
+
+
+def test_finished_at_ignores_read_at_unless_read(session: Session) -> None:
+    """상태가 다 읽음이 아니면 `read_at`이 남아 있어도 다 읽은 시각은 없다.
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    paper = add_paper(session, PaperData(title="A"))
+    update_reading(session, paper.id, ReadingUpdate(read_status="read"))
+    paper.read_status = "reading"
+    assert paper.read_at is not None and paper.finished_at is None
 
 
 def test_update_reading_missing_paper_raises(session: Session) -> None:

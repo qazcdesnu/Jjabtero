@@ -1,6 +1,7 @@
 """서재 사본 세 개의 3방향 합치기를 검증한다.
 
 @doc: docs/design/DriveSync.md#9-테스트
+@doc: docs/design/LibraryStats.md#7-테스트
 """
 
 from pathlib import Path
@@ -14,6 +15,7 @@ from jjabtero.db import _alembic_config, create_db_engine, upgrade_database
 from jjabtero.drive_merge import MergeConflict, merge_libraries
 from jjabtero.drive_sync import snapshot_db
 from jjabtero.library import PaperData, add_paper, delete_paper, list_papers
+from jjabtero.models import Paper
 
 
 class Copies:
@@ -135,6 +137,33 @@ def test_different_columns_merge_and_same_column_takes_newer(tmp_path: Path) -> 
     merged = copies.merge()
     rows = dict((title, (note, status)) for title, note, status in sql(merged, "SELECT title, note, read_status FROM papers"))
     assert rows == {"A": ("local note", "read"), "B": ("newer", "to-read")}
+
+
+def finished(engine: Engine) -> dict[str, tuple[str, bool, bool]]:
+    """제목마다 (읽기 상태, `read_at`이 있는지, 다 읽은 시각이 있는지).
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    with Session(engine) as session:
+        return {
+            paper.title: (paper.read_status, paper.read_at is not None, paper.finished_at is not None)
+            for paper in list_papers(session)
+        }
+
+
+def test_read_at_follows_read_status_after_merge(tmp_path: Path) -> None:
+    """다 읽은 시각은 합친 뒤에도 읽기 상태를 따른다.
+
+    A는 이쪽이 다 읽음으로 바꾸고 드라이브가 더 늦게 읽는 중으로 바꿔, 칸 단위 합치기로 `read_at`만 남는다.
+    이때 다 읽은 시각은 없다. B는 이쪽이 다 읽음으로 바꾸고 드라이브가 메모만 고쳐 시각이 남는다.
+
+    @doc: docs/design/LibraryStats.md#7-테스트
+    """
+    copies = Copies(tmp_path, library(tmp_path, PaperData(title="A"), PaperData(title="B")))
+    sql(copies.local, "UPDATE papers SET read_status = 'read', read_at = '2026-11-15 09:00', updated_at = '2026-11-15 09:00'")
+    sql(copies.remote, "UPDATE papers SET read_status = 'reading', updated_at = '2026-11-15 10:00' WHERE title = 'A'")
+    sql(copies.remote, "UPDATE papers SET note = 'remote', updated_at = '2026-11-15 10:00' WHERE title = 'B'")
+    assert finished(copies.merge()) == {"A": ("reading", True, False), "B": ("read", True, True)}
 
 
 def test_deletes_apply_only_when_other_side_kept_row(tmp_path: Path) -> None:
