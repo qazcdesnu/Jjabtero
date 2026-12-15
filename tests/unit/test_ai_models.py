@@ -59,6 +59,61 @@ Some text without models.
 """
 
 
+# 2026-12-15부터의 가격표 모양. 표는 이스케이프된 HTML이고, 탭 이름이 표 앞 줄에 있다(이슈 H5).
+HTML_TABS = """
+## Gemini 4 Argon {#gemini-4-argon}
+
+*[`gemini-4-argon`](/docs/models/gemini-4-argon)*
+
+&gt; Requests to `gemini-4-argon` route to [Gemini 4 Carbon (`gemini-4-carbon`)](/docs/models/gemini-4-carbon).
+
+Batch
+
+&lt;table&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;th&gt;Feature&lt;/th&gt;&lt;th&gt;Free Tier&lt;/th&gt;&lt;th&gt;Paid Tier&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;th&gt;Input price&lt;/th&gt;&lt;th&gt;Not available&lt;/th&gt;&lt;th&gt;$0.1&lt;/th&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+Standard
+
+&lt;table&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;th&gt;Feature&lt;/th&gt;&lt;th&gt;Free Tier&lt;/th&gt;&lt;th&gt;Paid Tier&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;
+&lt;th&gt;
+
+Input price
+
+&lt;/th&gt;
+&lt;th&gt;
+
+Free of charge
+
+&lt;/th&gt;
+&lt;th&gt;
+
+$1.00 through December 31, 2026. \\
+$2.00 starting January 1, 2027
+
+&lt;/th&gt;
+&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Output price ([details](/docs/x))&lt;/td&gt;&lt;td&gt;Free of charge&lt;/td&gt;&lt;td&gt;$5.00&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+
+## Gemini 3.1 Pro Preview {#gemini-3.1-pro-preview}
+
+*[`gemini-3.1-pro-preview`](/docs/models/gemini-3.1-pro-preview)*
+
+&lt;table&gt;
+&lt;tr&gt;&lt;th&gt;Feature&lt;/th&gt;&lt;th&gt;Free Tier&lt;/th&gt;&lt;th&gt;Paid Tier&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;th&gt;Input price&lt;/th&gt;&lt;th&gt;Not available&lt;/th&gt;&lt;th&gt;$2.00&lt;/th&gt;&lt;/tr&gt;
+&lt;/table&gt;
+"""
+
+
 def test_parse_reads_standard_tab_input_price() -> None:
     """표준 탭의 입력 가격 무료 등급만 본다. 다른 탭의 값과 모델 없는 절은 무시한다.
 
@@ -164,3 +219,15 @@ def test_seconds_until_seoul_midnight(tmp_path: Path) -> None:
     assert catalog.seconds_until_midnight() == 30 * 60
     clock.now = datetime(2026, 11, 20, 0, 0, tzinfo=SEOUL)
     assert catalog.seconds_until_midnight() == 24 * 3600
+
+
+def test_parse_reads_html_tables() -> None:
+    """HTML 표 모양에서도 표준 표의 무료 등급과 가격을 읽고, 안내 글의 다른 모델 ID는 섞지 않는다(이슈 H5).
+
+    @doc: docs/design/AiChat.md#7-테스트
+    """
+    assert parse_free_prices(HTML_TABS) == {
+        "gemini-4-argon": ModelPrice(
+            input="$1.00 through December 31, 2026; $2.00 starting January 1, 2027", output="$5.00"
+        )
+    }
