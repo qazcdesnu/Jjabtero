@@ -2,6 +2,49 @@
 
 이 문서는 끝난 작업의 상세 기록이다. 최신 기록이 맨 위에 온다. 기록 형식은 [작업 관리 규칙](TaskRule.md#5-기록-형식)을 따르며, 할 일 목록은 [로드맵](Roadmap.md)과 [이슈](Issue.md)에 있다. 닫힌 마일스톤의 기록은 [작업 관리 규칙](TaskRule.md#47-완료-기록-보관)에 따라 보관 문서로 옮긴다. 보관 문서: [M0 시작](Done-M0.md), [M1 기본 서재](Done-M1.md), [M2 Render 배포](Done-M2.md), [M4 PDF 리더](Done-M4.md), [M3 인용 기반 연결·추천](Done-M3.md), [M6 리더 인용 미리보기](Done-M6.md), [M7 태그](Done-M7.md), [M8 AI 대화](Done-M8.md), [M9 직접 추가](Done-M9.md), [M5 서재 통계·시각화](Done-M5.md). 전체 문서 목록은 [문서 인덱스](index.md)에서 확인한다.
 
+## I11 프론트엔드 번들 크기 줄이기
+
+- 시작일: 2026-12-15
+- 완료일: 2026-12-15
+- 근거 문서: [앱 골격 설계의 백엔드 앱](design/AppSkeleton.md#1-백엔드-앱), [UI 기반 설계의 나중에 불러오는 화면](design/UiLayout.md#5-나중에-불러오는-화면)
+- 참고 자료: 없음
+
+### 계획
+- 서버 응답을 gzip으로 압축한다(PDF 제외).
+- 첫 화면에 없는 화면(설정, 추천, 검색 결과 상세)을 처음 열 때 불러온다.
+- Vue·PrimeVue 라이브러리를 따로 묶어 500kB 경고를 없앤다.
+
+### 진행 기록
+- 2026-12-15: 시작. 빌드하면 첫 화면 묶음 `index`가 1,035kB(gzip 240kB)였다. 소스맵으로 나눠 보니 대부분 PrimeVue(특히 `DataTable` 약 280kB 소스)와 Vue 런타임이었다.
+- 2026-12-15: 설정·추천·검색 결과 상세를 나중에 불러오자 721kB가 되었다. 첫 화면 기본값이 검색이라 검색 화면은 그대로 두었다.
+- 2026-12-15: Vue와 PrimeVue 공통 부분을 따로 묶자 `index`가 562kB가 되었다. 표 부품 묶음을 더하니 의존 부품까지 끌려와 표 묶음이 504kB가 되어, `includeDependenciesRecursively: false`로 표 부품만 담았다. 결과는 `index` 347kB, `primevue-core` 322kB, `datatable` 208kB, `vue` 78kB이고 경고가 없다. 첫 화면에서 받는 네 묶음의 gzip 합은 약 216kB다.
+- 2026-12-15: 테스트에서 작은 API 응답(`/api/health`)도 압축되는 것을 보았다. 안쪽 `http` 미들웨어를 거치면 길이를 모르는 스트리밍 응답이 되어 Starlette가 `minimum_size`를 따지지 않는다. 해가 없어 그대로 두고, `minimum_size`를 설정에서 빼고 문서에 적었다.
+- 2026-12-15: 테스트 서버(포트 8010)에서 브라우저로 확인했다. 첫 화면은 `index`·`vue`·`primevue-core`·`datatable`과 작은 부품 묶음만 받고, 추천·설정·통계·검색 결과 상세는 처음 열 때 그 화면 파일을 받았다. 콘솔 오류는 없었다. `index` 묶음은 gzip으로 346,704바이트에서 92,531바이트로 줄어 내려왔다.
+- 포인터 확인: frontend/vite.config.ts 머리에 `@doc: docs/design/UiLayout.md#5-나중에-불러오는-화면`을 달았다.
+
+### 결정 사항
+- 압축 수준은 6으로 한다. 기본값 9는 거의 줄지 않으면서 Render 무료 서버의 CPU를 더 쓴다. 화면 파일은 1년 캐시라 한 번만 압축해 보낸다.
+- 미리 압축한 파일(`.gz`)을 빌드에 넣지 않고 서버에서 압축한다. 빌드 플러그인과 정적 파일 처리를 더하지 않아도 되고, API 응답(서재 목록 등)도 함께 줄기 때문이다.
+- 서재 화면은 나중에 불러오지 않는다. 앱을 열면 서재 목록을 받고 자주 오가며, 검색 화면과 표 부품을 함께 써 따로 떼도 줄지 않는다.
+
+### 변경 파일
+- `src/jjabtero/app.py`
+- `tests/test_app.py`
+- `frontend/src/App.vue`
+- `frontend/vite.config.ts`
+- `docs/design/AppSkeleton.md`
+- `docs/design/UiLayout.md`
+
+### 결과
+- 서버가 화면 파일과 API 응답을 gzip으로 압축해 보낸다(PDF 제외). 첫 화면 묶음은 약 347kB가 92kB로 줄어 내려간다.
+- 빌드의 500kB 경고가 없어졌다. 첫 화면에서 받는 묶음의 gzip 합은 240kB에서 약 216kB로 줄었다.
+- 설정·추천·검색 결과 상세는 처음 열 때 불러온다.
+
+### 검증
+- `projinit check` 통과(pytest, vitest, 문서 검사).
+- `npx vue-tsc --noEmit -p tsconfig.app.json`, `npm run build` 통과(경고 없음).
+- 테스트 서버 브라우저 확인: 화면별 묶음 불러오기, 검색 결과 상세 표시, 콘솔 오류 없음.
+
 ## I37 시작 직후 인용 캐시 빈 파일 문제
 
 - 시작일: 2026-12-15
