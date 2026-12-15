@@ -72,9 +72,9 @@
 
 ## 7. 테스트
 
-- 백엔드([test_pdf_versions](../../tests/test_pdf_versions.py)): arXiv 메타데이터 읽기(판과 날짜, 판 없음), arXiv 번호 찾기(DOI, OpenAlex 위치), OpenAlex 위치 고르기(공개 PDF 없음·arXiv 빼기·같은 주소), 판 이름, 받은 판 목록과 지금 판, 판 고르기, 판 받기(목록에 없는 키 404), 같은 내용을 다시 받으면 행을 늘리지 않음, 판마다 따로인 위치·주석, 마지막으로 읽은 시각.
-- 마이그레이션([test_db](../../tests/test_db.py)): 0008이 있던 PDF·위치·주석을 판과 잇는다.
-- 드라이브 합치기([test_drive_merge](../../tests/test_drive_merge.py)): 판 행과 판마다의 위치가 따로 합쳐진다.
+- 백엔드([test_pdf_versions](../../tests/unit/test_pdf_versions.py)·[통합](../../tests/integration/test_pdf_versions.py)·[공통 도우미](../../tests/common/pdf_versions.py)): arXiv 메타데이터 읽기(판과 날짜, 판 없음), arXiv 번호 찾기(DOI, OpenAlex 위치), OpenAlex 위치 고르기(공개 PDF 없음·arXiv 빼기·같은 주소), 판 이름, 받은 판 목록과 지금 판, 판 고르기, 판 받기(목록에 없는 키 404), 같은 내용을 다시 받으면 행을 늘리지 않음, 판마다 따로인 위치·주석, 마지막으로 읽은 시각.
+- 마이그레이션([test_db](../../tests/unit/test_db.py)): 0008이 있던 PDF·위치·주석을 판과 잇는다.
+- 드라이브 합치기([test_drive_merge](../../tests/unit/test_drive_merge.py)): 판 행과 판마다의 위치가 따로 합쳐진다.
 - 프론트엔드([pdfVersionState.test](../../frontend/src/pdfVersionState.test.ts)): 받은 판 불러오기, 열 때 한 번만 찾기, 받은 판 고르기, 받을 판 받기, 찾기 실패 안내. [api.test](../../frontend/src/api.test.ts): 요청 모양과 `version` 질의.
 - 브라우저: 로컬 서재 사본에서 DGM 논문의 arXiv v1과 학술지판을 받아 판을 바꿔 가며 주석이 판마다 따로인지 확인한다.
 

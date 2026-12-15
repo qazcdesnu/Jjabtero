@@ -10,64 +10,10 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from fakes import FakeDrive, write_client_secret
-from jjabtero.app import create_app
-from jjabtero.drive_sync import DrivePaths
-from jjabtero.google_auth import Token, TokenStore
-from jjabtero.pdfs import MAX_PDF_BYTES, title_similarity
+from common.pdfs import PDF, FakeWeb, add_paper, make_app
+from jjabtero.pdfs import MAX_PDF_BYTES
 
-PDF = b"%PDF-1.7\n" + b"x" * 100
 ARXIV_DOI = "10.48550/arxiv.1706.03762"
-
-
-class FakeWeb:
-    """OpenAlex와 PDF 주소에 답하는 가짜 웹.
-
-    @doc: docs/design/Reader.md#8-테스트
-    """
-
-    def __init__(self, oa_url: str | None = "https://example.org/a.pdf", body: bytes = PDF) -> None:
-        self.oa_url = oa_url
-        self.body = body
-        self.urls: list[str] = []
-
-    def __call__(self, request: httpx2.Request) -> httpx2.Response:
-        self.urls.append(str(request.url))
-        if request.url.host == "api.openalex.org":
-            location = {"pdf_url": self.oa_url} if self.oa_url else None
-            return httpx2.Response(200, json={"best_oa_location": location, "open_access": {"oa_url": None}})
-        if request.url.path == "/redirect.pdf":
-            return httpx2.Response(302, headers={"location": "https://example.org/a.pdf"})
-        return httpx2.Response(200, content=self.body)
-
-
-def make_app(tmp_path: Path, web: FakeWeb, drive: FakeDrive | None = None, connected: bool = True):
-    """가짜 웹과 가짜 드라이브를 쓰는 앱. 드라이브는 연결된 상태로 둔다.
-
-    @doc: docs/design/Reader.md#8-테스트
-    """
-    paths = DrivePaths(tmp_path / "client.json", tmp_path / "token.json", tmp_path / "state.json", tmp_path / "backups")
-    if connected:
-        write_client_secret(paths.client_secret)
-        TokenStore(paths.token).save(Token("a", "r", 10**12))
-    shared = drive or FakeDrive()
-    app = create_app(
-        frontend_dist=tmp_path / "missing",
-        db_path=tmp_path / "data" / "library.db",
-        http_client=httpx2.Client(transport=httpx2.MockTransport(web)),
-        drive_paths=paths,
-        drive_files=lambda http, token: shared,
-    )
-    app.state.drive.schedule_push = lambda: None
-    return app, shared
-
-
-def add_paper(client: TestClient, **fields) -> int:
-    """서재에 논문을 넣고 ID를 돌려준다.
-
-    @doc: docs/design/Reader.md#8-테스트
-    """
-    return client.post("/api/papers", json={"title": "T", **fields}).json()["id"]
 
 
 def test_fetch_uses_openalex_pdf_and_stores_locally_and_in_drive(tmp_path: Path) -> None:
@@ -221,19 +167,6 @@ def test_arxiv_abstract_page_becomes_pdf_url(tmp_path: Path) -> None:
     assert body["source_url"] == "https://arxiv.org/pdf/1412.6980v5"
 
 
-def test_title_similarity_accepts_other_editions_only() -> None:
-    """표기가 다른 같은 논문의 판은 비슷하다고 보고, 같은 저자의 다른 논문은 0이다.
-
-    @doc: docs/design/Reader.md#8-테스트
-    """
-    chapter = "Gödel Machines: Fully Self-referential Optimal Universal Self-improvers"
-    preprint = "Goedel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements"
-    assert title_similarity(chapter, preprint) > 0.9
-    assert title_similarity(chapter, "Developmental robotics, optimal artificial curiosity, creativity, music") == 0
-    assert title_similarity("Learning: a survey", "Learning: other things entirely") == 0
-    assert title_similarity("Deep learning in neural networks", "Neural networks and deep learning, revisited") > 0
-
-
 def work(work_id: str, title: str, authors: list[str], year: int = 2003, pdf: str | None = None, doi: str | None = None) -> dict:
     """OpenAlex 검색 결과 하나.
 
@@ -274,6 +207,8 @@ class AlternativesWeb(FakeWeb):
 
 
 CHAPTER = "Gödel Machines: Fully Self-referential Optimal Universal Self-improvers"
+
+
 PREPRINT = "Goedel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements"
 
 

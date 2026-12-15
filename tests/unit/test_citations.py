@@ -10,89 +10,15 @@ from pathlib import Path
 
 import httpx2
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from jjabtero.app import create_app
-from jjabtero.citations import (
-    CACHE_FILE,
-    CACHE_VERSION,
-    CitationStore,
-    CitationSync,
-    Topic,
-    citing_window,
-    fetch_citations,
-    topic_of,
-)
+from common.citations import AI_TOPIC, A, FakeOpenAlex, work
+from jjabtero.citations import CACHE_FILE, CACHE_VERSION, CitationStore, CitationSync, Topic, citing_window, fetch_citations, topic_of
 from jjabtero.db import create_db_engine, upgrade_database
 from jjabtero.library import PaperData, add_paper
 from jjabtero.settings import update_settings
 
 NOW = datetime(2026, 11, 15, tzinfo=UTC)
-A = "W100"
-
-
-def work(work_id: str, cited_by: int = 0, refs: list[str] | None = None, published: str = "2018-01-01") -> dict:
-    """OpenAlex 작업 응답 하나.
-
-    @doc: docs/design/Citations.md#7-테스트
-    """
-    return {
-        "id": f"https://openalex.org/{work_id}",
-        "doi": f"https://doi.org/10.1/{work_id.lower()}",
-        "display_name": f"Paper {work_id}",
-        "type": "article",
-        "publication_year": int(published[:4]),
-        "publication_date": published,
-        "cited_by_count": cited_by,
-        "authorships": [{"author": {"display_name": "Kim"}}],
-        "primary_location": {"source": {"display_name": "Venue"}},
-        "referenced_works": [f"https://openalex.org/{ref}" for ref in refs or []],
-    }
-
-
-class FakeOpenAlex:
-    """참고문헌과 피인용을 고정해 답하는 가짜 OpenAlex. 받은 요청을 기록한다.
-
-    @doc: docs/design/Citations.md#7-테스트
-    """
-
-    def __init__(self, citers: list[dict] | None = None, dois: dict[str, str] | None = None) -> None:
-        self.base = {A: {"id": f"https://openalex.org/{A}", "publication_date": "2017-06-12", "referenced_works": ["https://openalex.org/W1", "https://openalex.org/W2"]}}
-        self.citers = citers if citers is not None else [
-            work("W10", 500, ["W1", "W2", "W50", A]),
-            work("W11", 300, ["W1", "W50", "W60", A]),
-            work("W12", 100, ["W60", A]),
-        ]
-        self.dois = dois or {"10.1/a": A}
-        self.requests: list[httpx2.Request] = []
-        self.budget_left: int | None = None
-        self.refs: dict[str, list[str]] = {}
-
-    def __call__(self, request: httpx2.Request) -> httpx2.Response:
-        if request.url.host == "api.semanticscholar.org":
-            return httpx2.Response(404, json={"error": "not found"})
-        self.requests.append(request)
-        if self.budget_left is not None:
-            if self.budget_left <= 0:
-                return httpx2.Response(429, json={})
-            self.budget_left -= 1
-        path = request.url.path
-        params = request.url.params
-        if path.startswith("/works/doi:"):
-            work_id = self.dois.get(path.removeprefix("/works/doi:"))
-            return httpx2.Response(200, json={"id": f"https://openalex.org/{work_id}"}) if work_id else httpx2.Response(404)
-        if path.startswith("/works/W"):
-            body = self.base.get(path.removeprefix("/works/"))
-            return httpx2.Response(200, json=body) if body else httpx2.Response(404)
-        flt = params["filter"]
-        if flt.startswith("cites:"):
-            per_page = int(params["per-page"])
-            page = int(params["page"])
-            chunk = self.citers[(page - 1) * per_page : page * per_page]
-            return httpx2.Response(200, json={"meta": {"count": len(self.citers)}, "results": chunk})
-        ids = flt.removeprefix("openalex_id:").split("|")
-        return httpx2.Response(200, json={"meta": {"count": len(ids)}, "results": [work(i, refs=self.refs.get(i)) for i in ids]})
 
 
 class FakeDrive:
@@ -380,71 +306,6 @@ def test_request_before_restore_still_gets_drive_cache(engine, tmp_path: Path) -
     assert second.restore_from_drive() is False
 
 
-def test_api_status_and_refresh(tmp_path: Path) -> None:
-    """상태 API는 서재·연결·가져온 수를, 새로 받기는 상태를 돌려준다.
-
-    @doc: docs/design/Citations.md#7-테스트
-    """
-    openalex = FakeOpenAlex()
-    app = create_app(
-        frontend_dist=tmp_path / "missing",
-        db_path=tmp_path / "library.db",
-        http_client=httpx2.Client(transport=httpx2.MockTransport(openalex)),
-    )
-    client = TestClient(app)
-    client.post("/api/papers", json={"title": "T", "openalex_id": A})
-    app.state.citations.run_once()
-    status = client.get("/api/citations/status").json()
-    assert (status["papers"], status["linked"], status["fetched"]) == (1, 1, 1)
-    assert client.post("/api/citations/refresh").json()["fetched"] == 0
-
-
-def test_paper_citations_api_lists_and_marks_library(tmp_path: Path) -> None:
-    """논문의 인용 목록은 참고문헌과 피인용을 피인용 많은 순으로 주고, 서재에 있는 논문을 표시한다.
-
-    @doc: docs/design/Citations.md#7-테스트
-    """
-    openalex = FakeOpenAlex()
-    app = create_app(
-        frontend_dist=tmp_path / "missing",
-        db_path=tmp_path / "library.db",
-        http_client=httpx2.Client(transport=httpx2.MockTransport(openalex)),
-    )
-    client = TestClient(app)
-    paper_id = client.post("/api/papers", json={"title": "T", "openalex_id": A}).json()["id"]
-    assert client.get(f"/api/papers/{paper_id}/citations").json()["state"] == "pending"
-    app.state.citations.run_once()
-    owned = client.post("/api/papers", json={"title": "Owned", "doi": "10.1/w11"}).json()["id"]
-
-    body = client.get(f"/api/papers/{paper_id}/citations").json()
-    assert body["state"] == "ready"
-    assert (body["window_start"], body["window_end"], body["citing_total"], body["citing_limit"]) == ("2017-06-12", "2018-06-12", 3, 10)
-    assert [item["openalex_id"] for item in body["citations"]] == ["W10", "W11", "W12"]
-    first = body["citations"][0]
-    assert (first["title"], first["authors"], first["doi"], first["shared_refs"], first["cited_by_count"]) == ("Paper W10", ["Kim"], "10.1/w10", 2, 500)
-    assert body["citations"][1]["library_paper_id"] == owned
-    assert {item["openalex_id"] for item in body["references"]} == {"W1", "W2"}
-
-
-def test_paper_citations_states_without_link(tmp_path: Path) -> None:
-    """DOI가 없으면 no_doi, 찾지 못했으면 not_found, 없는 논문은 404다.
-
-    @doc: docs/design/Citations.md#7-테스트
-    """
-    app = create_app(
-        frontend_dist=tmp_path / "missing",
-        db_path=tmp_path / "library.db",
-        http_client=httpx2.Client(transport=httpx2.MockTransport(FakeOpenAlex())),
-    )
-    client = TestClient(app)
-    no_doi = client.post("/api/papers", json={"title": "T"}).json()["id"]
-    missing = client.post("/api/papers", json={"title": "M", "doi": "10.1/missing"}).json()["id"]
-    app.state.citations.run_once()
-    assert client.get(f"/api/papers/{no_doi}/citations").json()["state"] == "no_doi"
-    assert client.get(f"/api/papers/{missing}/citations").json()["state"] == "not_found"
-    assert client.get("/api/papers/99/citations").status_code == 404
-
-
 def test_related_works_scores_direct_cocitation_and_coupling() -> None:
     """점수는 직접 인용 0.5 + 함께 인용된 비율 + 공유 참고문헌 비율이고, 논문 자신은 뺀다.
 
@@ -501,37 +362,6 @@ def test_overall_direction() -> None:
     assert overall_direction([None]) is None
 
 
-def test_paper_related_api_fills_missing_works(tmp_path: Path) -> None:
-    """가까운 논문 API는 점수 순 목록을 주고, 서지 정보가 없는 공동 인용 논문은 OpenAlex에서 받아 둔다.
-
-    @doc: docs/design/Citations.md#7-테스트
-    """
-    openalex = FakeOpenAlex()
-    app = create_app(
-        frontend_dist=tmp_path / "missing",
-        db_path=tmp_path / "library.db",
-        http_client=httpx2.Client(transport=httpx2.MockTransport(openalex)),
-    )
-    client = TestClient(app)
-    paper_id = client.post("/api/papers", json={"title": "T", "openalex_id": A}).json()["id"]
-    assert client.get(f"/api/papers/{paper_id}/related").json()["state"] == "pending"
-    app.state.citations.run_once()
-    body = client.get(f"/api/papers/{paper_id}/related").json()
-    assert (body["state"], body["citing_count"], body["reference_count"]) == ("ready", 3, 2)
-    works = {item["openalex_id"]: item for item in body["works"]}
-    assert body["works"][0]["openalex_id"] == "W10"
-    assert works["W50"]["title"] == "Paper W50"
-    assert works["W50"]["cocited"] == 2 and works["W50"]["cites_paper"] is False
-    assert (works["W10"]["direction"], works["W10"]["direction_basis"]) == ("later", "citation")
-    assert (works["W1"]["direction"], works["W1"]["direction_basis"]) == ("prior", "citation")
-    assert (works["W50"]["direction"], works["W50"]["direction_basis"]) == ("later", "date")
-    lookups = [r for r in openalex.requests if r.url.params.get("filter", "").startswith("openalex_id:") and "W50" in r.url.params["filter"]]
-    assert len(lookups) == 1
-    client.get(f"/api/papers/{paper_id}/related")
-    lookups = [r for r in openalex.requests if r.url.params.get("filter", "").startswith("openalex_id:") and "W50" in r.url.params["filter"]]
-    assert len(lookups) == 1
-
-
 def test_recommend_works_sums_scores_and_excludes_library() -> None:
     """여러 서재 논문과 이어진 논문의 점수를 더하고, 서재 논문은 빼며, 이어진 서재 논문을 기억한다.
 
@@ -550,45 +380,6 @@ def test_recommend_works_sums_scores_and_excludes_library() -> None:
     assert len(recommend_works(rows_by_paper, {"WA", "WB"}, limit=1)) == 1
 
 
-def test_recommendations_api(tmp_path: Path) -> None:
-    """추천 API는 서재 밖 논문을 점수 순으로 주고, 이어진 서재 논문과 서지 정보를 담으며, 서재 DOI는 뺀다.
-
-    @doc: docs/design/Citations.md#7-테스트
-    """
-    app = create_app(
-        frontend_dist=tmp_path / "missing",
-        db_path=tmp_path / "library.db",
-        http_client=httpx2.Client(transport=httpx2.MockTransport(FakeOpenAlex())),
-    )
-    client = TestClient(app)
-    empty = client.get("/api/citations/recommendations").json()
-    assert (empty["papers"], empty["papers_used"], empty["works"]) == (0, 0, [])
-    paper_id = client.post("/api/papers", json={"title": "Base", "openalex_id": A}).json()["id"]
-    app.state.citations.run_once()
-    client.post("/api/papers", json={"title": "Owned", "doi": "10.1/w11"})
-    body = client.get("/api/citations/recommendations").json()
-    assert (body["papers"], body["papers_used"]) == (2, 1)
-    ids = [item["openalex_id"] for item in body["works"]]
-    assert ids[0] == "W10" and "W11" not in ids and A not in ids
-    assert body["works"][0]["sources"] == [
-        {"paper_id": paper_id, "title": "Base", "direction": "later", "direction_basis": "citation"}
-    ]
-    assert body["works"][0]["direction"] == "later"
-    w1 = next(item for item in body["works"] if item["openalex_id"] == "W1")
-    assert (w1["direction"], w1["sources"][0]["direction_basis"]) == ("prior", "citation")
-    assert next(item for item in body["works"] if item["openalex_id"] == "W50")["title"] == "Paper W50"
-
-
-AI_TOPIC = {
-    "id": "https://openalex.org/T10028",
-    "display_name": "Topic Modeling",
-    "score": 0.99,
-    "subfield": {"id": "https://openalex.org/subfields/1702", "display_name": "Artificial Intelligence"},
-    "field": {"id": "https://openalex.org/fields/17", "display_name": "Computer Science"},
-    "domain": {"id": "https://openalex.org/domains/3", "display_name": "Physical Sciences"},
-}
-
-
 @pytest.mark.parametrize(
     ("work_body", "expected"),
     [
@@ -604,35 +395,6 @@ def test_topic_of_keeps_field_and_subfield_only(work_body: dict, expected: Topic
     @doc: docs/design/LibraryStats.md#7-테스트
     """
     assert topic_of(work_body) == expected
-
-
-def test_fetched_topic_is_in_every_paper_response(tmp_path: Path) -> None:
-    """가져온 학문은 목록, 읽기 상태, 태그 응답에 모두 들어 있다. 가져오기 전에는 비어 있고 캐시 파일을 만들지 않는다.
-
-    @doc: docs/design/LibraryStats.md#7-테스트
-    """
-    openalex = FakeOpenAlex()
-    openalex.base[A]["primary_topic"] = AI_TOPIC
-    app = create_app(
-        frontend_dist=tmp_path / "missing",
-        db_path=tmp_path / "library.db",
-        http_client=httpx2.Client(transport=httpx2.MockTransport(openalex)),
-    )
-    client = TestClient(app)
-    paper_id = client.post("/api/papers", json={"title": "T", "openalex_id": A}).json()["id"]
-    before = client.get("/api/papers").json()[0]
-    assert (before["field"], before["subfield"]) == (None, None)
-    assert not (tmp_path / CACHE_FILE).exists()
-    app.state.citations.run_once()
-    assert any("primary_topic" in request.url.params.get("select", "") for request in openalex.requests)
-    expected = ("Computer Science", "Artificial Intelligence")
-    listed = client.get("/api/papers").json()[0]
-    assert (listed["field"], listed["subfield"]) == expected
-    reading = client.patch(f"/api/papers/{paper_id}", json={"read_status": "reading"}).json()
-    assert (reading["field"], reading["subfield"]) == expected
-    tagged = client.put(f"/api/papers/{paper_id}/tags", json={"tags": ["nlp"]}).json()
-    assert (tagged["field"], tagged["subfield"]) == expected
-    assert app.state.citations.store.rows("fetches")[0]["subfield_id"] == "1702"
 
 
 @pytest.mark.parametrize("version", [2, 3])

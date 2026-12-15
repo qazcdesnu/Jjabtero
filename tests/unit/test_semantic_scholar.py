@@ -8,10 +8,9 @@ from pathlib import Path
 
 import httpx2
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
-from jjabtero.app import create_app
+from common.semantic_scholar import FakeS2, ref
 from jjabtero.semantic_scholar import (
     PaperKeys,
     S2BudgetError,
@@ -23,48 +22,8 @@ from jjabtero.semantic_scholar import (
     refresh_references,
     same_paper,
 )
-from test_citations import FakeOpenAlex
 
 NOW = datetime(2026, 11, 15, tzinfo=UTC)
-
-
-def ref(title: str, doi: str | None = None, arxiv: str | None = None) -> dict:
-    """Semantic Scholar 참고문헌 항목 하나.
-
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
-    """
-    ids = {key: value for key, value in (("DOI", doi), ("ArXiv", arxiv)) if value}
-    return {"citedPaper": {"paperId": "x", "title": title, "externalIds": ids}}
-
-
-class FakeS2:
-    """DOI별 참고문헌과 제목 맞추기에 답하는 가짜 Semantic Scholar. 받은 요청을 기록한다.
-
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
-    """
-
-    def __init__(self, references: dict[str, list[dict]], titles: dict[str, str] | None = None) -> None:
-        self.references = references
-        self.titles = titles or {}
-        self.paths: list[str] = []
-        self.limited = False
-
-    def __call__(self, request: httpx2.Request) -> httpx2.Response:
-        path = request.url.path.removeprefix("/graph/v1/paper/")
-        self.paths.append(path)
-        if self.limited:
-            return httpx2.Response(429, json={"message": "Too Many Requests"})
-        if path == "search/match":
-            query = request.url.params["query"]
-            for paper_id, title in self.titles.items():
-                if title.lower() == query.lower():
-                    return httpx2.Response(200, json={"data": [{"paperId": paper_id, "title": title}]})
-            return httpx2.Response(404, json={"error": "Title match not found"})
-        key = path.removesuffix("/references")
-        if key.lower() in {k.lower() for k in self.references}:
-            data = next(v for k, v in self.references.items() if k.lower() == key.lower())
-            return httpx2.Response(200, json={"data": data})
-        return httpx2.Response(404, json={"error": "not found"})
 
 
 def client_for(fake: FakeS2) -> httpx2.Client:
@@ -149,42 +108,3 @@ def test_library_cites_matches_by_doi_arxiv_and_title() -> None:
         "10.1/bert": [PaperKeys(None, "1706.03762", None)],
     }
     assert library_cites(papers, references) == {("p1", "p2"), ("p1", "p4"), ("p3", "p1")}
-
-
-class FakeBoth(FakeOpenAlex):
-    """OpenAlex와 Semantic Scholar 둘 다 답하는 가짜.
-
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
-    """
-
-    def __init__(self, s2: FakeS2) -> None:
-        super().__init__()
-        self.s2 = s2
-
-    def __call__(self, request: httpx2.Request) -> httpx2.Response:
-        if request.url.host == "api.semanticscholar.org":
-            return self.s2(request)
-        return super().__call__(request)
-
-
-def test_graph_uses_semantic_scholar_cites_and_status(tmp_path: Path) -> None:
-    """OpenAlex 참고문헌에 없는 서재 논문 사이 인용을 Semantic Scholar로 찾아 그래프에 긋고, 상태에 확인한 수를 보인다.
-
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
-    """
-    s2 = FakeS2({"DOI:10.1/a": [ref("Gated Recurrent Units Explained Here", arxiv="1412.3555v1")]})
-    app = create_app(
-        frontend_dist=tmp_path / "missing",
-        db_path=tmp_path / "library.db",
-        http_client=httpx2.Client(transport=httpx2.MockTransport(FakeBoth(s2))),
-    )
-    client = TestClient(app)
-    base = client.post("/api/papers", json={"title": "Base", "doi": "10.1/a"}).json()["id"]
-    gru = client.post("/api/papers", json={"title": "GRU", "doi": "10.48550/arXiv.1412.3555"}).json()["id"]
-    app.state.citations.run_once()
-
-    edges = client.get("/api/citations/graph").json()["edges"]
-    assert {"source": f"p{base}", "target": f"p{gru}", "kind": "cites", "shared_refs": 0, "cocited": 0} in edges
-    status = client.get("/api/citations/status").json()
-    assert status["s2_checked"] == 1
-    assert any(path.startswith("DOI:10.1/a") for path in s2.paths)

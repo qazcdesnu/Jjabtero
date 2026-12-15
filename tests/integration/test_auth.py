@@ -10,12 +10,11 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from fakes import FakeDrive, write_client_secret
+from common.auth import enabled
+from common.fakes import FakeDrive, write_client_secret
 from jjabtero.app import create_app
-from jjabtero.auth import AuthConfigError, AuthSettings, auth_settings_from_env
+from jjabtero.auth import AuthConfigError, AuthSettings
 from jjabtero.drive_sync import DrivePaths
-
-SECRET = "x" * 40
 
 
 def google(userinfo: dict) -> httpx2.Client:
@@ -51,15 +50,6 @@ def make_client(tmp_path: Path, settings: AuthSettings, userinfo: dict | None = 
     return TestClient(app, follow_redirects=False)
 
 
-@pytest.fixture
-def enabled() -> AuthSettings:
-    """로그인을 켠 설정.
-
-    @doc: docs/design/Auth.md#7-테스트
-    """
-    return AuthSettings(allowed_email="me@example.com", session_secret=SECRET)
-
-
 def log_in(client: TestClient, return_to: str = "/") -> httpx2.Response:
     """로그인 흐름을 끝까지 밟고 콜백 응답을 돌려준다.
 
@@ -72,19 +62,6 @@ def log_in(client: TestClient, return_to: str = "/") -> httpx2.Response:
     assert "access_type" not in query
     assert query["redirect_uri"] == ["http://testserver/api/auth/callback"]
     return client.get("/api/auth/callback", params={"state": query["state"][0], "code": "c1"})
-
-
-def test_settings_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    """환경 변수에서 읽고, 허용 이메일이 없으면 꺼진다.
-
-    @doc: docs/design/Auth.md#7-테스트
-    """
-    assert auth_settings_from_env().enabled is False
-    monkeypatch.setenv("JJABTERO_ALLOWED_EMAIL", " me@example.com ")
-    monkeypatch.setenv("JJABTERO_SESSION_SECRET", SECRET)
-    monkeypatch.setenv("JJABTERO_SECURE_COOKIE", "1")
-    settings = auth_settings_from_env()
-    assert (settings.enabled, settings.allowed_email, settings.secure_cookie) == (True, "me@example.com", True)
 
 
 @pytest.mark.parametrize("secret", [None, "short"])

@@ -11,7 +11,7 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from fakes import FakeDrive, write_client_secret
+from common.fakes import FakeDrive, write_client_secret
 from jjabtero.app import create_app
 from jjabtero.drive_sync import DrivePaths
 from jjabtero.google_auth import Token, TokenStore

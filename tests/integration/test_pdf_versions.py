@@ -8,35 +8,8 @@ from pathlib import Path
 import httpx2
 from fastapi.testclient import TestClient
 
-from jjabtero.models import PaperPdf
-from jjabtero.pdf_versions import arxiv_id, location_versions, parse_arxiv_versions, saved_label
-from test_pdfs import FakeWeb, add_paper, make_app
-
-ARXIV_RAW = """<?xml version="1.0" encoding="UTF-8"?>
-<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><GetRecord><record><metadata>
-<arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/">
-  <id>2505.22954</id>
-  <version version="v2"><date>Fri, 26 Sep 2025 16:36:03 GMT</date><size>2259kb</size></version>
-  <version version="v1"><date>Thu, 29 May 2025 00:26:15 GMT</date><size>2230kb</size></version>
-  <version version="v3"><date>Thu, 12 Mar 2026 23:47:40 GMT</date><size>2241kb</size></version>
-</arXivRaw></metadata></record></GetRecord></OAI-PMH>"""
-
-LOCATIONS = [
-    {
-        "source": {"display_name": "SuperIntelligence"},
-        "version": "publishedVersion",
-        "pdf_url": "https://s-rsa.com/download/15063.pdf",
-        "landing_page_url": "https://doi.org/10.70777/si.v2i3.15063",
-    },
-    {"source": {"display_name": "NeurIPS"}, "version": "publishedVersion", "pdf_url": None},
-    {
-        "source": {"display_name": "arXiv (Cornell University)"},
-        "version": "submittedVersion",
-        "pdf_url": "https://arxiv.org/pdf/2505.22954",
-        "landing_page_url": "http://arxiv.org/abs/2505.22954",
-    },
-    {"source": None, "version": None, "pdf_url": "https://s-rsa.com/download/15063.pdf"},
-]
+from common.pdf_versions import ARXIV_RAW, LOCATIONS
+from common.pdfs import FakeWeb, add_paper, make_app
 
 
 class VersionsWeb(FakeWeb):
@@ -58,54 +31,6 @@ class VersionsWeb(FakeWeb):
         if request.url.host == "export.arxiv.org":
             return httpx2.Response(self.arxiv_status, text=self.arxiv)
         return httpx2.Response(200, content=b"%PDF-1.7 " + str(request.url).encode())
-
-
-def test_parse_arxiv_versions_orders_versions_with_dates() -> None:
-    """arXiv 메타데이터의 판을 번호 순으로 날짜와 함께 읽고, 깨진 응답은 빈 목록이다.
-
-    @doc: docs/design/PdfVersions.md#7-테스트
-    """
-    assert parse_arxiv_versions(ARXIV_RAW) == [("v1", "2025-05-29"), ("v2", "2025-09-26"), ("v3", "2026-03-12")]
-    assert parse_arxiv_versions("<OAI-PMH><error code='idDoesNotExist'/></OAI-PMH>") == []
-    assert parse_arxiv_versions("not xml") == []
-
-
-def test_arxiv_id_reads_numbers_and_versions() -> None:
-    """arXiv 소개·PDF 주소에서 번호와 판을 읽고, 다른 주소는 `None`이다.
-
-    @doc: docs/design/PdfVersions.md#7-테스트
-    """
-    assert arxiv_id("https://arxiv.org/pdf/2505.22954v2") == ("2505.22954", "v2")
-    assert arxiv_id("http://arxiv.org/abs/2505.22954") == ("2505.22954", None)
-    assert arxiv_id("https://arxiv.org/abs/cs/0309048") == ("cs/0309048", None)
-    assert arxiv_id("https://example.org/2505.22954.pdf") is None
-
-
-def test_location_versions_skip_missing_pdf_arxiv_and_repeats() -> None:
-    """공개 PDF가 없는 위치, arXiv 위치, 같은 주소는 빼고 출처와 판 종류로 이름을 붙인다.
-
-    @doc: docs/design/PdfVersions.md#7-테스트
-    """
-    found = location_versions(LOCATIONS)
-    assert [(item.key, item.label) for item in found] == [
-        ("url:https://s-rsa.com/download/15063.pdf", "SuperIntelligence · 출판판")
-    ]
-
-
-def test_saved_label_by_source() -> None:
-    """받아 둔 판의 이름은 arXiv 판, 올린 파일, 비슷한 공개판, 호스트 이름 순으로 정한다.
-
-    @doc: docs/design/PdfVersions.md#7-테스트
-    """
-
-    def pdf(source: str, url: str | None) -> PaperPdf:
-        return PaperPdf(sha256="a", size=1, source=source, source_url=url)
-
-    assert saved_label(pdf("arxiv", "https://arxiv.org/pdf/2505.22954v1")) == "arXiv v1"
-    assert saved_label(pdf("arxiv", "https://arxiv.org/pdf/2505.22954")) == "arXiv"
-    assert saved_label(pdf("upload", None)) == "올린 PDF"
-    assert saved_label(pdf("alternate", "https://x.org/a.pdf")) == "비슷한 공개판"
-    assert saved_label(pdf("openalex", "https://s-rsa.com/a.pdf")) == "s-rsa.com"
 
 
 def test_available_versions_from_openalex_and_arxiv(tmp_path: Path) -> None:

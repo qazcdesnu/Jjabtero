@@ -24,7 +24,7 @@
 | --- | --- |
 | `src/jjabtero/` | 백엔드 코드(Python 패키지). |
 | `src/jjabtero/migrations/` | 데이터베이스 스키마 마이그레이션(Alembic)([서재 데이터 설계](design/Library.md#3-스키마-변경)). |
-| `tests/` | 백엔드 pytest 테스트. |
+| `tests/` | 백엔드 pytest 테스트. 종류별로 `unit/`(단위), `integration/`(통합)에 두고, 함께 쓰는 가짜와 도우미는 `common/`에, 모든 테스트에 걸리는 설정은 `conftest.py`에 둔다([5. 테스트](#5-테스트)). |
 | `frontend/` | 프론트엔드 앱(Vue, TypeScript, Vite). `package.json`, `package-lock.json`, Vite 설정, 자체 `.gitignore`(`node_modules/`, 빌드 결과 `dist/`)를 이 안에 둔다. |
 | `frontend/src/` | 프론트엔드 코드. |
 | `pyproject.toml` | 패키지 정보와 의존성, pytest 설정. |
@@ -88,11 +88,16 @@ Python 버전은 `.python-version`과 `pyproject.toml`의 `requires-python`(`>=3
 
 ## 5. 테스트
 
-- 백엔드 테스트는 `tests/` 아래에 `test_<대상>.py` 이름으로 둔다.
+- 백엔드 테스트는 [테스트 종류](CodeRule.md#51-테스트-종류)에 따라 폴더를 나누고, 그 안에 `test_<대상 모듈>.py` 이름으로 둔다. 백엔드 코드가 `src/jjabtero/` 한 폴더라 종류 폴더 안은 나누지 않는다.
+  - `tests/unit/`(단위): 모듈 하나를 가짜 응답과 임시 자원(임시 폴더, 임시 SQLite 파일)으로 확인한다. 앱 전체를 띄우지 않는다.
+  - `tests/integration/`(통합): `create_app`으로 앱 전체를 만들어 테스트 클라이언트로 API를 부른다. 라우터, 미들웨어, 데이터베이스, 인용 캐시가 함께 돈다.
+  - 종단 테스트(실제 브라우저로 화면 쓰기)는 자동 테스트로 두지 않는다. 화면을 바꾼 작업은 테스트 서버를 띄워 브라우저로 확인하고 진행 기록에 남긴다.
+  - 한 모듈에 두 종류가 다 있으면 단위·통합 폴더에 같은 이름의 파일을 두고, 둘이 함께 쓰는 가짜와 데이터는 `tests/common/<대상 모듈>.py`에 둔다. 여러 모듈이 함께 쓰는 가짜(가짜 드라이브, 고정 응답)는 `tests/common/fakes.py`에 있다.
+  - 같은 이름의 파일을 함께 불러오도록 pytest는 `--import-mode=importlib`로 돌고, `tests/`를 경로에 더해 `common` 도우미를 찾는다(`pyproject.toml`의 `[tool.pytest.ini_options]`). 한 종류만 돌리려면 `uv run pytest tests/unit`처럼 폴더를 준다.
 - API 테스트는 FastAPI의 테스트 클라이언트로 하고, 데이터베이스를 쓰는 테스트는 테스트마다 새 임시 SQLite 데이터베이스를 쓴다.
-- 프론트엔드 테스트는 Vitest로 하며 `frontend/src/` 안에 대상 옆에 `<대상>.test.ts` 이름으로 둔다. 실행 명령은 `frontend/`에서 `npm test`이고, `check.commands`에는 `node_modules`가 없으면 `npm ci`로 먼저 설치하도록 등록한다. CI처럼 처음 받은 저장소에서도 검사가 돌게 하기 위해서다.
+- 프론트엔드 테스트는 Vitest로 하며 `frontend/src/` 안에 대상 옆에 `<대상>.test.ts` 이름으로 둔다. Vitest의 관례를 따른 것이고, 모두 함수나 상태 하나를 가짜 API로 확인하는 단위 테스트다. 화면 컴포넌트를 그리는 테스트는 두지 않는다. 실행 명령은 `frontend/`에서 `npm test`이고, `check.commands`에는 `node_modules`가 없으면 `npm ci`로 먼저 설치하도록 등록한다. CI처럼 처음 받은 저장소에서도 검사가 돌게 하기 위해서다.
 - 백엔드 실행 명령은 `uv run pytest`이고, [검증 도구의 설정](VerificationTools.md#11-설정)의 `check.commands`에 등록해 일괄 검사가 함께 실행한다.
-- 패키지 골격 테스트는 [test_package](../tests/test_package.py)에 있다. 패키지를 불러올 수 있는지, `__version__`이 설치된 패키지 버전과 같은지 확인한다.
+- 패키지 골격 테스트는 [test_package](../tests/unit/test_package.py)에 있다. 패키지를 불러올 수 있는지, `__version__`이 설치된 패키지 버전과 같은지 확인한다.
 - 외부 서비스(인용 데이터 API 등)를 부르는 코드는 테스트에서 실제 네트워크 호출 대신 고정된 응답으로 대신한다.
 
 ## 6. 미결정 사항

@@ -38,7 +38,7 @@
 
 ## 4. 테스트
 
-- [test_db](../../tests/test_db.py)는 0001 상태의 데이터베이스에 논문을 넣은 뒤 0002로 올리면 그 논문이 읽을 것, 메모 없음이 되는지 확인한다.
-- [test_library](../../tests/test_library.py)는 `update_reading`의 일부 항목만 바꾸기, 메모 지우기, 잘못된 상태, 없는 ID, `update_paper`가 상태와 메모를 지키는지 확인한다.
-- [test_papers_api](../../tests/test_papers_api.py)는 `PATCH`의 200, 404, 422와 새 논문의 기본 상태를 확인한다.
+- [test_db](../../tests/unit/test_db.py)는 0001 상태의 데이터베이스에 논문을 넣은 뒤 0002로 올리면 그 논문이 읽을 것, 메모 없음이 되는지 확인한다.
+- [test_library](../../tests/unit/test_library.py)는 `update_reading`의 일부 항목만 바꾸기, 메모 지우기, 잘못된 상태, 없는 ID, `update_paper`가 상태와 메모를 지키는지 확인한다.
+- [test_papers_api](../../tests/integration/test_papers_api.py)는 `PATCH`의 200, 404, 422와 새 논문의 기본 상태를 확인한다.
 - 프론트엔드는 `updateReading`([api.test](../../frontend/src/api.test.ts)), 서재 상태의 `updateReading`([libraryState.test](../../frontend/src/libraryState.test.ts)), 읽기 상태 필터([libraryFilter.test](../../frontend/src/libraryFilter.test.ts)), 표시 이름([labels.test](../../frontend/src/labels.test.ts))을 확인한다.

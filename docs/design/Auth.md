@@ -59,6 +59,6 @@
 
 ## 7. 테스트
 
-- [test_auth](../../tests/test_auth.py): 환경 변수 읽기와 서명 키 검사, 로그인이 꺼졌을 때의 동작, 막는 범위와 공개 예외, 로그인 흐름(가짜 토큰·사용자 정보 응답)의 성공과 다른 계정·확인 안 된 이메일·`state` 불일치·`return_to` 검사, 로그아웃.
-- [test_cli](../../tests/test_cli.py): 로그인이 꺼진 채 외부 주소로 띄우면 거부하는지.
+- [test_auth](../../tests/unit/test_auth.py)·[통합](../../tests/integration/test_auth.py)·[공통 도우미](../../tests/common/auth.py): 환경 변수 읽기와 서명 키 검사, 로그인이 꺼졌을 때의 동작, 막는 범위와 공개 예외, 로그인 흐름(가짜 토큰·사용자 정보 응답)의 성공과 다른 계정·확인 안 된 이메일·`state` 불일치·`return_to` 검사, 로그아웃.
+- [test_cli](../../tests/unit/test_cli.py): 로그인이 꺼진 채 외부 주소로 띄우면 거부하는지.
 - [auth.test](../../frontend/src/auth.test.ts): API 함수, `needsLogin`, 401 감시.

@@ -72,9 +72,9 @@ API는 [papers_api 모듈](../../src/jjabtero/papers_api.py)의 라우터다. �
 
 ## 5. 테스트
 
-외부 API는 실제로 부르지 않고 고정된 응답을 돌려주는 가짜 전송(`httpx2.MockTransport`)으로 대신한다. 가짜 응답과 클라이언트는 [fakes](../../tests/fakes.py)에 둔다.
+외부 API는 실제로 부르지 않고 고정된 응답을 돌려주는 가짜 전송(`httpx2.MockTransport`)으로 대신한다. 가짜 응답과 클라이언트는 [fakes](../../tests/common/fakes.py)에 둔다.
 
-- [test_search](../../tests/test_search.py)는 OpenAlex·arXiv 응답 해석(항목 종류 대응, arXiv DOI, 공백 정리, 제목 없는 결과), 검색어 구성과 API 키, 검색 방식별 질의(OpenAlex 필터, arXiv `ti:`·`au:`), 저자 이름 나누기, 맞는 정도(제목 같음, 구절, 낱말 비율, 저자), 결과 합치기와 DOI 중복 제거, 맞는 정도로 다시 정렬(저자 검색은 최신 먼저), 검색원 하나가 실패할 때를 확인한다.
-- [test_papers_api](../../tests/test_papers_api.py)는 검색 API의 정상 응답, 서재에 있는 논문 표시, 잘못된 질의(빈 검색어, 모르는 검색원, 범위 밖 결과 수, 모르는 검색 방식)와 논문 추가 API의 201, 409, 422를 확인한다.
+- [test_search](../../tests/unit/test_search.py)는 OpenAlex·arXiv 응답 해석(항목 종류 대응, arXiv DOI, 공백 정리, 제목 없는 결과), 검색어 구성과 API 키, 검색 방식별 질의(OpenAlex 필터, arXiv `ti:`·`au:`), 저자 이름 나누기, 맞는 정도(제목 같음, 구절, 낱말 비율, 저자), 결과 합치기와 DOI 중복 제거, 맞는 정도로 다시 정렬(저자 검색은 최신 먼저), 검색원 하나가 실패할 때를 확인한다.
+- [test_papers_api](../../tests/integration/test_papers_api.py)는 검색 API의 정상 응답, 서재에 있는 논문 표시, 잘못된 질의(빈 검색어, 모르는 검색원, 범위 밖 결과 수, 모르는 검색 방식)와 논문 추가 API의 201, 409, 422를 확인한다.
 - [api.test](../../frontend/src/api.test.ts)는 `searchPapers`(검색 방식 질의 포함), `addPaper`(성공, 409, 그 밖의 실패), `toPaperInput`을 확인한다.
 - [searchState.test](../../frontend/src/searchState.test.ts)는 검색 실행과 건너뛰기, 검색 오류, 추가 성공·409·실패, 서재 표시를 확인한다.

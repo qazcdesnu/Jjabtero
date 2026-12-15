@@ -11,9 +11,9 @@ from pathlib import Path
 
 import httpx2
 import pytest
-from fakes import OPENALEX_BODY, fixed_responses, make_client
 from fastapi.testclient import TestClient
 
+from common.fakes import OPENALEX_BODY, fixed_responses, make_client
 from jjabtero.app import create_app
 
 

@@ -6,7 +6,7 @@
 import httpx2
 import pytest
 
-from fakes import ARXIV_BODY, fixed_responses, make_client
+from common.fakes import ARXIV_BODY, fixed_responses, make_client
 from jjabtero.search import SOURCES, SearchResult, author_names, relevance, search_arxiv, search_openalex, search_papers
 
 

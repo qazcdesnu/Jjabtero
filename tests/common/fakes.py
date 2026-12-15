@@ -95,9 +95,9 @@ class FakeDrive:
         return f"f{self._next}"
 
     def _remote(self, file_id: str):
-        from jjabtero.drive import RemoteFile
-
         import hashlib
+
+        from jjabtero.drive import RemoteFile
 
         item = self.files[file_id]
         checksum = "" if item["folder"] else hashlib.md5(item["data"]).hexdigest()

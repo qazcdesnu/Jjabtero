@@ -30,3 +30,6 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# 단위·통합 폴더에 같은 이름의 파일이 있어 importlib 방식으로 불러오고, 공통 도우미(tests/common)는 tests를 경로에 더해 찾는다.
+pythonpath = ["tests"]
+addopts = ["--import-mode=importlib"]

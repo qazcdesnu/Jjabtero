@@ -11,7 +11,7 @@ from alembic import command
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
-from fakes import FakeDrive, write_client_secret
+from common.fakes import FakeDrive, write_client_secret
 from jjabtero.db import _alembic_config, create_db_engine, upgrade_database
 from jjabtero.drive_sync import (
     DrivePaths,

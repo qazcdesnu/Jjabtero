@@ -96,7 +96,7 @@
 
 ## 7. 테스트
 
-- 백엔드: `read_at` 넣기·비우기·그대로 두기와 `finished_at`([test_library](../../tests/test_library.py)), 응답의 `read_at`([test_papers_api](../../tests/test_papers_api.py)), 마이그레이션 0009([test_db](../../tests/test_db.py)), 합치기에서 `read_at`이 따라가는지([test_drive_merge](../../tests/test_drive_merge.py)), `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 2에서 3으로 올리며 다시 가져오기, 응답의 학문([test_citations](../../tests/test_citations.py)), 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기, 빈 달 채우기, 시간대, 서재 안 인용)([test_stats](../../tests/test_stats.py)).
+- 백엔드: `read_at` 넣기·비우기·그대로 두기와 `finished_at`([test_library](../../tests/unit/test_library.py)), 응답의 `read_at`([test_papers_api](../../tests/integration/test_papers_api.py)), 마이그레이션 0009([test_db](../../tests/unit/test_db.py)), 합치기에서 `read_at`이 따라가는지([test_drive_merge](../../tests/unit/test_drive_merge.py)), `primary_topic`이 없거나 일부만 있는 응답, 캐시 버전 2에서 3으로 올리며 다시 가져오기, 응답의 학문([test_citations](../../tests/unit/test_citations.py)·[통합](../../tests/integration/test_citations.py)·[공통 도우미](../../tests/common/citations.py)), 통계 항목마다의 수(태그 거르기, 연도 없음, 주제 모름, 상위 개수 자르기, 빈 달 채우기, 시간대, 서재 안 인용)([test_stats](../../tests/unit/test_stats.py)·[통합](../../tests/integration/test_stats.py)).
 - 프론트엔드: 세부 학문 필터([libraryFilter.test](../../frontend/src/libraryFilter.test.ts)), 통계 상태가 고른 태그로 통계를 청하는지와 차트 누르기가 만드는 필터([statsState.test](../../frontend/src/statsState.test.ts)), 차트 설정([statsOption.test](../../frontend/src/statsOption.test.ts)).
 - 브라우저: 로컬 서재와 시연 서재에서 통계 화면을 열고 누르기로 서재 목록이 걸러지는지 확인한다.
 

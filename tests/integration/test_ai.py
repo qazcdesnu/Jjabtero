@@ -4,7 +4,6 @@
 """
 
 import json
-import os
 from pathlib import Path
 
 import httpx2
@@ -13,21 +12,14 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from jjabtero import cli
-from jjabtero.ai import (
-    HINT_SETTING,
-    KEY_SETTING,
-    MODEL_SETTING,
-    SECRET_FILE,
-    ModelOut,
-    default_model,
-    is_chat_model,
-    master_cipher,
-)
+from common.ai import PRICING
+from common.pdfs import add_paper, make_app
+from jjabtero.ai import HINT_SETTING, KEY_SETTING, SECRET_FILE, master_cipher
 from jjabtero.models import Setting
-from test_pdfs import add_paper, make_app
 
 API_KEY = "AIzaTEST-secret-value-1234"
+
+
 MODELS = {
     "models": [
         {"name": "models/gemini-2.5-pro", "displayName": "Gemini 2.5 Pro", "supportedGenerationMethods": ["generateContent"]},
@@ -38,48 +30,6 @@ MODELS = {
         {"name": "models/gemini-2.5-flash-native-audio-preview-12-2025", "supportedGenerationMethods": ["generateContent"]},
     ]
 }
-
-
-PRICING = """
-## Gemini 2.5 Pro {% id=&quot;gemini-2.5-pro&quot; %}
-*[`gemini-2.5-pro`](/docs/models/gemini-2.5-pro)*
-{% hr /%}
-{% tabs %}
-  {% tab title=&quot;Standard&quot; %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier
-  ---
-  * Input price
-  * Not available
-  * $1.25
-  {% /table %}
-  {% /tab %}
-{% /tabs %}
-
-## Gemini 2.5 Flash {% id=&quot;gemini-2.5-flash&quot; %}
-*[`gemini-2.5-flash`](/docs/models/gemini-2.5-flash)*
-{% hr /%}
-{% tabs %}
-  {% tab title=&quot;Standard&quot; %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier
-  ---
-  * Input price (text, image, video)
-  * Free of charge
-  * $0.30 (text / image / video)
-  $1.00 (audio)
-  ---
-  * Output price (including thinking tokens)
-  * Free of charge
-  * $2.50
-  {% /table %}
-  {% /tab %}
-{% /tabs %}
-"""
 
 
 class GeminiWeb:
@@ -111,64 +61,6 @@ def _client(tmp_path: Path, web: GeminiWeb) -> tuple[TestClient, Path]:
 def _rows(tmp_path: Path, client: TestClient) -> dict[str, str]:
     with Session(client.app.state.engine) as session:  # type: ignore[attr-defined]
         return {row.key: row.value for row in session.query(Setting)}
-
-
-def test_master_key_prefers_env_then_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """환경 변수가 먼저고, 없으면 파일을 읽는다. 둘 다 없으면 만들라고 할 때만 만든다.
-
-    @doc: docs/design/AiChat.md#7-테스트
-    """
-    assert master_cipher(tmp_path) is None
-    assert not (tmp_path / SECRET_FILE).exists()
-    created = master_cipher(tmp_path, create=True)
-    assert created is not None
-    path = tmp_path / SECRET_FILE
-    assert oct(os.stat(path).st_mode & 0o777) == "0o600"
-    token = created.encrypt(b"x")
-    assert master_cipher(tmp_path).decrypt(token) == b"x"  # type: ignore[union-attr]
-    other = Fernet.generate_key().decode()
-    monkeypatch.setenv("JJABTERO_SECRET_KEY", other)
-    assert Fernet(other.encode()).decrypt(master_cipher(tmp_path).encrypt(b"y")) == b"y"  # type: ignore[union-attr]
-
-
-@pytest.mark.parametrize(
-    ("name", "chat"),
-    [
-        ("gemini-3.8-flash", True),
-        ("gemini-4-hydrogen", True),
-        ("gemini-3.5-flash-lite", True),
-        ("gemini-3.1-pro-preview-customtools", True),
-        ("gemini-3.8-flash-tts", False),
-        ("gemini-3.8-flash-lite-tts", False),
-        ("gemini-embedding-001", False),
-        ("gemini-3.8-live-extended-thinking", False),
-        ("gemini-2.5-flash-native-audio-preview-12-2025", False),
-        ("gemini-3.5-transcribe", False),
-        ("gemini-3.5-live-translate-preview", False),
-        ("gemini-3.1-flash-image", False),
-        ("gemini-robotics-er-2-preview", False),
-        ("gemini-decision-1", False),
-        ("text-embedding-004", False),
-    ],
-)
-def test_is_chat_model(name: str, chat: bool) -> None:
-    """대화에 쓰는 언어 모델만 고른다.
-
-    @doc: docs/design/AiChat.md#7-테스트
-    """
-    assert is_chat_model(name) is chat
-
-
-def test_default_model_prefers_flash() -> None:
-    """`gemini-2.5-flash`가 있으면 그것을, 없으면 첫 모델을 고른다.
-
-    @doc: docs/design/AiChat.md#7-테스트
-    """
-    flash = ModelOut(name="gemini-2.5-flash", label="", description="")
-    pro = ModelOut(name="gemini-2.5-pro", label="", description="")
-    assert default_model([pro, flash]) == "gemini-2.5-flash"
-    assert default_model([pro]) == "gemini-2.5-pro"
-    assert default_model([]) is None
 
 
 def test_register_encrypts_key_and_never_returns_it(tmp_path: Path) -> None:
@@ -260,21 +152,6 @@ def test_server_without_master_key_refuses(tmp_path: Path) -> None:
     response = client.put("/api/ai/key", json={"api_key": API_KEY})
     assert response.status_code == 503
     assert not (data_dir / SECRET_FILE).exists()
-
-
-def test_print_secret_key(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """`--print-secret-key`는 마스터 키를 출력하고, 없으면 오류로 끝난다.
-
-    @doc: docs/design/AiChat.md#7-테스트
-    """
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(cli.uvicorn, "run", lambda app, **kwargs: pytest.fail("서버를 띄우면 안 됩니다"))
-    with pytest.raises(SystemExit):
-        cli.main(["--print-secret-key"])
-    data_dir = Path(os.environ["JJABTERO_DB"]).parent
-    master_cipher(data_dir, create=True)
-    cli.main(["--print-secret-key"])
-    assert capsys.readouterr().out.strip() == (data_dir / SECRET_FILE).read_text().strip()
 
 
 class ChatWeb(GeminiWeb):

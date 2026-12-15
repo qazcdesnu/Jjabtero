@@ -47,8 +47,8 @@
 
 ## 6. 테스트
 
-- [test_tags](../../tests/test_tags.py)는 이름 규칙(빈칸, 겹침, 50자), 논문 태그 바꾸기(고친 시각, 쓰지 않는 태그 지우기, 자동 올리기 예약, 404, 422), 여러 편에 붙이기·떼기(바뀐 수, 없는 논문이 섞이면 아무것도 안 바꿈, 빈 목록 422), 이름 바꾸기와 합치기, 지우기(논문은 남김)를 확인한다.
-- [test_citation_graph](../../tests/test_citation_graph.py)는 태그 하나·둘(모두 가진 논문만), 없는 태그(빈 그래프), 태그로 거른 그래프의 추천이 서재의 다른 논문을 빼는 것을 확인한다. [graphState.test](../../frontend/src/graphState.test.ts)는 고른 태그로 그래프를 청하는 것과, 태그를 고른 채 담을 때의 확인(체크한 태그로 담기, 취소, 태그를 고르지 않으면 바로 담기)을 확인한다.
+- [test_tags](../../tests/unit/test_tags.py)·[통합](../../tests/integration/test_tags.py)는 이름 규칙(빈칸, 겹침, 50자), 논문 태그 바꾸기(고친 시각, 쓰지 않는 태그 지우기, 자동 올리기 예약, 404, 422), 여러 편에 붙이기·떼기(바뀐 수, 없는 논문이 섞이면 아무것도 안 바꿈, 빈 목록 422), 이름 바꾸기와 합치기, 지우기(논문은 남김)를 확인한다.
+- [test_citation_graph](../../tests/unit/test_citation_graph.py)·[통합](../../tests/integration/test_citation_graph.py)는 태그 하나·둘(모두 가진 논문만), 없는 태그(빈 그래프), 태그로 거른 그래프의 추천이 서재의 다른 논문을 빼는 것을 확인한다. [graphState.test](../../frontend/src/graphState.test.ts)는 고른 태그로 그래프를 청하는 것과, 태그를 고른 채 담을 때의 확인(체크한 태그로 담기, 취소, 태그를 고르지 않으면 바로 담기)을 확인한다.
 - [libraryState.test](../../frontend/src/libraryState.test.ts)는 한 편 태그 바꾸기와 오류, 여러 편 고르기·모두 고르기·붙이기·떼기, 이름 바꾸기·지우기 뒤의 필터, 다시 읽을 때 고르기 정리를 확인한다.
 
 ## 7. 미결정 사항
