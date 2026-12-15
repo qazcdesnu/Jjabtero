@@ -8,6 +8,7 @@ OpenAlex의 참고문헌 목록은 빠진 것이 많아(예: 'Attention Is All Y
 
 import os
 import re
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -106,7 +107,41 @@ def same_paper(a: PaperKeys, b: PaperKeys) -> bool:
     )
 
 
+class RequestGap:
+    """요청을 보내기 시작한 시각 사이를 [S2_REQUEST_GAP_SECONDS] 이상 띄운다.
+
+    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    """
+
+    def __init__(
+        self,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.clock = clock
+        self.sleep = sleep
+        self._last: float | None = None
+        self._lock = threading.Lock()
+
+    def wait(self) -> None:
+        """앞 요청에서 간격이 다 지나지 않았으면 남은 만큼 기다린 뒤, 이번 요청 시각을 적는다.
+
+        @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+        """
+        with self._lock:
+            if self._last is not None:
+                left = S2_REQUEST_GAP_SECONDS - (self.clock() - self._last)
+                if left > 0:
+                    self.sleep(left)
+            self._last = self.clock()
+
+
+# 모든 Semantic Scholar 요청이 함께 쓰는 간격. 키의 한도가 모든 요청 합쳐 초당 1회이기 때문이다.
+_request_gap = RequestGap()
+
+
 def _get(http: httpx2.Client, path: str, params: dict[str, str]) -> dict[str, Any] | None:
+    _request_gap.wait()
     headers = {}
     api_key = os.environ.get("SEMANTIC_SCHOLAR_API_KEY")
     if api_key:
@@ -219,22 +254,19 @@ def refresh_references(
     papers: list[tuple[str, str | None]],
     now: datetime,
     stopped: Callable[[], bool] = lambda: False,
-    sleep: Callable[[float], None] = time.sleep,
 ) -> tuple[int, str]:
     """오래된 논문의 참고문헌을 받는다. `papers`는 (DOI, 제목)이다. 받은 수와 오류(없으면 빈 글)를 돌려준다.
 
-    키 없이 쓰면 요청 속도 제한이 있으므로 요청 사이를 1.1초 띄우고, 429를 받으면 멈춘다.
+    요청 사이 간격은 요청마다 [RequestGap]이 지키고, 429를 받으면 멈춘다.
 
     @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
     """
     titles = dict(papers)
     store.prune(set(titles))
     count = 0
-    for index, doi in enumerate(store.stale(list(titles), now)):
+    for doi in store.stale(list(titles), now):
         if stopped():
             break
-        if index:
-            sleep(S2_REQUEST_GAP_SECONDS)
         try:
             references = fetch_references(http, doi, titles[doi])
         except S2BudgetError as error:
