@@ -12,6 +12,10 @@
   - `frontend_dist`가 디렉터리로 있으면 그 안의 정적 파일을 `/`에서 제공하고, `/`에는 `index.html`을 준다. 없으면 정적 파일을 제공하지 않는다. 개발할 때는 Vite 개발 서버가 화면을 제공하므로 빌드 없이도 앱이 떠야 하기 때문이다.
   - API 경로를 정적 파일보다 먼저 등록해, 정적 파일이 API를 가리지 않게 한다.
   - 정적 파일은 [FrontendFiles](../../src/jjabtero/app.py#FrontendFiles)가 캐시 지시를 붙여 준다. 이름에 내용 해시가 붙는 `assets/` 아래 파일은 1년 동안 바뀌지 않는 것(`public, max-age=31536000, immutable`)으로, 그 밖의 파일(`index.html` 등)은 쓸 때마다 서버에 확인하게(`no-cache`) 한다. 새로 배포한 뒤 새로고침하면 브라우저가 옛 `index.html`을 쓰지 않고 새 화면 파일을 받게 하기 위해서다([UI 기반 설계](UiLayout.md#5-나중에-불러오는-화면)).
+- 응답은 gzip으로 압축한다(Starlette `GZipMiddleware`, 압축 수준 6, 설정은 [GZIP_OPTIONS](../../src/jjabtero/app.py#GZIP_OPTIONS)). 첫 화면 파일(약 1MB)을 Render에서 그대로 받으면 첫 로딩이 느리기 때문이다([이슈 I11](../Issue.md)). 브라우저가 `Accept-Encoding: gzip`을 보낼 때만 압축한다.
+  - 작은 응답도 압축된다. 안쪽 미들웨어(드라이브 확인, 로그인 검사)를 거친 응답은 길이를 모르는 스트리밍 응답이 되어, Starlette가 크기와 상관없이 압축하기 때문이다. 몇십 바이트가 늘 뿐이라 그대로 둔다.
+  - PDF(`application/pdf`)는 압축하지 않는다. 이미 안이 압축되어 있어 줄지 않고, 큰 파일을 압축하느라 서버만 바빠지기 때문이다. 이미지·글꼴 등 Starlette가 기본으로 빼는 형식도 뺀다.
+  - 가장 바깥 미들웨어로 둔다. 로그인 검사와 드라이브 확인을 거친 최종 응답을 압축하기 위해서다.
 - [Health](../../src/jjabtero/app.py#Health)는 상태 확인 응답이다. `status`(항상 `"ok"`)와 `version`(패키지 버전)을 가진다.
 - `GET /api/health`는 [health](../../src/jjabtero/app.py#health)가 처리하며 `Health`를 돌려준다. 서버가 떠 있는지와 버전을 확인하는 데 쓴다.
 - 없는 API 경로는 404를 돌려준다.
@@ -39,6 +43,6 @@
 
 ## 4. 테스트
 
-- [test_app](../../tests/test_app.py)은 상태 확인 API, 없는 API 경로, 빌드된 화면이 있을 때와 없을 때의 `/`를 확인한다.
+- [test_app](../../tests/test_app.py)은 상태 확인 API, 없는 API 경로, 빌드된 화면이 있을 때와 없을 때의 `/`, 정적 파일 캐시 지시, 응답 압축(화면 파일과 API는 압축하고 PDF와 압축을 받지 않는 요청은 하지 않음)을 확인한다.
 - [test_cli](../../tests/test_cli.py)는 실행 명령이 기본값과 지정한 옵션으로 uvicorn을 부르는지, `.env`를 읽되 이미 있는 환경 변수를 덮어쓰지 않는지 확인한다. 테스트는 임시 디렉터리에서 돌아 개발자의 `.env`를 읽지 않는다. 실제 서버는 띄우지 않는다.
 - [api.test](../../frontend/src/api.test.ts)는 `fetchHealth`의 성공과 실패를 `fetch`를 대신한 가짜 응답으로 확인한다.

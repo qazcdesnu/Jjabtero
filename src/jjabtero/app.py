@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.responses import Response
 from starlette.types import Scope
 from starlette.concurrency import run_in_threadpool
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel
 
@@ -79,6 +80,13 @@ class FrontendFiles(StaticFiles):
             hashed = path.replace("\\", "/").startswith("assets/")
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable" if hashed else "no-cache"
         return response
+
+# 응답 압축 설정. PDF는 이미 압축되어 있어 빼고, 압축 수준은 CPU를 아끼려고 6으로 둔다.
+# @doc: docs/design/AppSkeleton.md#1-백엔드-앱
+GZIP_OPTIONS = {
+    "compresslevel": 6,
+    "exclude_content_types": (*DEFAULT_EXCLUDED_CONTENT_TYPES, "application/pdf"),
+}
 
 _api = APIRouter(prefix="/api")
 
@@ -172,6 +180,8 @@ def create_app(
             same_site="lax",
             https_only=settings.secure_cookie,
         )
+    # 가장 바깥에 두어 최종 응답을 압축한다.
+    app.add_middleware(GZipMiddleware, **GZIP_OPTIONS)
     path = db_path or default_db_path()
     app.state.engine = create_db_engine(path)
     app.state.data_dir = path.parent

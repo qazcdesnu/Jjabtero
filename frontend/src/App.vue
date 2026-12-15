@@ -29,16 +29,17 @@ import { DEFAULT_VIEW } from './navigation'
 import PaperDetail from './PaperDetail.vue'
 import ProfileDialog from './ProfileDialog.vue'
 import { createSearchState } from './searchState'
-import SearchResultDetail from './SearchResultDetail.vue'
-import SearchView from './SearchView.vue'
-import SettingsView from './SettingsView.vue'
-import RecommendView from './RecommendView.vue'
 
 // pdf.js가 무거우므로 리더는 처음 열 때 불러온다.
 const ReaderView = lazyView(() => import('./ReaderView.vue'))
 // ECharts도 무거우므로 그래프 화면을 처음 열 때 불러온다.
 const GraphView = lazyView(() => import('./GraphView.vue'))
 const StatsView = lazyView(() => import('./StatsView.vue'))
+// 첫 화면(검색)에서 쓰지 않는 화면도 처음 열 때 불러와 첫 화면 묶음을 줄인다.
+const SearchResultDetail = lazyView(() => import('./SearchResultDetail.vue'))
+const SettingsView = lazyView(() => import('./SettingsView.vue'))
+const RecommendView = lazyView(() => import('./RecommendView.vue'))
+import SearchView from './SearchView.vue'
 import Sidebar from './Sidebar.vue'
 
 const view = ref<string>(DEFAULT_VIEW)

@@ -66,3 +66,22 @@ def test_frontend_cache_headers(tmp_path: Path) -> None:
     assert client.get("/").headers["cache-control"] == "no-cache"
     assert client.get("/assets/app-abc123.js").headers["cache-control"] == "public, max-age=31536000, immutable"
     assert "cache-control" not in client.get("/assets/missing.js").headers
+
+
+def test_responses_are_gzipped_except_pdf(tmp_path: Path) -> None:
+    """화면 파일과 API 응답은 gzip으로 압축하고, PDF와 압축을 받지 않는 브라우저에는 하지 않는다.
+
+    @doc: docs/design/AppSkeleton.md#4-테스트
+    """
+    (tmp_path / "index.html").write_text("<html></html>", encoding="utf-8")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "app-abc123.js").write_text("export const a = 1;\n" * 500, encoding="utf-8")
+    (tmp_path / "assets" / "paper-abc123.pdf").write_bytes(b"%PDF-1.4\n" + b"0" * 5000)
+    client = TestClient(create_app(frontend_dist=tmp_path, db_path=tmp_path / "library.db"))
+    gzip = {"Accept-Encoding": "gzip"}
+    script = client.get("/assets/app-abc123.js", headers=gzip)
+    assert script.headers["content-encoding"] == "gzip"
+    assert script.text.startswith("export const a = 1;")
+    assert "content-encoding" not in client.get("/assets/paper-abc123.pdf", headers=gzip).headers
+    assert client.get("/api/health", headers=gzip).headers["content-encoding"] == "gzip"
+    assert "content-encoding" not in client.get("/assets/app-abc123.js", headers={"Accept-Encoding": "identity"}).headers
