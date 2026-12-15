@@ -43,6 +43,7 @@
 - 고를 수 있는 모델은 그 키로 쓸 수 있는 모델 가운데 오늘 무료 등급인 것만이다. 사용자가 무료 한도가 있는 모델만 매일 자정에 갱신해 보이라고 요청했다([이슈 I34](../Issue.md)).
   - 사용자는 Google AI Pro 구독의 무료 한도를 뜻했으나, 구글 문서에 따르면 Pro 구독 혜택은 AI Studio 웹 화면 안에서만 쓰이고 API 키 사용은 따로 셈한다([Google AI plans](https://aistudio.google.com/docs/google-ai-plans)). API 키로 무료로 쓸 수 있는 것은 Gemini API 무료 등급이므로 그것으로 거른다.
   - 무료 등급 모델은 구글 가격표([PRICING_URL](../../src/jjabtero/ai_models.py#PRICING_URL))를 읽어 정한다. 무료 등급 목록을 주는 API가 없기 때문이다. [parse_free_models](../../src/jjabtero/ai_models.py#parse_free_models)가 모델 절(`## `)마다 모델 ID와, 표준(Standard) 요금 탭의 입력 가격 행의 무료 등급 칸이 "Free of charge"인지 본다.
+  - 페이지의 표는 두 모양을 모두 읽는다. 2026-12-15에 구글이 페이지를 바꿔, 예전의 Markdoc 표(`{% tab title="Standard" %}`, `{% table %}`)가 HTML 표(`<table>`, 앞 줄에 탭 이름 `Standard`)가 되었고, 그 뒤로 무료 모델을 하나도 찾지 못해 서버에서 목록이 비었다([이슈 H5](../Issue.md)). HTML 모양에서는 모델 ID를 절 머리의 모델 링크(`` [`gemini-…`](/docs/models/…) ``)에서만 읽는다. 머리의 안내 글이 다른 모델 ID를 말하기도 하기 때문이다. 표준 표는 바로 앞 줄이 `Standard`인 표이고, 탭이 없으면 절의 첫 표다. 칸 안의 여러 줄은 `; `로 잇는다.
   - 같은 표에서 유료 등급의 100만 토큰당 입력·출력 가격([ModelPrice](../../src/jjabtero/ai_models.py#ModelPrice))도 읽어 모델마다 붙인다([parse_free_prices](../../src/jjabtero/ai_models.py#parse_free_prices)). 사용자가 가격을 보고 모델을 고르게 해 달라고 했다([이슈 I36](../Issue.md)). 가격 칸이 여러 줄(입력 종류별, 기간별, 프롬프트 길이별)이면 `; `로 잇고 가격표의 글을 그대로 둔다. 무료 등급은 한도 안에서 무료이고, 이 가격은 결제를 켠 키에 청구되는 값이다. 가격이 없는 예전 캐시 파일은 버리고 다시 읽는다.
   - [FreeModelCatalog](../../src/jjabtero/ai_models.py#FreeModelCatalog)가 목록([FreeModels](../../src/jjabtero/ai_models.py#FreeModels): 모델 ID, 읽은 시각, 지난 목록인지)을 가진다. 스레드가 매일 한국 자정([SEOUL](../../src/jjabtero/ai_models.py#SEOUL), 남은 시간은 [seconds_until_midnight](../../src/jjabtero/ai_models.py#FreeModelCatalog.seconds_until_midnight))에 [refresh](../../src/jjabtero/ai_models.py#FreeModelCatalog.refresh)로 다시 읽는다. 앱([create_app](../../src/jjabtero/app.py#create_app))을 실행 명령으로 띄울 때만(`run_model_refresh`) 스레드를 띄운다([start](../../src/jjabtero/ai_models.py#FreeModelCatalog.start), [stop](../../src/jjabtero/ai_models.py#FreeModelCatalog.stop)).
   - 서버가 자정에 잠들어 있었을 수 있으므로(Render 무료 플랜의 유휴 정지), 목록을 쓸 때([current](../../src/jjabtero/ai_models.py#FreeModelCatalog.current)) 오늘 읽은 것이 아니면 먼저 다시 읽는다.
@@ -83,7 +84,7 @@
 ## 7. 테스트
 
 - 백엔드 [test_ai](../../tests/unit/test_ai.py)·[통합](../../tests/integration/test_ai.py)·[공통 도우미](../../tests/common/ai.py)([GeminiWeb](../../tests/integration/test_ai.py#GeminiWeb), [ChatWeb](../../tests/integration/test_ai.py#ChatWeb)): 대화에 쓰는 언어 모델만 고르기, 오늘 무료 등급 모델만 보이고 고를 수 있는지, 마스터 키 고르기(환경 변수, 파일, 만들기, 서버에서는 만들지 않음), 암호화한 값만 저장되는지, 등록·변경·삭제·모델 고르기 API, 가짜 Gemini 응답으로 키 확인 실패와 대화 요청 모양, 키가 응답에 나가지 않는지.
-- 백엔드 [test_ai_models](../../tests/unit/test_ai_models.py)([Pages](../../tests/unit/test_ai_models.py#Pages), [Clock](../../tests/unit/test_ai_models.py#Clock)): 가격표에서 표준 탭의 입력 가격 무료 등급 읽기, 하루에 한 번 읽기와 파일 캐시, 실패하면 지난 목록, 한국 자정까지 남은 시간.
+- 백엔드 [test_ai_models](../../tests/unit/test_ai_models.py)([Pages](../../tests/unit/test_ai_models.py#Pages), [Clock](../../tests/unit/test_ai_models.py#Clock)): 가격표에서 표준 탭의 입력 가격 무료 등급 읽기(예전 Markdoc 표와 새 HTML 표), 하루에 한 번 읽기와 파일 캐시, 실패하면 지난 목록, 한국 자정까지 남은 시간.
 - 프론트엔드 [profileState.test](../../frontend/src/profileState.test.ts), [aiChatState.test](../../frontend/src/aiChatState.test.ts): 프로필 상태(등록, 변경, 삭제, 모델 고르기), 대화 상태(빠른 버튼, 주고받기, 실패, 새 대화).
 
 ## 8. 미결정 사항
