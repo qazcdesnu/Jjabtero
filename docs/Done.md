@@ -2,6 +2,36 @@
 
 이 문서는 끝난 작업의 상세 기록이다. 최신 기록이 맨 위에 온다. 기록 형식은 [작업 관리 규칙](TaskRule.md#5-기록-형식)을 따르며, 할 일 목록은 [로드맵](Roadmap.md)과 [이슈](Issue.md)에 있다. 닫힌 마일스톤의 기록은 [작업 관리 규칙](TaskRule.md#47-완료-기록-보관)에 따라 보관 문서로 옮긴다. 보관 문서: [M0 시작](Done-M0.md), [M1 기본 서재](Done-M1.md), [M2 Render 배포](Done-M2.md), [M4 PDF 리더](Done-M4.md), [M3 인용 기반 연결·추천](Done-M3.md), [M6 리더 인용 미리보기](Done-M6.md), [M7 태그](Done-M7.md), [M8 AI 대화](Done-M8.md), [M9 직접 추가](Done-M9.md), [M5 서재 통계·시각화](Done-M5.md). 전체 문서 목록은 [문서 인덱스](index.md)에서 확인한다.
 
+## I38 Semantic Scholar 모든 요청 사이 띄우기
+
+- 시작일: 2026-12-15
+- 완료일: 2026-12-15
+- 근거 문서: [인용 설계의 Semantic Scholar 참고문헌](design/Citations.md#9-semantic-scholar-참고문헌)
+- 참고 자료: 없음
+
+### 계획
+- 요청 간격을 `refresh_references`의 논문 사이가 아니라 요청을 보내는 `_get` 한 곳에서 지킨다.
+- 간격을 지키는 부분을 시계와 기다리기를 바꿔 끼울 수 있게 만들어 단위 테스트로 확인한다.
+
+### 진행 기록
+- 2026-12-15: 시작. 사용자가 받은 API 키의 한도는 모든 요청 합쳐 초당 1회다. 지금은 논문 사이만 1.1초 띄우는데, 논문 하나에 DOI 참고문헌 → 제목 맞추기 → 그 논문 참고문헌으로 요청이 최대 3번 쉬지 않고 나가 한도를 넘을 수 있다.
+- 2026-12-15: 요청 간격을 [RequestGap] 하나가 지키게 하고 `_get`이 보내기 전에 부르게 했다. `refresh_references`의 논문 사이 기다림과 `sleep` 인자는 지웠다. 단위 테스트로 남은 만큼만 기다리는지, 논문 하나의 세 요청이 모두 간격을 거치는지 확인했다. 새 테스트는 고치기 전 코드에서 실패한다(`RequestGap` 없음).
+
+### 결정 사항
+- 간격은 요청을 보내기 시작한 시각 사이로 잰다. 서버의 한도가 도착한 요청 수로 세기 때문이다.
+
+### 변경 파일
+- `src/jjabtero/semantic_scholar.py`
+- `tests/unit/test_semantic_scholar.py`
+- `docs/design/Citations.md`
+- `docs/Issue.md`
+
+### 결과
+- 논문 하나에 요청이 여러 번 나가도 모든 Semantic Scholar 요청의 시작 사이가 1.1초 이상 띄워져, API 키 한도(초당 1회)를 넘지 않는다.
+
+### 검증
+- `projinit check` 통과(pytest, vitest, 문서 검사).
+
 ## I10 테스트를 종류별 폴더로 재배치
 
 - 시작일: 2026-12-15

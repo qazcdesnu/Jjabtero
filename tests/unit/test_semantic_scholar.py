@@ -13,6 +13,7 @@ from sqlalchemy import create_engine
 from common.semantic_scholar import FakeS2, ref
 from jjabtero.semantic_scholar import (
     PaperKeys,
+    RequestGap,
     S2BudgetError,
     S2Store,
     arxiv_id,
@@ -108,3 +109,44 @@ def test_library_cites_matches_by_doi_arxiv_and_title() -> None:
         "10.1/bert": [PaperKeys(None, "1706.03762", None)],
     }
     assert library_cites(papers, references) == {("p1", "p2"), ("p1", "p4"), ("p3", "p1")}
+
+
+def test_request_gap_spaces_every_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    """요청 시작 사이를 1.1초 띄운다. 이미 지난 만큼은 기다리지 않는다(이슈 I38).
+
+    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    """
+    monkeypatch.setattr("jjabtero.semantic_scholar.S2_REQUEST_GAP_SECONDS", 1.1)
+    now = [100.0]
+    waits: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        waits.append(round(seconds, 3))
+        now[0] += seconds
+
+    gap = RequestGap(clock=lambda: now[0], sleep=sleep)
+    gap.wait()
+    now[0] += 0.3
+    gap.wait()
+    gap.wait()
+    now[0] += 5
+    gap.wait()
+    assert waits == [0.8, 1.1]
+
+
+def test_every_request_of_one_paper_waits_for_gap(monkeypatch: pytest.MonkeyPatch) -> None:
+    """논문 하나를 제목으로 찾느라 요청이 세 번 나가도 요청마다 간격을 지킨다(이슈 I38).
+
+    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    """
+    waits: list[str] = []
+
+    class CountingGap:
+        def wait(self) -> None:
+            waits.append(fake.paths[-1] if fake.paths else "")
+
+    fake = FakeS2({"P9": [ref("Deep Residual Learning for Image Recognition")]}, {"P9": "Squeeze-and-Excitation Networks"})
+    monkeypatch.setattr("jjabtero.semantic_scholar._request_gap", CountingGap())
+    fetch_references(client_for(fake), "10.1109/cvpr.2018.00745", "Squeeze-and-Excitation Networks")
+    assert fake.paths == ["DOI:10.1109/cvpr.2018.00745/references", "search/match", "P9/references"]
+    assert len(waits) == 3
