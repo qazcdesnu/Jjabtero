@@ -2,6 +2,50 @@
 
 이 문서는 끝난 작업의 상세 기록이다. 최신 기록이 맨 위에 온다. 기록 형식은 [작업 관리 규칙](TaskRule.md#5-기록-형식)을 따르며, 할 일 목록은 [로드맵](Roadmap.md)과 [이슈](Issue.md)에 있다. 닫힌 마일스톤의 기록은 [작업 관리 규칙](TaskRule.md#47-완료-기록-보관)에 따라 보관 문서로 옮긴다. 보관 문서: [M0 시작](Done-M0.md), [M1 기본 서재](Done-M1.md), [M2 Render 배포](Done-M2.md), [M4 PDF 리더](Done-M4.md), [M3 인용 기반 연결·추천](Done-M3.md), [M6 리더 인용 미리보기](Done-M6.md), [M7 태그](Done-M7.md), [M8 AI 대화](Done-M8.md), [M9 직접 추가](Done-M9.md). 전체 문서 목록은 [문서 인덱스](index.md)에서 확인한다.
 
+## M5-T4 통계 API
+
+- 시작일: 2026-12-11
+- 완료일: 2026-12-11
+- 근거 문서: [서재 통계 설계](design/LibraryStats.md#4-api)
+- 참고 자료: 없음
+
+### 계획
+- `GET /api/stats`가 2절의 모든 항목을 태그로 걸러 한 번에 돌려주게 한다. 응답 모양, 순서, 시간대를 설계에 정한다.
+
+### 진행 기록
+- 2026-12-11: M5-T3(PR #82) 브랜치에서 작업 브랜치를 만들었다.
+- 2026-12-11: 서재 논문 자신의 OpenAlex 피인용 수가 인용 캐시에 없음을 알았다(`works`에는 다른 논문의 참고문헌·피인용으로 나온 경우에만 있다). 인용을 가져오는 같은 요청에 `cited_by_count`를 더해 `fetches`에 두고 캐시 버전을 4로 올리기로 설계에 적었다.
+- 2026-12-11: 달별 항목은 사용자의 시간대로 나눠야 하므로 `offset`(분) 매개변수를 더하기로 했다.
+- 2026-12-11: 인용 캐시에 `cited_by_count`를 더하고 버전 4로 올렸다. 옛 버전 올리기는 `fetches`에 없는 열을 모두 더하게 일반화했다(`_upgrade_old`). 캐시 파일이 있을 때만 여는 `CitationSync.existing_store`를 두어 학문 찾기와 통계가 함께 쓴다.
+- 2026-12-11: `stats` 모듈(`StatItem`, `TopPaper`, `LibraryStats`, `months`, `compute_stats`, `library_citation_counts`, `GET /api/stats`)과 테스트를 더했다. 서재 안 인용은 `build_graph`로 그린 인용 선을 센다.
+- 2026-12-11: 시험용 서버에서 캐시가 버전 3에서 4로 올라가 다시 가져온 뒤, 통계 API가 실제 OpenAlex 피인용 수(Attention Is All You Need 131663, Category Theory for the Sciences 371)와 세부 학문, 주제 모름 2편을 돌려주는 것을 확인했다.
+
+### 결정 사항
+- 캐시 버전 3(M5-T3)이 아직 병합되지 않았지만 따로 병합될 수 있으므로, 버전을 4로 올리고 2·3 파일 모두 열을 더해 다시 가져오게 한다.
+- 서재 안 인용은 인용 그래프와 같은 함수로 센다. 그래프의 선과 통계의 수가 어긋나지 않게 하기 위해서다.
+- 항목 종류의 한국어 이름은 화면에 있으므로 API는 값 그대로 돌려준다.
+- 달별 항목은 빈 달을 0으로 채운다. 차트에서 시간 간격이 그대로 보이게 하기 위해서다.
+
+### 변경 파일
+- `docs/Roadmap.md`
+- `docs/Ongoing.md`
+- `docs/design/LibraryStats.md`
+- `docs/design/Citations.md`
+- `docs/Done.md`
+- `src/jjabtero/citations.py`
+- `src/jjabtero/citation_graph.py`
+- `src/jjabtero/stats.py`
+- `src/jjabtero/app.py`
+- `tests/test_stats.py`
+- `tests/test_citations.py`
+
+### 결과
+- `GET /api/stats`가 요약, 출판 연도, 담은 시기, 다 읽은 시기, 항목 종류, 태그, 세부 학문, 저자, 게재처, 서재 안에서 많이 인용된 논문, 전체 피인용이 많은 논문을 태그로 걸러 한 번에 돌려준다. 서재 논문의 OpenAlex 피인용 수가 인용 캐시에 쌓인다(버전 4).
+
+### 검증
+- `uvx --from git+https://github.com/qazcdesnu/ProjInit@v0.2.0 projinit check`: 모든 검사기와 백엔드·프론트엔드 테스트 통과.
+- 시험용 서버(8010, 실제 OpenAlex): `GET /api/stats?offset=540` 응답 확인. 화면은 M5-T5에서 만든다.
+
 ## M5-T3 OpenAlex 학문·세부 학문 가져오기와 세부 학문 필터
 
 - 시작일: 2026-12-11

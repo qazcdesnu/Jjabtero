@@ -208,9 +208,10 @@ def build_graph(
     s2_references: dict[str, list[PaperKeys]] | None = None,
     outside_refs: dict[str, list[str]] | None = None,
 ) -> CitationGraph:
-    """서재 논문, 인용 데이터, 서지 정보, 서재 밖 추천으로 그래프를 만든다.
+    """서재 논문, 인용 데이터, 서지 정보, 서재 밖 추천으로 그래프를 만든다. 통계의 서재 안 인용도 이 그래프로 센다.
 
     @doc: docs/design/CitationGraph.md#2-그래프-데이터
+    @doc: docs/design/LibraryStats.md#4-api
     """
     nodes: list[GraphNode] = []
     node_ids: dict[str, str] = {}

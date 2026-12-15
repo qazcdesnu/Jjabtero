@@ -47,7 +47,7 @@ OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 CACHE_FILE = "citations.db"
 # @doc: docs/design/Citations.md#4-저장
 # @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 REFRESH_AFTER = timedelta(days=7)
 MISS_RETRY_AFTER = timedelta(days=7)
 RUN_INTERVAL_SECONDS = 3600
@@ -73,9 +73,12 @@ _fetches = Table(
     Column("field", String),
     Column("subfield_id", String),
     Column("subfield", String),
+    # 캐시 버전 4에서 더한 서재 논문 자신의 OpenAlex 피인용 수
+    Column("cited_by_count", Integer),
 )
-# 버전 2 파일에 더하는 열
 _TOPIC_COLUMNS = ("field_id", "field", "subfield_id", "subfield")
+# 지우지 않고 열을 더해 올리는 옛 캐시 버전
+_UPGRADABLE_VERSIONS = (2, 3)
 _references = Table(
     "references",
     _metadata,
@@ -248,6 +251,7 @@ class FetchResult:
     cocitations: list[tuple[str, int]]
     works: list[dict[str, Any]] = field(default_factory=list)
     topic: Topic = field(default_factory=Topic)
+    cited_by_count: int | None = None
 
 
 def lookup_works(http: httpx2.Client, work_ids: list[str], now: datetime) -> list[dict[str, Any]]:
@@ -383,7 +387,7 @@ def fetch_citations(http: httpx2.Client, work_id: str, limit: int, now: datetime
     @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
     """
     stamp = now.isoformat()
-    base = _get(http, f"{OPENALEX_WORKS_URL}/{work_id}", {"select": "id,publication_date,referenced_works,primary_topic"})
+    base = _get(http, f"{OPENALEX_WORKS_URL}/{work_id}", {"select": "id,publication_date,cited_by_count,referenced_works,primary_topic"})
     if base is None:
         raise LookupError(f"OpenAlex에 없는 작업입니다: {work_id}")
     references = [ref for ref in map(short_id, base.get("referenced_works") or []) if ref]
@@ -432,20 +436,24 @@ def fetch_citations(http: httpx2.Client, work_id: str, limit: int, now: datetime
 
     works = [_work_row(citer, stamp) for citer in citers if short_id(citer.get("id"))]
     works.extend(lookup_works(http, references, now))
-    return FetchResult(published, window_end, total, references, citations, cocitations, works, topic_of(base))
+    return FetchResult(
+        published, window_end, total, references, citations, cocitations, works, topic_of(base), base.get("cited_by_count")
+    )
 
 
-def _upgrade_from_2(connection: Any) -> None:
-    """버전 2 캐시에 학문 열을 더하고, 모든 논문을 다시 가져오게 한다. 그동안 옛 데이터는 그대로 보인다.
+def _upgrade_old(connection: Any) -> None:
+    """옛 캐시(버전 2·3)에 없는 `fetches` 열을 더하고, 모든 논문을 다시 가져오게 한다. 그동안 옛 데이터는 그대로 보인다.
 
     @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+    @doc: docs/design/LibraryStats.md#4-api
     """
     columns = {row[1] for row in connection.execute(text("PRAGMA table_info(fetches)"))}
     if not columns:
         return
-    for name in _TOPIC_COLUMNS:
-        if name not in columns:
-            connection.execute(text(f"ALTER TABLE fetches ADD COLUMN {name} VARCHAR"))
+    for column in _fetches.columns:
+        if column.name not in columns:
+            kind = "INTEGER" if isinstance(column.type, Integer) else "VARCHAR"
+            connection.execute(text(f"ALTER TABLE fetches ADD COLUMN {column.name} {kind}"))
     connection.execute(update(_fetches).values(fetched_at=None))
 
 
@@ -461,8 +469,8 @@ class CitationStore:
         self.engine: Engine = create_engine(f"sqlite:///{path}")
         with self.engine.begin() as connection:
             version = connection.execute(text("PRAGMA user_version")).scalar()
-            if version == 2:
-                _upgrade_from_2(connection)
+            if version in _UPGRADABLE_VERSIONS:
+                _upgrade_old(connection)
             elif version != CACHE_VERSION:
                 _metadata.drop_all(connection)
             connection.execute(text(f"PRAGMA user_version = {CACHE_VERSION}"))
@@ -489,6 +497,7 @@ class CitationStore:
                     field=result.topic.field,
                     subfield_id=result.topic.subfield_id,
                     subfield=result.topic.subfield,
+                    cited_by_count=result.cited_by_count,
                 )
             )
             if result.references:
@@ -590,6 +599,21 @@ class CitationStore:
         with self.engine.connect() as connection:
             rows = connection.execute(select(_fetches.c.paper, *columns).where(_fetches.c.paper.in_(work_ids))).all()
         return {row.paper: Topic(*row[1:]) for row in rows}
+
+    def cited_counts(self, work_ids: set[str]) -> dict[str, int]:
+        """서재 논문들의 OpenAlex 피인용 수. 모르는 논문은 빠진다.
+
+        @doc: docs/design/LibraryStats.md#4-api
+        """
+        if not work_ids:
+            return {}
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                select(_fetches.c.paper, _fetches.c.cited_by_count).where(
+                    _fetches.c.paper.in_(work_ids), _fetches.c.cited_by_count.is_not(None)
+                )
+            ).all()
+        return {row.paper: row.cited_by_count for row in rows}
 
     def fetched_count(self, work_ids: set[str]) -> int:
         """이 논문들 가운데 인용 데이터를 가져온 수를 센다.
@@ -929,8 +953,8 @@ class CitationSync:
         self.store.mark_all_stale()
         self.wake()
 
-    def topics(self, work_ids: set[str]) -> dict[str, Topic]:
-        """논문들의 학문과 세부 학문. 캐시 파일이 아직 없으면 비어 있다.
+    def existing_store(self) -> CitationStore | None:
+        """캐시 파일이 있을 때만 연 캐시를, 없으면 `None`을 돌려준다.
 
         파일을 여기서 만들면 시작할 때 드라이브에서 받기를 건너뛰므로 만들지 않는다.
 
@@ -938,8 +962,16 @@ class CitationSync:
         """
         with self._store_lock:
             if self._store is None and not self.cache_path.exists():
-                return {}
-        return self.store.topics(work_ids)
+                return None
+        return self.store
+
+    def topics(self, work_ids: set[str]) -> dict[str, Topic]:
+        """논문들의 학문과 세부 학문. 캐시 파일이 아직 없으면 비어 있다.
+
+        @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+        """
+        store = self.existing_store()
+        return store.topics(work_ids) if store else {}
 
     def status(self) -> CitationStatus:
         """지금 상태를 돌려준다.
