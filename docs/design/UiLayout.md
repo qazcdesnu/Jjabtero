@@ -53,7 +53,10 @@ Zotero형 3단 배치다. 사용자가 골랐다.
 
 ## 5. 나중에 불러오는 화면
 
-PDF 리더와 인용 그래프는 무거운 라이브러리(pdf.js, ECharts)를 쓰므로, 그 화면을 처음 열 때 화면 파일을 따로 불러온다. [lazyView](../../frontend/src/lazyView.ts#lazyView)가 Vue의 `defineAsyncComponent`를 감싸 만든다.
+PDF 리더와 인용 그래프, 통계는 무거운 라이브러리(pdf.js, ECharts)를 쓰므로, 그 화면을 처음 열 때 화면 파일을 따로 불러온다. 첫 화면(검색)에 없는 설정, 추천, 검색 결과 상세도 같은 방식으로 처음 열 때 불러와 첫 화면 묶음을 줄인다([이슈 I11](../Issue.md)). 서재 화면과 서재 상세는 앱을 열면 서재를 바로 받아 두고 자주 오가므로 첫 화면 묶음에 둔다.
+
+- 라이브러리 코드는 빌드할 때 묶음 여러 개로 나눈다([Vite 설정](../../frontend/vite.config.ts)의 `codeSplitting.groups`). Vue, PrimeVue 공통 부분(`@primevue/core`, `@primeuix`), 검색과 서재가 함께 쓰는 PrimeVue 표(`DataTable`, `Paginator`, `VirtualScroller`)다. 어느 묶음도 500kB(압축 전)를 넘지 않게 해 빌드 경고를 없애고, 앱 코드만 바뀐 배포에서 브라우저가 라이브러리 묶음을 다시 받지 않게 하기 위해서다. 표 묶음은 표 부품만 담고 그 의존 부품은 담지 않는다(`includeDependenciesRecursively: false`). 담으면 다른 화면에서만 쓰는 부품까지 끌려 들어와 다시 500kB를 넘는다.
+ [lazyView](../../frontend/src/lazyView.ts#lazyView)가 Vue의 `defineAsyncComponent`를 감싸 만든다.
 
 - 화면 파일 이름에는 내용 해시가 붙는다(`ReaderView-<해시>.js`). 새로 배포하면 첫 화면 파일이 바뀌고 그것을 불러오는 화면 파일의 해시도 바뀌며, 서버에서 옛 파일은 사라진다. 그래서 배포 전에 열어 둔 탭에서 그 화면을 처음 열면 옛 파일을 불러오지 못한다. `defineAsyncComponent`는 이때 아무것도 그리지 않아 칸이 비어 보였다([이슈 H1](../Issue.md)).
 - 불러오기에 실패하면 페이지를 한 번 새로고침한다([reloadingLoader](../../frontend/src/lazyView.ts#reloadingLoader)). 새로고침하면 새 첫 화면 파일과 새 화면 파일 이름을 받는다. 서버는 `index.html`을 매번 확인하게 내려준다([앱 골격 설계](AppSkeleton.md#1-백엔드-앱)).
