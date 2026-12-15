@@ -821,29 +821,34 @@ class CitationSync:
 
     @property
     def store(self) -> CitationStore:
-        """캐시 파일. 처음 쓸 때 연다.
+        """캐시 파일. 처음 쓸 때 열고, 로컬에 없으면 먼저 드라이브에서 받는다.
 
         @doc: docs/design/Citations.md#4-저장
         """
         with self._store_lock:
             if self._store is None:
+                self._download_cache()
                 self._store = CitationStore(self.cache_path)
             return self._store
 
     def restore_from_drive(self) -> bool:
-        """로컬에 캐시 파일이 없고 드라이브에 있으면 받는다.
+        """캐시를 아직 열지 않았고 로컬에 파일이 없으면 드라이브에서 받는다.
 
         @doc: docs/design/Citations.md#4-저장
         """
         with self._store_lock:
-            if self._store is not None or self.cache_path.exists() or not self.drive.is_connected():
-                return False
-            data = self.drive.get_cache(CACHE_FILE)
-            if data is None:
-                return False
-            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-            self.cache_path.write_bytes(data)
-            return True
+            return self._store is None and self._download_cache()
+
+    def _download_cache(self) -> bool:
+        # `_store_lock`을 잡은 채로 부른다.
+        if self.cache_path.exists() or not self.drive.is_connected():
+            return False
+        data = self.drive.get_cache(CACHE_FILE)
+        if data is None:
+            return False
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        self.cache_path.write_bytes(data)
+        return True
 
     def run_once(self) -> int:
         """갱신을 한 번 하고 가져온 논문 수를 돌려준다.
@@ -956,7 +961,7 @@ class CitationSync:
     def existing_store(self) -> CitationStore | None:
         """캐시 파일이 있을 때만 연 캐시를, 없으면 `None`을 돌려준다.
 
-        파일을 여기서 만들면 시작할 때 드라이브에서 받기를 건너뛰므로 만들지 않는다.
+        캐시를 처음 열면 드라이브에서 받기를 기다리므로, 가벼운 요청은 이것으로 연다.
 
         @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
         """
