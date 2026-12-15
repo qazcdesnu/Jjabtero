@@ -82,8 +82,8 @@
 
 ## 7. 테스트
 
-- 백엔드 [test_ai](../../tests/test_ai.py)([GeminiWeb](../../tests/test_ai.py#GeminiWeb), [ChatWeb](../../tests/test_ai.py#ChatWeb)): 대화에 쓰는 언어 모델만 고르기, 오늘 무료 등급 모델만 보이고 고를 수 있는지, 마스터 키 고르기(환경 변수, 파일, 만들기, 서버에서는 만들지 않음), 암호화한 값만 저장되는지, 등록·변경·삭제·모델 고르기 API, 가짜 Gemini 응답으로 키 확인 실패와 대화 요청 모양, 키가 응답에 나가지 않는지.
-- 백엔드 [test_ai_models](../../tests/test_ai_models.py)([Pages](../../tests/test_ai_models.py#Pages), [Clock](../../tests/test_ai_models.py#Clock)): 가격표에서 표준 탭의 입력 가격 무료 등급 읽기, 하루에 한 번 읽기와 파일 캐시, 실패하면 지난 목록, 한국 자정까지 남은 시간.
+- 백엔드 [test_ai](../../tests/unit/test_ai.py)·[통합](../../tests/integration/test_ai.py)·[공통 도우미](../../tests/common/ai.py)([GeminiWeb](../../tests/integration/test_ai.py#GeminiWeb), [ChatWeb](../../tests/integration/test_ai.py#ChatWeb)): 대화에 쓰는 언어 모델만 고르기, 오늘 무료 등급 모델만 보이고 고를 수 있는지, 마스터 키 고르기(환경 변수, 파일, 만들기, 서버에서는 만들지 않음), 암호화한 값만 저장되는지, 등록·변경·삭제·모델 고르기 API, 가짜 Gemini 응답으로 키 확인 실패와 대화 요청 모양, 키가 응답에 나가지 않는지.
+- 백엔드 [test_ai_models](../../tests/unit/test_ai_models.py)([Pages](../../tests/unit/test_ai_models.py#Pages), [Clock](../../tests/unit/test_ai_models.py#Clock)): 가격표에서 표준 탭의 입력 가격 무료 등급 읽기, 하루에 한 번 읽기와 파일 캐시, 실패하면 지난 목록, 한국 자정까지 남은 시간.
 - 프론트엔드 [profileState.test](../../frontend/src/profileState.test.ts), [aiChatState.test](../../frontend/src/aiChatState.test.ts): 프로필 상태(등록, 변경, 삭제, 모델 고르기), 대화 상태(빠른 버튼, 주고받기, 실패, 새 대화).
 
 ## 8. 미결정 사항

@@ -115,11 +115,11 @@ PDF API는 [pdfs 모듈](../../src/jjabtero/pdfs.py)의 [router](../../src/jjabt
 
 ## 8. 테스트
 
-- 비슷한 공개판([이슈 I27](../Issue.md)): [test_pdfs](../../tests/test_pdfs.py)는 제목 비슷함(표기가 다른 판, 같은 저자의 다른 논문, 한 낱말 본제목, 낱말 겹침), 후보 고르기(같은 첫 저자, 5년 안, 공개 PDF, 자기 자신과 같은 DOI 빼기, 저자 없음, 없는 논문), 공개판으로 받기(출처 `alternate`, 논문 응답의 출처, 잘못된 ID 422)를 확인한다. [pdfState.test](../../frontend/src/pdfState.test.ts)와 [referencePreview.test](../../frontend/src/referencePreview.test.ts)는 공개 PDF가 없을 때 공개판을 묻고 받기·받지 않기, 다른 실패에는 찾지 않기를, [api.test](../../frontend/src/api.test.ts)는 `NoOpenPdfError`와 요청 모양을 확인한다.
+- 비슷한 공개판([이슈 I27](../Issue.md)): [test_pdfs](../../tests/unit/test_pdfs.py)·[통합](../../tests/integration/test_pdfs.py)·[공통 도우미](../../tests/common/pdfs.py)는 제목 비슷함(표기가 다른 판, 같은 저자의 다른 논문, 한 낱말 본제목, 낱말 겹침), 후보 고르기(같은 첫 저자, 5년 안, 공개 PDF, 자기 자신과 같은 DOI 빼기, 저자 없음, 없는 논문), 공개판으로 받기(출처 `alternate`, 논문 응답의 출처, 잘못된 ID 422)를 확인한다. [pdfState.test](../../frontend/src/pdfState.test.ts)와 [referencePreview.test](../../frontend/src/referencePreview.test.ts)는 공개 PDF가 없을 때 공개판을 묻고 받기·받지 않기, 다른 실패에는 찾지 않기를, [api.test](../../frontend/src/api.test.ts)는 `NoOpenPdfError`와 요청 모양을 확인한다.
 
-- [test_pdfs](../../tests/test_pdfs.py): 공개 PDF 받기(OpenAlex, arXiv DOI, 없음, PDF가 아님), 로컬 사본과 드라이브 `pdfs/` 폴더 보관, 올리기(바꾸기, PDF 아님 415, 너무 큼 413), 로컬 사본이 없을 때 드라이브에서 받기, 드라이브 없이 로컬만, 없는 논문 404, 논문을 지우면 연결만 지우기.
-- [test_reading](../../tests/test_reading.py): 읽던 위치가 없을 때 204, 저장과 바꾸기, 논문 응답의 마지막으로 읽은 시각(연 적 없으면 담은 시각, 저장하면 바뀜), 범위 밖 422, 없는 논문 404, 논문을 지우면 함께 지우기, 저장마다 드라이브 올리기 예약.
-- [test_reading](../../tests/test_reading.py)의 주석 부분: 만들기, 쪽·위치 순 목록, 색·메모 고치기(빈 메모는 비움), 지우기, 잘못된 종류·쪽·사각형·색 422, 없는 논문·주석 404, 논문을 지우면 함께 지우기.
+- [test_pdfs](../../tests/unit/test_pdfs.py)·[통합](../../tests/integration/test_pdfs.py)·[공통 도우미](../../tests/common/pdfs.py): 공개 PDF 받기(OpenAlex, arXiv DOI, 없음, PDF가 아님), 로컬 사본과 드라이브 `pdfs/` 폴더 보관, 올리기(바꾸기, PDF 아님 415, 너무 큼 413), 로컬 사본이 없을 때 드라이브에서 받기, 드라이브 없이 로컬만, 없는 논문 404, 논문을 지우면 연결만 지우기.
+- [test_reading](../../tests/integration/test_reading.py): 읽던 위치가 없을 때 204, 저장과 바꾸기, 논문 응답의 마지막으로 읽은 시각(연 적 없으면 담은 시각, 저장하면 바뀜), 범위 밖 422, 없는 논문 404, 논문을 지우면 함께 지우기, 저장마다 드라이브 올리기 예약.
+- [test_reading](../../tests/integration/test_reading.py)의 주석 부분: 만들기, 쪽·위치 순 목록, 색·메모 고치기(빈 메모는 비움), 지우기, 잘못된 종류·쪽·사각형·색 422, 없는 논문·주석 404, 논문을 지우면 함께 지우기.
 - [annotations.test](../../frontend/src/annotations.test.ts): 화면 사각형의 쪽 비율 변환과 같은 줄 합치기, 쪽 밖 버리기·자르기, 누른 위치 판정, 색, 끈 영역의 사각형(뒤집힌 방향, 쪽 밖 자르기, 너무 작음), 목록 요약.
 - [pdfState.test](../../frontend/src/pdfState.test.ts): 받기·올리기 성공과 실패.
 - [readerState.test](../../frontend/src/readerState.test.ts): 확대 단계, 너비 맞춤, 쪽 위치, 보이는 쪽, 쪽 번호 범위, 읽던 위치와 스크롤 위치 변환, 위치 저장 지연(2초, 마지막 값만, 닫을 때 바로, 실패 무시).

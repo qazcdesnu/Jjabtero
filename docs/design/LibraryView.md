@@ -36,7 +36,7 @@
 
 ## 4. 테스트
 
-- [test_papers_api](../../tests/test_papers_api.py)는 목록 API의 순서와 빈 서재, 삭제 API의 204와 404를 확인한다.
+- [test_papers_api](../../tests/integration/test_papers_api.py)는 목록 API의 순서와 빈 서재, 삭제 API의 204와 404를 확인한다.
 - [libraryState.test](../../frontend/src/libraryState.test.ts)는 시각 열 정렬 키와 다시 불러와도 지키는 정렬, 불러오기 성공·실패, 고른 논문 유지와 비우기, 삭제 성공·404·실패를 확인한다.
 - [api.test](../../frontend/src/api.test.ts)는 `listPapers`, `deletePaper`(204, 404, 그 밖의 실패)를 확인한다.
 - [labels.test](../../frontend/src/labels.test.ts)는 항목 종류 이름과 날짜 형식(시간대 표시가 없는 UTC 시각, 이 컴퓨터의 시간대, 정렬 키)을 확인한다.

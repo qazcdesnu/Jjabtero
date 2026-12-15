@@ -39,6 +39,6 @@
 
 ## 5. 테스트
 
-- [test_settings](../../tests/test_settings.py): 기본값, 저장과 읽기, 모르는 키·범위 밖·정수가 아닌 값 거절(아무것도 저장 안 함), 저장된 값이 깨졌을 때 기본값, API 응답 모양과 422, 저장 뒤 드라이브 올리기 예약.
+- [test_settings](../../tests/unit/test_settings.py)·[통합](../../tests/integration/test_settings.py): 기본값, 저장과 읽기, 모르는 키·범위 밖·정수가 아닌 값 거절(아무것도 저장 안 함), 저장된 값이 깨졌을 때 기본값, API 응답 모양과 422, 저장 뒤 드라이브 올리기 예약.
 - [settingsState.test](../../frontend/src/settingsState.test.ts): 불러오기, 바뀐 항목만 보내기, 기본값으로, 저장 실패 메시지.
 - [api.test](../../frontend/src/api.test.ts): `fetchSettings`, `saveSettings`의 요청과 422 오류 메시지.

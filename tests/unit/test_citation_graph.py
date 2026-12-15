@@ -1,0 +1,115 @@
+"""서재 인용 그래프의 데이터와 API를 검증한다.
+
+@doc: docs/design/CitationGraph.md#5-테스트
+@doc: docs/design/Tags.md#6-테스트
+"""
+
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from jjabtero.citation_graph import GraphEdge, library_edges, outside_edges, reference_edges
+from jjabtero.citations import CitationStore, Recommendation, Relation
+
+
+def rows(references: set[str], citations: dict[str, int] | None = None, cocitations: dict[str, int] | None = None) -> dict:
+    """`relation_rows`와 같은 모양.
+
+    @doc: docs/design/CitationGraph.md#5-테스트
+    """
+    return {"references": references, "citations": citations or {}, "cocitations": cocitations or {}}
+
+
+def test_library_edges_cites_from_references_and_citations() -> None:
+    """참고문헌과 피인용 어느 쪽에서 알아도 인용 선 하나를 만들고, 자기 자신은 잇지 않는다.
+
+    @doc: docs/design/CitationGraph.md#5-테스트
+    """
+    node_ids = {"WA": "p1", "WB": "p2", "WC": "p3"}
+    by_paper = {
+        "WA": rows({"WB", "WA"}),
+        "WB": rows(set(), {"WA": 0, "WC": 0}),
+    }
+    edges = [(e.source, e.target, e.kind) for e in library_edges(node_ids, by_paper)]
+    assert edges == [("p1", "p2", "cites"), ("p3", "p2", "cites")]
+
+
+def test_library_edges_related_threshold_and_skip_when_cited() -> None:
+    """참고문헌 2개 이상 공유나 2번 이상 함께 인용이면 가까움 선이고, 인용 선이 있으면 그리지 않는다.
+
+    @doc: docs/design/CitationGraph.md#5-테스트
+    """
+    node_ids = {"WA": "p1", "WB": "p2", "WC": "p3", "WD": "p4"}
+    by_paper = {
+        "WA": rows({"X1", "X2", "WD"}),
+        "WB": rows({"X1", "X2"}),
+        "WC": rows({"X1"}, cocitations={"WA": 3}),
+        "WD": rows({"X1", "X2"}),
+    }
+    edges = {(e.source, e.target): e for e in library_edges(node_ids, by_paper)}
+    assert edges[("p1", "p4")].kind == "cites"
+    assert (edges[("p1", "p2")].kind, edges[("p1", "p2")].shared_refs) == ("related", 2)
+    assert (edges[("p1", "p3")].kind, edges[("p1", "p3")].cocited) == ("related", 3)
+    assert ("p2", "p3") not in edges
+    assert ("p2", "p4") in edges and ("p1", "p4") in edges and len([k for k in edges if set(k) == {"p1", "p4"}]) == 1
+
+
+def test_outside_edges_follow_citation_direction() -> None:
+    """서재 밖 논문은 서재 논문이 인용하면 서재 → 밖, 밖이 인용하면 밖 → 서재, 그 밖에는 가까움 선이다.
+
+    @doc: docs/design/CitationGraph.md#5-테스트
+    """
+    item = Recommendation(
+        "W9",
+        sources=["WA", "WB", "WC"],
+        relations=[
+            Relation("W9", 0.5, False, True, 0, 0),
+            Relation("W9", 0.5, True, False, 0, 1),
+            Relation("W9", 0.3, False, False, 2, 0),
+        ],
+    )
+    edges = [(e.source, e.target, e.kind, e.cocited) for e in outside_edges(item, {"WA": "p1", "WB": "p2", "WC": "p3"})]
+    assert edges == [("p1", "W9", "cites", 0), ("W9", "p2", "cites", 0), ("p3", "W9", "related", 2)]
+
+
+def test_reference_edges_add_cites_and_drop_related() -> None:
+    """서재 밖 논문의 참고문헌으로 그래프 안의 점을 잇고, 같은 두 점의 가까움 선은 빼며, 겹치거나 밖의 논문은 잇지 않는다.
+
+    @doc: docs/design/CitationGraph.md#5-테스트
+    """
+    edges = [
+        GraphEdge(source="p1", target="W9", kind="cites"),
+        GraphEdge(source="p2", target="W9", kind="related", shared_refs=2),
+        GraphEdge(source="p2", target="W8", kind="related", shared_refs=2),
+    ]
+    node_ids = {"WA": "p1", "WB": "p2", "W8": "W8", "W9": "W9"}
+    refs = {"W9": ["WB", "W8", "W9", "W404"], "W8": ["W9", "W9"], "WX": ["W9"]}
+    got = {(e.source, e.target, e.kind) for e in reference_edges(refs, node_ids, edges)}
+    assert got == {("p1", "W9", "cites"), ("W9", "p2", "cites"), ("W9", "W8", "cites"), ("W8", "W9", "cites"), ("p2", "W8", "related")}
+
+
+def test_outside_references_refresh_after_a_week(tmp_path: Path) -> None:
+    """서재 밖 논문의 참고문헌은 없거나 7일이 지난 것만 다시 받을 대상이다.
+
+    @doc: docs/design/CitationGraph.md#5-테스트
+    """
+    store = CitationStore(tmp_path / "citations.db")
+    now = datetime(2026, 11, 18, tzinfo=UTC)
+    store.save_outside_references({"W1": ["W2"], "W3": []}, now)
+    assert store.outside_references({"W1", "W3", "W9"}) == {"W1": ["W2"], "W3": []}
+    assert store.stale_outside_references({"W1", "W9"}, now + timedelta(days=6)) == ["W9"]
+    assert store.stale_outside_references({"W1", "W9"}, now + timedelta(days=8)) == ["W1", "W9"]
+
+
+def test_publication_when_precision() -> None:
+    """1월 1일은 날짜로 믿지 않고, arXiv 번호에서 연·월을 얻으며, 그 밖에는 연도만 안다.
+
+    @doc: docs/design/CitationGraph.md#5-테스트
+    """
+    from jjabtero.citation_graph import publication_when
+
+    assert publication_when("2017-06-12", 2017, None) == ("2017-06-12", "day")
+    assert publication_when("2018-01-01", 2018, "10.18653/v1/n18-2074") == ("2018", "year")
+    assert publication_when("2018-01-01", 2018, "10.48550/arxiv.1803.02155") == ("2018-03", "month")
+    assert publication_when(None, None, "10.48550/arxiv.cs/0612001") == ("2006-12", "month")
+    assert publication_when(None, 2014, None) == ("2014", "year")
+    assert publication_when(None, None, None) == (None, None)

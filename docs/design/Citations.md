@@ -111,7 +111,7 @@
 
 ## 7. 테스트
 
-[test_citations](../../tests/test_citations.py)는 가짜 OpenAlex 응답으로 다음을 확인한다.
+[test_citations](../../tests/unit/test_citations.py)·[통합](../../tests/integration/test_citations.py)·[공통 도우미](../../tests/common/citations.py)는 가짜 OpenAlex 응답으로 다음을 확인한다.
 
 - 공개 후 1년 기간(윤년 2월 29일 포함)과 요청 인자(`cites`, 기간, `cited_by_count:desc`, 쪽 크기).
 - DOI로 연결, 찾지 못한 DOI를 7일 동안 다시 찾지 않음, OpenAlex 검색 결과의 ID 저장.
@@ -153,4 +153,4 @@ OpenAlex의 참고문헌 목록은 빠진 것이 많아 서재 논문 사이의 
 - 서재 논문 A의 Semantic Scholar 참고문헌 가운데 서재 논문 B와 DOI, arXiv ID, 제목 가운데 하나라도 같은 것([same_paper](../../src/jjabtero/semantic_scholar.py#same_paper))이 있으면 A가 B를 인용한다([library_cites](../../src/jjabtero/semantic_scholar.py#library_cites)). 서재 그래프의 인용 선에 더한다([서재 인용 그래프 설계](CitationGraph.md#2-그래프-데이터)).
 - 새 논문 Y를 담으면 Y의 참고문헌으로 Y가 인용한 서재 논문을 찾고, 다른 서재 논문의 참고문헌은 이미 받아 두었으므로 Y를 인용한 서재 논문도 다시 받지 않고 찾는다. OpenAlex ID가 없는 논문도 DOI만 있으면 선이 생긴다.
 - 상태 API의 `s2_checked`는 Semantic Scholar에서 참고문헌을 받은 서재 논문 수다([CitationSync.s2_store](../../src/jjabtero/citations.py#CitationSync.s2_store), [S2Store.checked_count](../../src/jjabtero/semantic_scholar.py#S2Store.checked_count)). 설정 페이지의 "인용 데이터" 칸에 "Semantic Scholar 확인"으로 보인다.
-- [test_semantic_scholar](../../tests/test_semantic_scholar.py)가 식별자, DOI와 제목으로 받기, 429, 오래된 것만 받기와 지우기, 맞추기, 그래프와 상태 API를 가짜 Semantic Scholar로 확인한다.
+- [test_semantic_scholar](../../tests/unit/test_semantic_scholar.py)·[통합](../../tests/integration/test_semantic_scholar.py)·[공통 도우미](../../tests/common/semantic_scholar.py)가 식별자, DOI와 제목으로 받기, 429, 오래된 것만 받기와 지우기, 맞추기, 그래프와 상태 API를 가짜 Semantic Scholar로 확인한다.

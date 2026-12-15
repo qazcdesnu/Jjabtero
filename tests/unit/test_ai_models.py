@@ -9,8 +9,8 @@ from pathlib import Path
 import httpx2
 import pytest
 
+from common.ai import PRICING
 from jjabtero.ai_models import SEOUL, FreeModelCatalog, FreeModelsError, ModelPrice, parse_free_models, parse_free_prices
-from test_ai import PRICING
 
 LIVE_TABS = """
 ## Gemini 3.8 Flash {% id="gemini-3.8-flash" %}

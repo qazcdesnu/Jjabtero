@@ -70,7 +70,7 @@ PDF 정보는 브라우저에서 읽는다. 리더가 이미 쓰는 pdf.js로 �
 
 ## 6. 테스트
 
-- 서버: [test_papers_api](../../tests/test_papers_api.py)가 서지 정보 바꾸기(태그·읽기 상태 유지, DOI가 바뀌면 OpenAlex 연결 비움, 404·409·422)를 확인한다. DOI 찾기(가짜 OpenAlex로 성공·없음·실패, 서재에 있는 항목 ID)도 확인한다.
+- 서버: [test_papers_api](../../tests/integration/test_papers_api.py)가 서지 정보 바꾸기(태그·읽기 상태 유지, DOI가 바뀌면 OpenAlex 연결 비움, 404·409·422)를 확인한다. DOI 찾기(가짜 OpenAlex로 성공·없음·실패, 서재에 있는 항목 ID)도 확인한다.
 - 화면: [paperInfoForm.test](../../frontend/src/paperInfoForm.test.ts)가 입력 칸 바꾸기와 문제 알리기를, [libraryState.test](../../frontend/src/libraryState.test.ts)가 정보 고치기 상태를, [api.test](../../frontend/src/api.test.ts)가 `updatePaperInfo`를 확인한다. [pdfInfo.test](../../frontend/src/pdfInfo.test.ts)가 PDF 정보에서 제목·저자·DOI 뽑기를, [addPaperState.test](../../frontend/src/addPaperState.test.ts)가 직접 추가 상태(빈칸만 미리 채우기, 늦은 읽기 무시, 만들기 뒤 올리기, PDF 없이 만들기, 올리기 실패 때 지우기, 409, PDF 안의 DOI 적기, DOI로 빈칸과 PDF로 채운 칸만 채우기, 서재에 있는 DOI, 찾기 실패)를 확인한다.
 - 브라우저: 스크래치 서재에서 책 PDF를 직접 추가해 목록·상세·리더에 나오는 것과, 정보를 고친 것이 남는 것을 본다.
 

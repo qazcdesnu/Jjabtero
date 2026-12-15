@@ -44,7 +44,7 @@
 
 ## 4. 테스트
 
-[test_public_pages](../../tests/test_public_pages.py)는 로그인을 켠 앱에서 다음을 확인한다.
+[test_public_pages](../../tests/integration/test_public_pages.py)는 로그인을 켠 앱에서 다음을 확인한다.
 
 - 두 페이지가 로그인 없이 200과 HTML을 돌려준다.
 - 두 페이지에 `noindex` 메타 태그와 `X-Robots-Tag` 헤더가 있다.

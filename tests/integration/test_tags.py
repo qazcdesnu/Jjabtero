@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from jjabtero.app import create_app
-from jjabtero.tags import TagNameError, clean_tags
 
 
 @pytest.fixture
@@ -44,16 +43,6 @@ def tag_rows(client: TestClient) -> list[str]:
     """
     with client.app.state.engine.connect() as connection:
         return sorted(name for (name,) in connection.execute(text("SELECT name FROM tags")))
-
-
-def test_clean_tags_rules() -> None:
-    """빈칸을 정리하고 빈 이름과 겹친 이름을 빼며, 50자를 넘으면 오류다.
-
-    @doc: docs/design/Tags.md#6-테스트
-    """
-    assert clean_tags(["  deep   learning ", "", "NLP", "deep learning", "nlp"]) == ["deep learning", "NLP", "nlp"]
-    with pytest.raises(TagNameError):
-        clean_tags(["x" * 51])
 
 
 def test_put_paper_tags_replaces_bumps_time_and_drops_unused(client: TestClient) -> None:

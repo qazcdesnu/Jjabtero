@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlparse
 import httpx2
 import pytest
 
-from fakes import write_client_secret
+from common.fakes import write_client_secret
 from jjabtero.google_auth import (
     DRIVE_SCOPE,
     DriveAuthError,
