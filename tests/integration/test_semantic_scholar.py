@@ -1,6 +1,6 @@
 """Semantic Scholar 참고문헌으로 서재 논문 사이 인용을 확인하는 일을 검증한다.
 
-@doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+@doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
 """
 
 from pathlib import Path
@@ -16,7 +16,7 @@ from jjabtero.app import create_app
 class FakeBoth(FakeOpenAlex):
     """OpenAlex와 Semantic Scholar 둘 다 답하는 가짜.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
 
     def __init__(self, s2: FakeS2) -> None:
@@ -32,7 +32,7 @@ class FakeBoth(FakeOpenAlex):
 def test_graph_uses_semantic_scholar_cites_and_status(tmp_path: Path) -> None:
     """OpenAlex 참고문헌에 없는 서재 논문 사이 인용을 Semantic Scholar로 찾아 그래프에 긋고, 상태에 확인한 수를 보인다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
     s2 = FakeS2({"DOI:10.1/a": [ref("Gated Recurrent Units Explained Here", arxiv="1412.3555v1")]})
     app = create_app(

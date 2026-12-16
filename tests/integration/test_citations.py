@@ -1,7 +1,7 @@
 """인용 데이터의 연결, 가져오기, 저장, 갱신, API를 검증한다.
 
-@doc: docs/design/Citations.md#7-테스트
-@doc: docs/design/LibraryStats.md#7-테스트
+@doc: knowledge/semantic/design/Citations.md#7-테스트
+@doc: knowledge/semantic/design/LibraryStats.md#7-테스트
 """
 
 from pathlib import Path
@@ -17,7 +17,7 @@ from jjabtero.citations import CACHE_FILE
 def test_api_status_and_refresh(tmp_path: Path) -> None:
     """상태 API는 서재·연결·가져온 수를, 새로 받기는 상태를 돌려준다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     openalex = FakeOpenAlex()
     app = create_app(
@@ -36,7 +36,7 @@ def test_api_status_and_refresh(tmp_path: Path) -> None:
 def test_paper_citations_api_lists_and_marks_library(tmp_path: Path) -> None:
     """논문의 인용 목록은 참고문헌과 피인용을 피인용 많은 순으로 주고, 서재에 있는 논문을 표시한다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     openalex = FakeOpenAlex()
     app = create_app(
@@ -63,7 +63,7 @@ def test_paper_citations_api_lists_and_marks_library(tmp_path: Path) -> None:
 def test_paper_citations_states_without_link(tmp_path: Path) -> None:
     """DOI가 없으면 no_doi, 찾지 못했으면 not_found, 없는 논문은 404다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     app = create_app(
         frontend_dist=tmp_path / "missing",
@@ -82,7 +82,7 @@ def test_paper_citations_states_without_link(tmp_path: Path) -> None:
 def test_paper_related_api_fills_missing_works(tmp_path: Path) -> None:
     """가까운 논문 API는 점수 순 목록을 주고, 서지 정보가 없는 공동 인용 논문은 OpenAlex에서 받아 둔다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     openalex = FakeOpenAlex()
     app = create_app(
@@ -113,7 +113,7 @@ def test_paper_related_api_fills_missing_works(tmp_path: Path) -> None:
 def test_recommendations_api(tmp_path: Path) -> None:
     """추천 API는 서재 밖 논문을 점수 순으로 주고, 이어진 서재 논문과 서지 정보를 담으며, 서재 DOI는 뺀다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     app = create_app(
         frontend_dist=tmp_path / "missing",
@@ -142,7 +142,7 @@ def test_recommendations_api(tmp_path: Path) -> None:
 def test_fetched_topic_is_in_every_paper_response(tmp_path: Path) -> None:
     """가져온 학문은 목록, 읽기 상태, 태그 응답에 모두 들어 있다. 가져오기 전에는 비어 있고 캐시 파일을 만들지 않는다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     openalex = FakeOpenAlex()
     openalex.base[A]["primary_topic"] = AI_TOPIC

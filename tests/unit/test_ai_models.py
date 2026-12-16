@@ -1,6 +1,6 @@
 """Gemini 무료 등급 모델 목록의 가격표 읽기와 매일 갱신을 검증한다.
 
-@doc: docs/design/AiChat.md#7-테스트
+@doc: knowledge/semantic/design/AiChat.md#7-테스트
 """
 
 from datetime import datetime, timedelta
@@ -117,7 +117,7 @@ $2.00 starting January 1, 2027
 def test_parse_reads_standard_tab_input_price() -> None:
     """표준 탭의 입력 가격 무료 등급만 본다. 다른 탭의 값과 모델 없는 절은 무시한다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     assert parse_free_models(PRICING) == {"gemini-2.5-flash"}
     assert parse_free_models(LIVE_TABS) == {"gemini-3.8-flash"}
@@ -130,7 +130,7 @@ def test_parse_reads_standard_tab_input_price() -> None:
 class Pages:
     """가격표 응답을 차례로 주는 가짜 웹. 응답이 정수면 그 상태 코드로 실패한다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
 
     def __init__(self, *pages: str | int) -> None:
@@ -148,7 +148,7 @@ class Pages:
 class Clock:
     """바꿀 수 있는 한국 시각.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
 
     def __init__(self) -> None:
@@ -165,7 +165,7 @@ def _catalog(tmp_path: Path, web: Pages, clock: Clock) -> FreeModelCatalog:
 def test_current_refreshes_once_per_day_and_caches(tmp_path: Path) -> None:
     """같은 날에는 다시 읽지 않고, 날짜가 바뀌면 다시 읽는다. 읽은 목록은 파일에 남아 다시 띄워도 쓴다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     web, clock = Pages(PRICING, LIVE_TABS), Clock()
     catalog = _catalog(tmp_path, web, clock)
@@ -184,7 +184,7 @@ def test_current_refreshes_once_per_day_and_caches(tmp_path: Path) -> None:
 def test_old_cache_without_prices_is_read_again(tmp_path: Path) -> None:
     """가격이 없는 예전 캐시 파일은 버리고 가격표를 다시 읽는다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     clock = Clock()
     (tmp_path / "free.json").write_text('{"checked_at": "%s", "models": ["gemini-2.5-pro"]}' % clock.now.isoformat())
@@ -196,7 +196,7 @@ def test_old_cache_without_prices_is_read_again(tmp_path: Path) -> None:
 def test_failed_refresh_keeps_last_list_as_stale(tmp_path: Path) -> None:
     """가격표를 못 읽거나 무료 모델이 하나도 없으면 지난 목록을 `stale`로 쓰고, 지난 목록도 없으면 오류다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     clock = Clock()
     with pytest.raises(FreeModelsError):
@@ -212,7 +212,7 @@ def test_failed_refresh_keeps_last_list_as_stale(tmp_path: Path) -> None:
 def test_seconds_until_seoul_midnight(tmp_path: Path) -> None:
     """다음 한국 자정까지 남은 초를 센다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     clock = Clock()
     catalog = _catalog(tmp_path, Pages(PRICING), clock)
@@ -224,7 +224,7 @@ def test_seconds_until_seoul_midnight(tmp_path: Path) -> None:
 def test_parse_reads_html_tables() -> None:
     """HTML 표 모양에서도 표준 표의 무료 등급과 가격을 읽고, 안내 글의 다른 모델 ID는 섞지 않는다(이슈 H5).
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     assert parse_free_prices(HTML_TABS) == {
         "gemini-4-argon": ModelPrice(

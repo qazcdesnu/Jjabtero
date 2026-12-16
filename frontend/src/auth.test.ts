@@ -1,4 +1,4 @@
-// @doc: docs/design/Auth.md#7-테스트
+// @doc: knowledge/semantic/design/Auth.md#7-테스트
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAuthState, fetchMe, loginUrl, logout, watchUnauthorized } from './auth'

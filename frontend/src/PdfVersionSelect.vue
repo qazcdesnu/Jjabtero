@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/PdfVersions.md#6-화면 -->
+<!-- @doc: knowledge/semantic/design/PdfVersions.md#6-화면 -->
 <script setup lang="ts">
 import Message from 'primevue/message'
 import Select from 'primevue/select'

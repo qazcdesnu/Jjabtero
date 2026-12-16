@@ -1,4 +1,4 @@
-// @doc: docs/design/Reader.md#8-테스트
+// @doc: knowledge/semantic/design/Reader.md#8-테스트
 
 import { describe, expect, it } from 'vitest'
 import { annotationSummary, colorFill, dragRect, hitTest, normalizeRects } from './annotations'

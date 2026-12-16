@@ -1,12 +1,12 @@
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 
 import type { EChartsCoreOption } from 'echarts/core'
 import type { CitationGraph, GraphEdge, GraphNode } from './api'
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export type GraphLayout = 'year' | 'force'
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export interface GraphPalette {
   library: string
   outside: string
@@ -14,10 +14,10 @@ export interface GraphPalette {
   edge: string
 }
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export type SizeBy = 'total' | 'graph'
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export function graphCitedCounts(graph: CitationGraph): Map<string, number> {
   // 그래프의 다른 점에서 들어오는 인용 선 수. 연도 순 배치에서 빠진 점의 선도 센다.
   const counts = new Map(graph.nodes.map((node) => [node.id, 0]))
@@ -49,7 +49,7 @@ function earlier(a: GraphNode, b: GraphNode): number {
   )
 }
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export function orderWithinYear(group: GraphNode[], edges: GraphEdge[]): GraphNode[] {
   // 인용 관계가 있으면 인용된 논문(선행)을 위에 둔다. 그 밖에는 날짜순이다(위상 정렬, 같은 차례면 날짜).
   const ids = new Set(group.map((node) => node.id))
@@ -74,7 +74,7 @@ export function orderWithinYear(group: GraphNode[], edges: GraphEdge[]): GraphNo
   return ordered
 }
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export function yearLayout(
   nodes: GraphNode[],
   edges: GraphEdge[] = [],
@@ -106,14 +106,14 @@ export function yearLayout(
   return { years, positions, hidden, undated }
 }
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export function dateLabel(node: GraphNode): string {
   if (node.date_precision === 'day' && node.date) return node.date
   if (node.date_precision === 'month' && node.date) return `${node.date} (월까지)`
   return node.year ? `${node.year} (연도만)` : '연도 모름'
 }
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export function symbolSize(node: GraphNode, sizeBy: SizeBy = 'total', inGraph = 0): number {
   if (sizeBy === 'graph') return Math.min(40, 8 + 4 * inGraph)
   if (node.cited_by_count === null) return 12
@@ -128,7 +128,7 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 }
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export function edgeText(edge: GraphEdge, names: Map<string, string>): string {
   const source = names.get(edge.source) ?? edge.source
   const target = names.get(edge.target) ?? edge.target
@@ -139,7 +139,7 @@ export function edgeText(edge: GraphEdge, names: Map<string, string>): string {
   return `${source} ↔ ${target}: ${parts.join(', ') || '가까움'}`
 }
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export function graphOption(
   graph: CitationGraph,
   layout: GraphLayout,

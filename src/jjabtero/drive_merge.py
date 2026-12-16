@@ -2,7 +2,7 @@
 
 드라이브 사본에서 출발해, 이쪽이 기준 이후 바꾼 것만 행·칸 단위로 적용한다. 합칠 수 없으면 `MergeConflict`다.
 
-@doc: docs/design/DriveSync.md#10-자동-합치기
+@doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
 """
 
 import sqlite3
@@ -20,7 +20,7 @@ from jjabtero.db import upgrade_database
 class MergeConflict(Exception):
     """자동으로 합칠 수 없는 변경이 있다. 까닭을 담는다.
 
-    @doc: docs/design/DriveSync.md#10-자동-합치기
+    @doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
     """
 
 
@@ -31,7 +31,7 @@ class TableSpec:
     `key`는 주 키 열, `natural`은 같은 것으로 볼 고유 열(이름, DOI), `renumber`는 겹치면 새 번호를 줄 수 있는
     정수 ID인지, `refs`는 다른 표의 ID를 가리키는 열, `clock`은 같은 칸을 양쪽이 고쳤을 때 늦은 쪽을 고를 시각 열이다.
 
-    @doc: docs/design/DriveSync.md#10-자동-합치기
+    @doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
     """
 
     name: str
@@ -43,7 +43,7 @@ class TableSpec:
 
 
 # 부모 표가 먼저 오도록 둔다. 자식 행의 ID를 바꿀 때 부모의 새 ID가 정해져 있어야 하기 때문이다.
-# @doc: docs/design/DriveSync.md#10-자동-합치기
+# @doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
 TABLES = (
     TableSpec("authors", ("id",), natural="name", renumber=True),
     TableSpec("tags", ("id",), natural="name", renumber=True),
@@ -241,7 +241,7 @@ def merge_libraries(base: bytes, local: bytes, remote: bytes) -> bytes:
 
     사본이 깨져 열거나 읽을 수 없어도 `MergeConflict`다.
 
-    @doc: docs/design/DriveSync.md#10-자동-합치기
+    @doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
     """
     try:
         return _merge(base, local, remote)
@@ -252,7 +252,7 @@ def merge_libraries(base: bytes, local: bytes, remote: bytes) -> bytes:
 def _merge(base: bytes, local: bytes, remote: bytes) -> bytes:
     """`merge_libraries`의 본체. 세 사본 모두 먼저 최신 스키마로 올린다. 기준 사본은 마지막 동기화 때의 것이라 스키마가 옛것일 수 있다.
 
-    @doc: docs/design/DriveSync.md#10-자동-합치기
+    @doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
     """
     with tempfile.TemporaryDirectory() as folder_name:
         folder = Path(folder_name)

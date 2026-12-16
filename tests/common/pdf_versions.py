@@ -1,6 +1,6 @@
 """test_pdf_versions 단위·통합 테스트가 함께 쓰는 도우미.
 
-@doc: docs/design/PdfVersions.md#7-테스트
+@doc: knowledge/semantic/design/PdfVersions.md#7-테스트
 """
 
 

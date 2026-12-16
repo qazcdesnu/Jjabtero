@@ -1,6 +1,6 @@
 """참고문헌 항목 글로 논문 찾기를 검증한다.
 
-@doc: docs/design/ReaderCitations.md#4-논문-찾기
+@doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 """
 
 from pathlib import Path
@@ -20,7 +20,7 @@ GAN = "Ian Goodfellow et al. Generative adversarial nets. In NIPS, 2014."
 def work(work_id: str) -> dict:
     """OpenAlex 작업 응답 하나.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     title, year, doi = TITLES[work_id]
     return {
@@ -39,7 +39,7 @@ def work(work_id: str) -> dict:
 class FakeOpenAlex:
     """참고문헌, 검색, 공개 PDF 주소에 답하는 가짜 OpenAlex.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
 
     def __init__(self) -> None:
@@ -71,7 +71,7 @@ class FakeOpenAlex:
 def make_client(tmp_path: Path, openalex: FakeOpenAlex) -> tuple[TestClient, object]:
     """가짜 OpenAlex를 쓰는 앱.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     app = create_app(
         frontend_dist=tmp_path / "missing",
@@ -84,7 +84,7 @@ def make_client(tmp_path: Path, openalex: FakeOpenAlex) -> tuple[TestClient, obj
 def test_resolve_from_references_with_pdf_url_and_library_state(tmp_path: Path) -> None:
     """참고문헌에서 찾고 공개 PDF 주소를 주며, 서재에 담은 뒤에는 서재 논문 ID를 준다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     openalex = FakeOpenAlex()
     client, app = make_client(tmp_path, openalex)
@@ -107,7 +107,7 @@ def test_resolve_from_references_with_pdf_url_and_library_state(tmp_path: Path) 
 def test_resolve_falls_back_to_search_and_reports_misses(tmp_path: Path) -> None:
     """참고문헌에 없으면 OpenAlex를 검색하고, 그래도 맞지 않으면 찾지 못함이며, 같은 글은 다시 검색하지 않는다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     openalex = FakeOpenAlex()
     client, _ = make_client(tmp_path, openalex)
@@ -130,7 +130,7 @@ def test_resolve_falls_back_to_search_and_reports_misses(tmp_path: Path) -> None
 class FakeWithIdentifier(FakeOpenAlex):
     """DOI 조회(`/works/doi:…`)에도 답하는 가짜 OpenAlex.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
 
     def __init__(self) -> None:
@@ -150,7 +150,7 @@ class FakeWithIdentifier(FakeOpenAlex):
 def test_resolve_by_identifier_uses_arxiv_pdf(tmp_path: Path) -> None:
     """항목 글에 arXiv 주소가 있으면 검색 없이 그 번호로 찾고, 공개 PDF는 arXiv PDF다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     openalex = FakeWithIdentifier()
     client, _ = make_client(tmp_path, openalex)
@@ -164,7 +164,7 @@ def test_resolve_by_identifier_uses_arxiv_pdf(tmp_path: Path) -> None:
 def test_resolve_identifier_in_own_references_needs_no_lookup(tmp_path: Path) -> None:
     """항목 글의 DOI가 이 논문의 참고문헌에 있으면 OpenAlex를 다시 부르지 않고 그것을 쓴다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     openalex = FakeWithIdentifier()
     client, app = make_client(tmp_path, openalex)

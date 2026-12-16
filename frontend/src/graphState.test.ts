@@ -1,5 +1,5 @@
-// @doc: docs/design/CitationGraph.md#5-테스트
-// @doc: docs/design/Tags.md#6-테스트
+// @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
+// @doc: knowledge/semantic/design/Tags.md#6-테스트
 
 import { describe, expect, it, vi } from 'vitest'
 import { DuplicatePaperError, type CitationGraph, type GraphNode } from './api'

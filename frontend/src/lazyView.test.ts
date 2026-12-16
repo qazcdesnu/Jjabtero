@@ -1,4 +1,4 @@
-// @doc: docs/design/UiLayout.md#4-테스트와-확인
+// @doc: knowledge/semantic/design/UiLayout.md#4-테스트와-확인
 
 import { describe, expect, it, vi } from 'vitest'
 import { RELOAD_GUARD_MS, RELOAD_KEY, reloadingLoader, shouldReload } from './lazyView'

@@ -1,9 +1,9 @@
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 
 import { reactive } from 'vue'
 import { fetchOpenPdf, fetchPdfAlternatives, NoOpenPdfError, uploadPdf, type OpenVersion } from './api'
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function createPdfState(
   onChanged: () => Promise<void> | void,
   deps = { fetchOpenPdf, uploadPdf, fetchPdfAlternatives },

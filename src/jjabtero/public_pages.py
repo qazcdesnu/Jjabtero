@@ -1,6 +1,6 @@
 """로그인 없이 여는 앱 소개·개인정보처리방침 페이지.
 
-@doc: docs/design/PublicPages.md#1-제공-방식
+@doc: knowledge/semantic/design/PublicPages.md#1-제공-방식
 """
 
 from fastapi import APIRouter
@@ -11,7 +11,7 @@ CONTACT_URL = "https://github.com/qazcdesnu/Jjabtero/issues"
 EFFECTIVE_DATE = "2026-11-14"
 _USER_DATA_POLICY_URL = "https://developers.google.com/terms/api-services-user-data-policy"
 
-# @doc: docs/design/PublicPages.md#1-제공-방식
+# @doc: knowledge/semantic/design/PublicPages.md#1-제공-방식
 router = APIRouter()
 
 _STYLE = """
@@ -167,7 +167,7 @@ _PRIVACY = f"""
 def about() -> HTMLResponse:
     """앱 소개 페이지.
 
-    @doc: docs/design/PublicPages.md#3-내용
+    @doc: knowledge/semantic/design/PublicPages.md#3-내용
     """
     return _page("Jjabtero 소개", _ABOUT)
 
@@ -176,6 +176,6 @@ def about() -> HTMLResponse:
 def privacy() -> HTMLResponse:
     """개인정보처리방침 페이지.
 
-    @doc: docs/design/PublicPages.md#3-내용
+    @doc: knowledge/semantic/design/PublicPages.md#3-내용
     """
     return _page("Jjabtero 개인정보처리방침", _PRIVACY)

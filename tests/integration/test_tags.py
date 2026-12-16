@@ -1,6 +1,6 @@
 """태그 붙이기·떼기, 이름 바꾸기·지우기를 검증한다.
 
-@doc: docs/design/Tags.md#6-테스트
+@doc: knowledge/semantic/design/Tags.md#6-테스트
 """
 
 from pathlib import Path
@@ -16,7 +16,7 @@ from jjabtero.app import create_app
 def client(tmp_path: Path) -> TestClient:
     """임시 서재를 쓰는 앱. 드라이브 자동 올리기 예약은 센다.
 
-    @doc: docs/design/Tags.md#6-테스트
+    @doc: knowledge/semantic/design/Tags.md#6-테스트
     """
     app = create_app(frontend_dist=tmp_path / "missing", db_path=tmp_path / "library.db")
     app.state.pushes = 0
@@ -31,7 +31,7 @@ def client(tmp_path: Path) -> TestClient:
 def add(client: TestClient, title: str, tags: list[str] | None = None) -> dict:
     """논문을 넣고 응답을 돌려준다.
 
-    @doc: docs/design/Tags.md#6-테스트
+    @doc: knowledge/semantic/design/Tags.md#6-테스트
     """
     return client.post("/api/papers", json={"title": title, "tags": tags or []}).json()
 
@@ -39,7 +39,7 @@ def add(client: TestClient, title: str, tags: list[str] | None = None) -> dict:
 def tag_rows(client: TestClient) -> list[str]:
     """태그 표의 이름들.
 
-    @doc: docs/design/Tags.md#6-테스트
+    @doc: knowledge/semantic/design/Tags.md#6-테스트
     """
     with client.app.state.engine.connect() as connection:
         return sorted(name for (name,) in connection.execute(text("SELECT name FROM tags")))
@@ -48,7 +48,7 @@ def tag_rows(client: TestClient) -> list[str]:
 def test_put_paper_tags_replaces_bumps_time_and_drops_unused(client: TestClient) -> None:
     """논문의 태그를 바꾸고, 고친 시각을 바꾸며, 쓰지 않게 된 태그는 지우고, 자동 올리기를 예약한다.
 
-    @doc: docs/design/Tags.md#6-테스트
+    @doc: knowledge/semantic/design/Tags.md#6-테스트
     """
     paper = add(client, "A", ["old", "keep"])
     client.app.state.pushes = 0
@@ -66,7 +66,7 @@ def test_put_paper_tags_replaces_bumps_time_and_drops_unused(client: TestClient)
 def test_apply_tags_to_many_papers(client: TestClient) -> None:
     """여러 논문에 태그를 붙이고 떼며, 바뀐 논문 수를 돌려준다. 없는 논문이 섞이면 아무것도 바꾸지 않는다.
 
-    @doc: docs/design/Tags.md#6-테스트
+    @doc: knowledge/semantic/design/Tags.md#6-테스트
     """
     a = add(client, "A", ["x"])
     b = add(client, "B")
@@ -85,7 +85,7 @@ def test_apply_tags_to_many_papers(client: TestClient) -> None:
 def test_rename_and_merge_tags(client: TestClient) -> None:
     """태그 이름을 바꾸고, 새 이름이 이미 있으면 합친다. 없는 태그는 404다.
 
-    @doc: docs/design/Tags.md#6-테스트
+    @doc: knowledge/semantic/design/Tags.md#6-테스트
     """
     add(client, "A", ["nlp"])
     add(client, "B", ["NLP", "nlp"])
@@ -102,7 +102,7 @@ def test_rename_and_merge_tags(client: TestClient) -> None:
 def test_delete_tag_keeps_papers(client: TestClient) -> None:
     """태그를 지우면 모든 논문에서 떼고, 논문은 남긴다.
 
-    @doc: docs/design/Tags.md#6-테스트
+    @doc: knowledge/semantic/design/Tags.md#6-테스트
     """
     add(client, "A", ["temp", "keep"])
     add(client, "B", ["temp"])

@@ -1,4 +1,4 @@
-// @doc: docs/design/Reader.md#8-테스트
+// @doc: knowledge/semantic/design/Reader.md#8-테스트
 
 import { describe, expect, it, vi } from 'vitest'
 import { NoOpenPdfError, type OpenVersion } from './api'

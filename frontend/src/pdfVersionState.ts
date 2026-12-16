@@ -1,4 +1,4 @@
-// @doc: docs/design/PdfVersions.md#6-화면
+// @doc: knowledge/semantic/design/PdfVersions.md#6-화면
 
 import { computed, reactive } from 'vue'
 import {
@@ -11,14 +11,14 @@ import {
 } from './api'
 
 // 드롭다운의 항목 하나. value는 받은 판이면 `saved:<SHA-256>`, 받을 판이면 `fetch:<key>`다.
-// @doc: docs/design/PdfVersions.md#6-화면
+// @doc: knowledge/semantic/design/PdfVersions.md#6-화면
 export interface VersionOption {
   value: string
   label: string
   detail: string
 }
 
-// @doc: docs/design/PdfVersions.md#6-화면
+// @doc: knowledge/semantic/design/PdfVersions.md#6-화면
 export interface VersionGroup {
   label: string
   items: VersionOption[]
@@ -28,7 +28,7 @@ function day(value: string): string {
   return value.slice(0, 10)
 }
 
-// @doc: docs/design/PdfVersions.md#6-화면
+// @doc: knowledge/semantic/design/PdfVersions.md#6-화면
 export function versionGroups(saved: SavedPdfVersion[], available: AvailablePdfVersion[]): VersionGroup[] {
   // 이미 받은 판은 받은 판 묶음에만 보이고, 받을 수 있는 판 목록에 있으면 그 이름(출처와 판 종류)을 쓴다.
   const names = new Map(available.flatMap((version) => (version.saved_sha256 ? [[version.saved_sha256, version.label]] : [])))
@@ -55,7 +55,7 @@ export function versionGroups(saved: SavedPdfVersion[], available: AvailablePdfV
   return groups
 }
 
-// @doc: docs/design/PdfVersions.md#6-화면
+// @doc: knowledge/semantic/design/PdfVersions.md#6-화면
 export function createPdfVersionState(
   paperId: () => number,
   onChanged: (sha256: string) => Promise<void> | void,

@@ -1,8 +1,8 @@
 """서재 데이터베이스와 구글 드라이브의 동기화.
 
-@doc: docs/design/DriveSync.md#5-동기화
-@doc: docs/design/DriveSync.md#2-로컬-파일
-@doc: docs/design/DriveSync.md#8-서버-환경
+@doc: knowledge/semantic/design/DriveSync.md#5-동기화
+@doc: knowledge/semantic/design/DriveSync.md#2-로컬-파일
+@doc: knowledge/semantic/design/DriveSync.md#8-서버-환경
 """
 
 import hashlib
@@ -44,11 +44,11 @@ from jjabtero.google_auth import (
 FOLDER_NAME = "Jjabtero"
 FILE_NAME = "library.db"
 PUSH_DELAY_SECONDS = 5.0
-# @doc: docs/design/DriveSync.md#5-동기화
+# @doc: knowledge/semantic/design/DriveSync.md#5-동기화
 WATCH_SECONDS = 60.0
-# @doc: docs/design/DriveSync.md#5-동기화
+# @doc: knowledge/semantic/design/DriveSync.md#5-동기화
 FRESH_SECONDS = 30.0
-# @doc: docs/design/DriveSync.md#10-자동-합치기
+# @doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
 MERGE_BACKUPS_KEPT = 20
 
 
@@ -56,7 +56,7 @@ MERGE_BACKUPS_KEPT = 20
 class DrivePaths:
     """동기화가 쓰는 로컬 파일 경로.
 
-    @doc: docs/design/DriveSync.md#2-로컬-파일
+    @doc: knowledge/semantic/design/DriveSync.md#2-로컬-파일
     """
 
     client_secret: Path
@@ -68,7 +68,7 @@ class DrivePaths:
     def base(self) -> Path:
         """마지막으로 맞춘 서재 사본(기준 사본). 자동 합치기의 기준이다.
 
-        @doc: docs/design/DriveSync.md#10-자동-합치기
+        @doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
         """
         return self.state.with_name("drive_sync_base.db")
 
@@ -76,7 +76,7 @@ class DrivePaths:
 def user_data_dir() -> Path:
     """사용자 데이터 폴더. 환경 변수 `JJABTERO_DATA_DIR`로 바꿀 수 있다.
 
-    @doc: docs/design/DriveSync.md#2-로컬-파일
+    @doc: knowledge/semantic/design/DriveSync.md#2-로컬-파일
     """
     override = os.environ.get("JJABTERO_DATA_DIR")
     if override:
@@ -87,7 +87,7 @@ def user_data_dir() -> Path:
 def default_drive_paths(db_path: Path) -> DrivePaths:
     """데이터베이스 경로에 맞춘 기본 경로를 만든다.
 
-    @doc: docs/design/DriveSync.md#2-로컬-파일
+    @doc: knowledge/semantic/design/DriveSync.md#2-로컬-파일
     """
     data_dir = user_data_dir()
     client_override = os.environ.get("JJABTERO_GOOGLE_CLIENT_SECRET")
@@ -104,7 +104,7 @@ def default_drive_paths(db_path: Path) -> DrivePaths:
 def seed_token_from_env(store: TokenStore) -> bool:
     """토큰 파일이 없고 `JJABTERO_GOOGLE_REFRESH_TOKEN`이 있으면 갱신 토큰만 든 토큰 파일을 만든다.
 
-    @doc: docs/design/DriveSync.md#8-서버-환경
+    @doc: knowledge/semantic/design/DriveSync.md#8-서버-환경
     """
     refresh = os.environ.get("JJABTERO_GOOGLE_REFRESH_TOKEN", "").strip()
     if not refresh or store.load() is not None:
@@ -126,7 +126,7 @@ def snapshot_with_hash(engine: Engine) -> tuple[bytes, str]:
 
     해시를 사본에서 계산해야, 사본을 만든 뒤에 들어온 쓰기를 "올렸음"으로 잘못 적지 않는다.
 
-    @doc: docs/design/DriveSync.md#5-동기화
+    @doc: knowledge/semantic/design/DriveSync.md#5-동기화
     """
     with tempfile.TemporaryDirectory() as folder:
         copy_path = Path(folder) / "snapshot.db"
@@ -144,7 +144,7 @@ def snapshot_with_hash(engine: Engine) -> tuple[bytes, str]:
 def snapshot_db(engine: Engine) -> bytes:
     """실행 중인 데이터베이스의 일관된 사본을 만든다.
 
-    @doc: docs/design/DriveSync.md#5-동기화
+    @doc: knowledge/semantic/design/DriveSync.md#5-동기화
     """
     return snapshot_with_hash(engine)[0]
 
@@ -152,7 +152,7 @@ def snapshot_db(engine: Engine) -> bytes:
 def restore_db(engine: Engine, data: bytes) -> str:
     """받은 사본을 검사하고 스키마를 올린 뒤 실행 중인 데이터베이스에 덮어쓴다. 덮어쓴 내용의 해시를 돌려준다.
 
-    @doc: docs/design/DriveSync.md#5-동기화
+    @doc: knowledge/semantic/design/DriveSync.md#5-동기화
     """
     with tempfile.TemporaryDirectory() as folder:
         copy_path = Path(folder) / "incoming.db"
@@ -186,7 +186,7 @@ def restore_db(engine: Engine, data: bytes) -> str:
 def content_hash(engine: Engine) -> str:
     """데이터베이스 내용(SQL 덤프)의 해시를 만든다.
 
-    @doc: docs/design/DriveSync.md#5-동기화
+    @doc: knowledge/semantic/design/DriveSync.md#5-동기화
     """
     raw = engine.raw_connection()
     try:
@@ -201,7 +201,7 @@ def upgrade_keeping_sync(engine: Engine, state_path: Path) -> bool:
     스키마만 바뀐 것을 "이 컴퓨터가 바뀌었다"로 세면, 그새 드라이브도 바뀐 경우 충돌이 되기 때문이다.
     이어받았으면 참이다.
 
-    @doc: docs/design/DriveSync.md#5-동기화
+    @doc: knowledge/semantic/design/DriveSync.md#5-동기화
     """
     try:
         saved = json.loads(state_path.read_text())
@@ -239,7 +239,7 @@ class _State:
 class FilesLike(Protocol):
     """`DriveFiles`와 같은 모양의 드라이브 접근.
 
-    @doc: docs/design/DriveSync.md#4-드라이브-파일
+    @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
     """
 
     def find_folder(self, name: str, parent: str = "root") -> RemoteFile | None: ...
@@ -254,7 +254,7 @@ class FilesLike(Protocol):
 class SyncStatus(BaseModel):
     """동기화 상태.
 
-    @doc: docs/design/DriveSync.md#5-동기화
+    @doc: knowledge/semantic/design/DriveSync.md#5-동기화
     """
 
     state: Literal["not_configured", "disconnected", "idle", "syncing", "conflict", "error"]
@@ -267,7 +267,7 @@ class SyncStatus(BaseModel):
 class DriveSync:
     """앱 하나의 드라이브 동기화.
 
-    @doc: docs/design/DriveSync.md#5-동기화
+    @doc: knowledge/semantic/design/DriveSync.md#5-동기화
     """
 
     def __init__(
@@ -309,7 +309,7 @@ class DriveSync:
     def connect_url(self, redirect_uri: str, return_to: str) -> str:
         """동의 화면 주소를 만들고 이 연결 시도를 기억한다.
 
-        @doc: docs/design/DriveSync.md#6-api
+        @doc: knowledge/semantic/design/DriveSync.md#6-api
         """
         client = self._client()
         state = secrets.token_urlsafe(24)
@@ -320,7 +320,7 @@ class DriveSync:
     def finish_connect(self, state: str, code: str) -> str:
         """인증 코드를 토큰으로 바꿔 저장하고 돌아갈 주소를 돌려준다.
 
-        @doc: docs/design/DriveSync.md#6-api
+        @doc: knowledge/semantic/design/DriveSync.md#6-api
         """
         flow = self._flows.pop(state, None)
         if flow is None:
@@ -334,7 +334,7 @@ class DriveSync:
     def disconnect(self) -> SyncStatus:
         """토큰을 지운다. 동기화 상태 파일은 남긴다.
 
-        @doc: docs/design/DriveSync.md#6-api
+        @doc: knowledge/semantic/design/DriveSync.md#6-api
         """
         self._cancel_timer()
         self.tokens.clear()
@@ -362,7 +362,7 @@ class DriveSync:
     def status(self) -> SyncStatus:
         """현재 상태를 돌려준다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
         """
         saved = self._load_state()
         common = {
@@ -397,7 +397,7 @@ class DriveSync:
     def is_connected(self) -> bool:
         """클라이언트 파일과 토큰이 모두 있으면 참이다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
         """
         return self.paths.client_secret.exists() and self.tokens.load() is not None
 
@@ -478,7 +478,7 @@ class DriveSync:
 
         합치는 사이 이쪽이나 드라이브가 또 바뀌었으면 아무것도 덮어쓰지 않는다. 다음 동기화에서 다시 합친다.
 
-        @doc: docs/design/DriveSync.md#10-자동-합치기
+        @doc: knowledge/semantic/design/DriveSync.md#10-자동-합치기
         """
         try:
             base = self.paths.base.read_bytes()
@@ -514,7 +514,7 @@ class DriveSync:
     def sync(self) -> SyncStatus:
         """로컬과 드라이브를 맞춘다. 충돌 중이면 아무것도 하지 않는다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
         """
         self._cancel_timer()
         if self._conflict is not None:
@@ -535,7 +535,7 @@ class DriveSync:
 
         충돌 중이거나 다른 동기화가 돌고 있으면 아무것도 하지 않는다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
         """
         if self._conflict is not None or self._busy:
             return self.status()
@@ -546,7 +546,7 @@ class DriveSync:
     def ensure_fresh(self, max_age: float = FRESH_SECONDS) -> None:
         """마지막 확인이 `max_age`초보다 오래되었으면 드라이브를 확인한다. 쓰기 요청 앞에서 부른다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
         """
         if not self.is_connected() or self._conflict is not None:
             return
@@ -562,14 +562,14 @@ class DriveSync:
     def stop(self) -> None:
         """드라이브 확인 스레드를 멈춘다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
         """
         self._stop.set()
 
     def resolve(self, choice: Literal["remote", "local"]) -> SyncStatus:
         """충돌을 고른 쪽으로 푼다. 버린 쪽은 백업한다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
         """
         conflict = self._conflict
         if conflict is None:
@@ -596,8 +596,8 @@ class DriveSync:
     def put_cache(self, name: str, data: bytes) -> bool:
         """서재와 같은 폴더에 캐시 파일을 올린다. 충돌을 따지지 않는다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
-        @doc: docs/design/Citations.md#4-저장
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/Citations.md#4-저장
         """
         if not self.is_connected():
             return False
@@ -617,8 +617,8 @@ class DriveSync:
     def get_cache(self, name: str) -> bytes | None:
         """서재와 같은 폴더의 캐시 파일 내용을 받는다. 없거나 실패하면 `None`이다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
-        @doc: docs/design/Citations.md#4-저장
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/Citations.md#4-저장
         """
         if not self.is_connected():
             return None
@@ -634,8 +634,8 @@ class DriveSync:
     def put_file(self, subfolder: str, name: str, data: bytes) -> str | None:
         """서재 폴더 아래 하위 폴더에 파일을 올리고 파일 ID를 돌려준다. 같은 이름이 있으면 그 ID다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
-        @doc: docs/design/Reader.md#3-보관
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/Reader.md#3-보관
         """
         if not self.is_connected():
             return None
@@ -652,8 +652,8 @@ class DriveSync:
     def download_file(self, file_id: str) -> bytes | None:
         """파일 ID로 내용을 받는다. 없거나 실패하면 `None`이다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
-        @doc: docs/design/Reader.md#3-보관
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/Reader.md#3-보관
         """
         if not self.is_connected():
             return None
@@ -671,7 +671,7 @@ class DriveSync:
     def schedule_push(self) -> None:
         """잠시 뒤 백그라운드에서 동기화하도록 예약한다. 다시 부르면 예약을 미룬다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
         """
         if not self.is_connected() or self._conflict is not None:
             return
@@ -684,8 +684,8 @@ class DriveSync:
     def start(self, wait: bool = False) -> None:
         """연결되어 있으면 한 번 동기화한다. `wait`이면 끝날 때까지 기다리고, 아니면 백그라운드에서 한다.
 
-        @doc: docs/design/DriveSync.md#5-동기화
-        @doc: docs/design/DriveSync.md#8-서버-환경
+        @doc: knowledge/semantic/design/DriveSync.md#5-동기화
+        @doc: knowledge/semantic/design/DriveSync.md#8-서버-환경
         """
         if self.watch_interval > 0 and self._watcher is None:
             # 다른 곳(서버나 다른 컴퓨터)이 올린 변경을 앱을 켤 때만이 아니라 주기적으로 받아 온다.
@@ -701,7 +701,7 @@ class DriveSync:
     def flush(self) -> None:
         """대기 중인 자동 올리기가 있으면 예약을 취소하고 바로 동기화한다.
 
-        @doc: docs/design/DriveSync.md#8-서버-환경
+        @doc: knowledge/semantic/design/DriveSync.md#8-서버-환경
         """
         if self._timer is not None:
             self.sync()

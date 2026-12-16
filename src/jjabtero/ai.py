@@ -1,6 +1,6 @@
 """AI 대화: 마스터 키, Google AI API 키의 암호화 저장, Gemini 모델 목록, API.
 
-@doc: docs/design/AiChat.md#2-키-암호화
+@doc: knowledge/semantic/design/AiChat.md#2-키-암호화
 """
 
 import os
@@ -18,19 +18,19 @@ from sqlalchemy.orm import Session
 from jjabtero.ai_models import FreeModelsError
 from jjabtero.models import Paper, Setting
 
-# @doc: docs/design/AiChat.md#2-키-암호화
+# @doc: knowledge/semantic/design/AiChat.md#2-키-암호화
 SECRET_ENV = "JJABTERO_SECRET_KEY"
-# @doc: docs/design/AiChat.md#2-키-암호화
+# @doc: knowledge/semantic/design/AiChat.md#2-키-암호화
 SECRET_FILE = "secret.key"
-# @doc: docs/design/AiChat.md#3-데이터
+# @doc: knowledge/semantic/design/AiChat.md#3-데이터
 KEY_SETTING = "ai.gemini_key"
-# @doc: docs/design/AiChat.md#3-데이터
+# @doc: knowledge/semantic/design/AiChat.md#3-데이터
 HINT_SETTING = "ai.gemini_key_hint"
-# @doc: docs/design/AiChat.md#3-데이터
+# @doc: knowledge/semantic/design/AiChat.md#3-데이터
 MODEL_SETTING = "ai.gemini_model"
-# @doc: docs/design/AiChat.md#4-gemini-호출
+# @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
-# @doc: docs/design/AiChat.md#4-gemini-호출
+# @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
 DEFAULT_MODEL = "gemini-2.5-flash"
 
 _NO_MASTER = "암호화 키가 없어 API 키를 저장할 수 없습니다. 서버에 JJABTERO_SECRET_KEY를 넣어 주세요."
@@ -42,7 +42,7 @@ _REJECTED = "구글이 이 키를 받아들이지 않았습니다. 키를 확인
 def master_key_text(data_dir: Path) -> str | None:
     """마스터 키 글자. 환경 변수가 먼저고, 없으면 서재 폴더의 파일이다. 둘 다 없으면 `None`.
 
-    @doc: docs/design/AiChat.md#2-키-암호화
+    @doc: knowledge/semantic/design/AiChat.md#2-키-암호화
     """
     value = os.environ.get(SECRET_ENV, "").strip()
     if value:
@@ -56,7 +56,7 @@ def master_key_text(data_dir: Path) -> str | None:
 def master_cipher(data_dir: Path, create: bool = False) -> Fernet | None:
     """마스터 키로 만든 암호기. 키가 없고 `create`이면 파일을 새로 만들어 본인만 읽게 둔다.
 
-    @doc: docs/design/AiChat.md#2-키-암호화
+    @doc: knowledge/semantic/design/AiChat.md#2-키-암호화
     """
     text = master_key_text(data_dir)
     if text is None and create:
@@ -73,7 +73,7 @@ def master_cipher(data_dir: Path, create: bool = False) -> Fernet | None:
 class GeminiError(Exception):
     """Gemini 호출 실패. `rejected`는 구글이 키를 받아들이지 않았다는 뜻이다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
 
     def __init__(self, message: str, rejected: bool = False) -> None:
@@ -84,7 +84,7 @@ class GeminiError(Exception):
 class ModelOut(BaseModel):
     """고를 수 있는 Gemini 모델 하나.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
 
     name: str
@@ -104,7 +104,7 @@ def _gemini_error(response: httpx2.Response) -> GeminiError:
 
 
 # 대화(글을 받아 글로 답하기)에 쓰지 않는 모델의 이름 조각. 이름을 `-`로 나눈 조각과 맞춰 본다.
-# @doc: docs/design/AiChat.md#4-gemini-호출
+# @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
 NON_CHAT_PARTS = frozenset(
     {"tts", "embedding", "live", "audio", "transcribe", "translate", "image", "robotics", "decision", "aqa"}
 )
@@ -113,7 +113,7 @@ NON_CHAT_PARTS = frozenset(
 def is_chat_model(name: str) -> bool:
     """대화에 쓰는 Gemini 언어 모델인지. 음성 합성·임베딩·실시간·음성·이미지·로봇·판정 모델은 뺀다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
     parts = name.lower().split("-")
     return parts[0] == "gemini" and not NON_CHAT_PARTS.intersection(parts)
@@ -122,7 +122,7 @@ def is_chat_model(name: str) -> bool:
 def gemini_models(http: httpx2.Client, api_key: str) -> list[ModelOut]:
     """그 키로 `generateContent`를 쓸 수 있는 Gemini 모델 목록. 키는 머리글로만 보낸다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
     try:
         response = http.get(
@@ -143,7 +143,7 @@ def gemini_models(http: httpx2.Client, api_key: str) -> list[ModelOut]:
     return models
 
 
-# @doc: docs/design/AiChat.md#4-gemini-호출
+# @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
 SYSTEM_PROMPT = (
     "당신은 논문을 읽는 사람을 돕는다. 논문 제목: {title}\n"
     "사용자가 {page}논문에서 고른 글은 아래와 같다.\n---\n{context}\n---\n"
@@ -154,7 +154,7 @@ SYSTEM_PROMPT = (
 def gemini_chat(http: httpx2.Client, api_key: str, model: str, system: str, messages: list[tuple[str, str]]) -> str:
     """Gemini `generateContent`로 대화를 보내고 답의 글을 돌려준다. `messages`는 (역할, 글)이다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
@@ -185,7 +185,7 @@ def gemini_chat(http: httpx2.Client, api_key: str, model: str, system: str, mess
 def default_model(models: list[ModelOut]) -> str | None:
     """처음 쓸 모델. `DEFAULT_MODEL`이 있으면 그것, 없으면 목록의 첫 모델이다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
     names = [model.name for model in models]
     if DEFAULT_MODEL in names:
@@ -201,7 +201,7 @@ def _setting(session: Session, key: str) -> str | None:
 def stored_api_key(session: Session, cipher: Fernet | None) -> str:
     """저장된 API 키를 풀어 돌려준다. 없거나 풀 수 없으면 HTTP 오류를 던진다.
 
-    @doc: docs/design/AiChat.md#3-데이터
+    @doc: knowledge/semantic/design/AiChat.md#3-데이터
     """
     token = _setting(session, KEY_SETTING)
     if token is None:
@@ -214,14 +214,14 @@ def stored_api_key(session: Session, cipher: Fernet | None) -> str:
         raise HTTPException(status.HTTP_409_CONFLICT, _LOCKED) from error
 
 
-# @doc: docs/design/AiChat.md#5-api
+# @doc: knowledge/semantic/design/AiChat.md#5-api
 router = APIRouter(prefix="/api/ai")
 
 
 class KeyStatusOut(BaseModel):
     """API 키 상태. 키 자체는 담지 않는다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
 
     registered: bool
@@ -234,7 +234,7 @@ class KeyStatusOut(BaseModel):
 class KeyIn(BaseModel):
     """등록하거나 바꿀 API 키.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
 
     api_key: str = Field(min_length=1, max_length=200)
@@ -243,7 +243,7 @@ class KeyIn(BaseModel):
 class ModelIn(BaseModel):
     """고를 모델 이름.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
 
     model: str = Field(min_length=1, max_length=200)
@@ -261,7 +261,7 @@ def _data_dir(request: Request) -> Path:
 def key_status(session: Session, data_dir: Path) -> KeyStatusOut:
     """지금 키 상태를 만든다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
     cipher = master_cipher(data_dir)
     token = _setting(session, KEY_SETTING)
@@ -285,7 +285,7 @@ def key_status(session: Session, data_dir: Path) -> KeyStatusOut:
 def read_key_status(request: Request, session: Annotated[Session, Depends(_session)]) -> KeyStatusOut:
     """`GET /api/ai/key`를 처리한다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
     return key_status(session, _data_dir(request))
 
@@ -294,7 +294,7 @@ def read_key_status(request: Request, session: Annotated[Session, Depends(_sessi
 def save_key(data: KeyIn, request: Request, session: Annotated[Session, Depends(_session)]) -> KeyStatusOut:
     """`PUT /api/ai/key`를 처리한다. 구글에 키를 확인한 뒤 암호화해 저장한다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
     api_key = data.api_key.strip()
     if not api_key:
@@ -327,7 +327,7 @@ def save_key(data: KeyIn, request: Request, session: Annotated[Session, Depends(
 def delete_key(request: Request, session: Annotated[Session, Depends(_session)]) -> KeyStatusOut:
     """`DELETE /api/ai/key`를 처리한다. 고른 모델은 남긴다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
     for key in (KEY_SETTING, HINT_SETTING):
         row = session.get(Setting, key)
@@ -343,7 +343,7 @@ class ModelsOut(BaseModel):
 
     `stale`이면 오늘 가격표를 읽지 못해 지난 목록을 쓰는 중이다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
 
     models: list[ModelOut]
@@ -382,7 +382,7 @@ def _models(request: Request, session: Session) -> ModelsOut:
 def list_models(request: Request, session: Annotated[Session, Depends(_session)]) -> ModelsOut:
     """`GET /api/ai/models`를 처리한다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
     return _models(request, session)
 
@@ -391,7 +391,7 @@ def list_models(request: Request, session: Annotated[Session, Depends(_session)]
 def choose_model(data: ModelIn, request: Request, session: Annotated[Session, Depends(_session)]) -> KeyStatusOut:
     """`PUT /api/ai/model`을 처리한다. 고를 수 있는 목록(오늘 무료 등급)에 있는 모델만 받는다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
     if data.model not in {model.name for model in _models(request, session).models}:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "고를 수 없는 모델입니다. 오늘 무료 등급인 모델만 고를 수 있습니다.")
@@ -404,7 +404,7 @@ def choose_model(data: ModelIn, request: Request, session: Annotated[Session, De
 class ChatMessage(BaseModel):
     """대화의 말 하나. `user`는 사용자, `model`은 Gemini다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
 
     role: Literal["user", "model"]
@@ -414,7 +414,7 @@ class ChatMessage(BaseModel):
 class ChatIn(BaseModel):
     """대화 요청: 논문, 고른 글과 쪽, 지금까지 주고받은 말(마지막은 사용자).
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
 
     paper_id: int
@@ -426,7 +426,7 @@ class ChatIn(BaseModel):
 class ChatOut(BaseModel):
     """Gemini의 답과 쓴 모델.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
 
     text: str
@@ -437,7 +437,7 @@ class ChatOut(BaseModel):
 def chat(data: ChatIn, request: Request, session: Annotated[Session, Depends(_session)]) -> ChatOut:
     """`POST /api/ai/chat`을 처리한다. 고른 글을 시스템 지시에 넣어 Gemini에 묻는다.
 
-    @doc: docs/design/AiChat.md#5-api
+    @doc: knowledge/semantic/design/AiChat.md#5-api
     """
     paper = session.get(Paper, data.paper_id)
     if paper is None:

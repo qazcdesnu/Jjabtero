@@ -1,7 +1,7 @@
 """인용 데이터의 연결, 가져오기, 저장, 갱신, API를 검증한다.
 
-@doc: docs/design/Citations.md#7-테스트
-@doc: docs/design/LibraryStats.md#7-테스트
+@doc: knowledge/semantic/design/Citations.md#7-테스트
+@doc: knowledge/semantic/design/LibraryStats.md#7-테스트
 """
 
 import sqlite3
@@ -24,7 +24,7 @@ NOW = datetime(2026, 11, 15, tzinfo=UTC)
 class FakeDrive:
     """캐시 파일만 다루는 가짜 드라이브.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
 
     def __init__(self, connected: bool = True) -> None:
@@ -50,7 +50,7 @@ class FakeDrive:
 def engine(tmp_path: Path):
     """마이그레이션을 끝낸 임시 서재.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     engine = create_db_engine(tmp_path / "library.db")
     upgrade_database(engine)
@@ -60,7 +60,7 @@ def engine(tmp_path: Path):
 def make_sync(engine, tmp_path: Path, openalex: FakeOpenAlex, drive: FakeDrive | None = None, now: list[datetime] | None = None) -> CitationSync:
     """가짜 OpenAlex와 드라이브를 쓰는 갱신 객체.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     clock = now or [NOW]
     return CitationSync(
@@ -75,7 +75,7 @@ def make_sync(engine, tmp_path: Path, openalex: FakeOpenAlex, drive: FakeDrive |
 def add(engine, **fields) -> int:
     """서재에 논문을 넣고 ID를 돌려준다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     with Session(engine) as session:
         return add_paper(session, PaperData(title="T", **fields)).id
@@ -84,7 +84,7 @@ def add(engine, **fields) -> int:
 def openalex_id(engine, paper_id: int) -> str | None:
     """서재 논문의 OpenAlex ID를 읽는다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     with Session(engine) as session:
         from jjabtero.models import Paper
@@ -95,7 +95,7 @@ def openalex_id(engine, paper_id: int) -> str | None:
 def test_citing_window_is_one_year_after_publication() -> None:
     """공개일부터 1년 뒤까지이고, 2월 29일은 다음 해 2월 28일까지다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     assert citing_window(date(2017, 6, 12)) == (date(2017, 6, 12), date(2018, 6, 12))
     assert citing_window(date(2020, 2, 29)) == (date(2020, 2, 29), date(2021, 2, 28))
@@ -104,7 +104,7 @@ def test_citing_window_is_one_year_after_publication() -> None:
 def test_fetch_requests_window_sorted_by_citations() -> None:
     """피인용 요청은 공개 후 1년 기간, 피인용 많은 순, 한도만큼의 쪽 크기를 쓴다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     openalex = FakeOpenAlex()
     result = fetch_citations(httpx2.Client(transport=httpx2.MockTransport(openalex)), A, 10, NOW)
@@ -122,7 +122,7 @@ def test_fetch_requests_window_sorted_by_citations() -> None:
 def test_fetch_limit_over_page_size_reads_several_pages() -> None:
     """한도가 200을 넘으면 여러 쪽을 받고 한도에서 자른다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     citers = [work(f"W{1000 + i}", 1000 - i, [A]) for i in range(450)]
     openalex = FakeOpenAlex(citers=citers)
@@ -135,7 +135,7 @@ def test_fetch_limit_over_page_size_reads_several_pages() -> None:
 def test_run_links_by_doi_fetches_and_uploads(engine, tmp_path: Path) -> None:
     """DOI로 연결하고, 인용 데이터를 저장하고, 캐시를 드라이브에 올린다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     drive = FakeDrive()
     sync = make_sync(engine, tmp_path, FakeOpenAlex(), drive)
@@ -156,7 +156,7 @@ def test_run_links_by_doi_fetches_and_uploads(engine, tmp_path: Path) -> None:
 def test_unfound_doi_is_not_retried_for_seven_days(engine, tmp_path: Path) -> None:
     """찾지 못한 DOI는 7일 동안 다시 찾지 않는다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     openalex = FakeOpenAlex()
     clock = [NOW]
@@ -175,7 +175,7 @@ def test_unfound_doi_is_not_retried_for_seven_days(engine, tmp_path: Path) -> No
 def test_openalex_id_from_search_is_kept(engine, tmp_path: Path) -> None:
     """OpenAlex 검색에서 넣은 논문은 받은 ID를 쓰고 DOI로 찾지 않는다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     openalex = FakeOpenAlex()
     sync = make_sync(engine, tmp_path, openalex)
@@ -188,7 +188,7 @@ def test_openalex_id_from_search_is_kept(engine, tmp_path: Path) -> None:
 def test_paper_data_rejects_bad_openalex_id() -> None:
     """OpenAlex 작업 ID 형식이 아니면 검증 오류다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     with pytest.raises(ValueError):
         PaperData(title="T", openalex_id="A123")
@@ -197,7 +197,7 @@ def test_paper_data_rejects_bad_openalex_id() -> None:
 def test_refetch_only_after_seven_days_and_replace(engine, tmp_path: Path) -> None:
     """7일 안에는 다시 가져오지 않고, 지나면 옛 데이터를 새 데이터로 바꾼다. 설정한 한도를 쓴다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     openalex = FakeOpenAlex()
     clock = [NOW]
@@ -217,7 +217,7 @@ def test_refetch_only_after_seven_days_and_replace(engine, tmp_path: Path) -> No
 def test_refresh_marks_everything_stale(engine, tmp_path: Path) -> None:
     """새로 받기는 7일이 지나지 않았어도 다시 가져오게 한다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     sync = make_sync(engine, tmp_path, FakeOpenAlex())
     add(engine, openalex_id=A)
@@ -229,7 +229,7 @@ def test_refresh_marks_everything_stale(engine, tmp_path: Path) -> None:
 def test_removed_paper_data_is_pruned(engine, tmp_path: Path) -> None:
     """서재에서 지운 논문의 인용 데이터와 쓰지 않는 works를 지운다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     from jjabtero.library import delete_paper
 
@@ -246,7 +246,7 @@ def test_removed_paper_data_is_pruned(engine, tmp_path: Path) -> None:
 def test_budget_exhausted_stops_run(engine, tmp_path: Path) -> None:
     """429를 받으면 멈추고 상태에 오류를 남긴다. 다음 갱신 때 이어서 한다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     openalex = FakeOpenAlex()
     openalex.budget_left = 1
@@ -262,7 +262,7 @@ def test_budget_exhausted_stops_run(engine, tmp_path: Path) -> None:
 def test_cache_version_mismatch_recreates(tmp_path: Path) -> None:
     """캐시 버전이 다르면 표를 지우고 다시 만든다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     path = tmp_path / CACHE_FILE
     connection = sqlite3.connect(path)
@@ -278,7 +278,7 @@ def test_cache_version_mismatch_recreates(tmp_path: Path) -> None:
 def test_restore_from_drive_when_local_missing(engine, tmp_path: Path) -> None:
     """로컬 캐시가 없고 드라이브에 있으면 받는다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     drive = FakeDrive()
     first = make_sync(engine, tmp_path / "one", FakeOpenAlex(), drive)
@@ -293,7 +293,7 @@ def test_restore_from_drive_when_local_missing(engine, tmp_path: Path) -> None:
 def test_request_before_restore_still_gets_drive_cache(engine, tmp_path: Path) -> None:
     """시작 직후 상태 요청이 캐시를 먼저 열어도 드라이브의 캐시를 받는다(이슈 I37).
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     drive = FakeDrive()
     first = make_sync(engine, tmp_path / "one", FakeOpenAlex(), drive)
@@ -309,7 +309,7 @@ def test_request_before_restore_still_gets_drive_cache(engine, tmp_path: Path) -
 def test_related_works_scores_direct_cocitation_and_coupling() -> None:
     """점수는 직접 인용 0.5 + 함께 인용된 비율 + 공유 참고문헌 비율이고, 논문 자신은 뺀다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     from jjabtero.citations import related_works
 
@@ -333,7 +333,7 @@ def test_related_works_scores_direct_cocitation_and_coupling() -> None:
 def test_work_direction_prefers_citation_then_date() -> None:
     """한쪽 인용이면 인용 방향을, 아니면 공개일(한쪽이 연도뿐이면 연도)을 따르고, 같거나 모르면 표시하지 않는다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     from jjabtero.citations import Relation, when, work_direction
 
@@ -353,7 +353,7 @@ def test_work_direction_prefers_citation_then_date() -> None:
 def test_overall_direction() -> None:
     """이어진 서재 논문마다의 방향이 같으면 그 방향, 다르면 `mixed`, 없으면 `None`이다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     from jjabtero.citations import overall_direction
 
@@ -365,7 +365,7 @@ def test_overall_direction() -> None:
 def test_recommend_works_sums_scores_and_excludes_library() -> None:
     """여러 서재 논문과 이어진 논문의 점수를 더하고, 서재 논문은 빼며, 이어진 서재 논문을 기억한다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     from jjabtero.citations import recommend_works
 
@@ -392,7 +392,7 @@ def test_recommend_works_sums_scores_and_excludes_library() -> None:
 def test_topic_of_keeps_field_and_subfield_only(work_body: dict, expected: Topic) -> None:
     """대표 주제에서 학문과 세부 학문의 ID 끝 숫자와 이름만 꺼내고, 없는 칸은 비운다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     assert topic_of(work_body) == expected
 
@@ -401,7 +401,7 @@ def test_topic_of_keeps_field_and_subfield_only(work_body: dict, expected: Topic
 def test_old_cache_version_is_upgraded_in_place(tmp_path: Path, version: int) -> None:
     """버전 2·3 캐시는 지우지 않고 없는 열을 더한 뒤 모든 논문을 다시 가져올 대상으로 둔다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     path = tmp_path / CACHE_FILE
     connection = sqlite3.connect(path)

@@ -1,4 +1,4 @@
-# Render Blueprint. docs/design/Deployment.md 5절 참조.
+# Render Blueprint. knowledge/semantic/design/Deployment.md 5절 참조.
 services:
   - type: web
     name: jjabtero

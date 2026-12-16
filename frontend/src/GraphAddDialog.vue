@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/Tags.md#5-태그별-그래프 -->
+<!-- @doc: knowledge/semantic/design/Tags.md#5-태그별-그래프 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'

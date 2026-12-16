@@ -1,6 +1,6 @@
 """리더의 읽던 위치와 주석 API.
 
-@doc: docs/design/Reader.md#5-api
+@doc: knowledge/semantic/design/Reader.md#5-api
 """
 
 import json
@@ -15,14 +15,14 @@ from sqlalchemy.orm import Session
 from jjabtero.models import Annotation, Paper, PaperPdf, ReadingPosition
 from jjabtero.pdfs import VERSION_PATTERN
 
-# @doc: docs/design/Reader.md#5-api
+# @doc: knowledge/semantic/design/Reader.md#5-api
 router = APIRouter(prefix="/api/papers")
 
 
 class PositionIn(BaseModel):
     """읽던 위치 입력. 쪽은 1부터, 쪽 안 위치는 0~1, 확대 배율은 0.25~5다.
 
-    @doc: docs/design/Reader.md#4-데이터
+    @doc: knowledge/semantic/design/Reader.md#4-데이터
     """
 
     page: int = Field(ge=1)
@@ -33,7 +33,7 @@ class PositionIn(BaseModel):
 class PositionOut(PositionIn):
     """읽던 위치 응답.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
 
     updated_at: datetime
@@ -72,8 +72,8 @@ def read_position(
 ) -> PositionOut | Response:
     """`GET /api/papers/{paper_id}/position`을 처리한다. 그 판(`version`, 없으면 지금 판)에 저장한 위치가 없으면 204다.
 
-    @doc: docs/design/Reader.md#5-api
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     paper = _paper(session, paper_id)
     pdf = paper.pdf_version(version)
@@ -95,8 +95,8 @@ def save_position(
 ) -> PositionOut:
     """`PUT /api/papers/{paper_id}/position`을 처리한다. 그 판의 위치로 저장하고 드라이브 자동 올리기를 예약한다.
 
-    @doc: docs/design/Reader.md#5-api
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     paper = _paper(session, paper_id)
     pdf = _version(paper, version)
@@ -116,16 +116,16 @@ def save_position(
     return PositionOut(page=data.page, offset=data.offset, zoom=data.zoom, updated_at=now)
 
 
-# @doc: docs/design/Reader.md#4-데이터
+# @doc: knowledge/semantic/design/Reader.md#4-데이터
 ANNOTATION_KINDS = ("highlight", "note")
-# @doc: docs/design/Reader.md#4-데이터
+# @doc: knowledge/semantic/design/Reader.md#4-데이터
 ANNOTATION_COLORS = ("yellow", "green", "blue", "pink", "purple")
 
 
 class Rect(BaseModel):
     """쪽 크기에 대한 비율(0~1)로 나타낸 사각형.
 
-    @doc: docs/design/Reader.md#4-데이터
+    @doc: knowledge/semantic/design/Reader.md#4-데이터
     """
 
     x: float = Field(ge=0, le=1)
@@ -137,7 +137,7 @@ class Rect(BaseModel):
 class AnnotationIn(BaseModel):
     """주석을 만들 때의 입력.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
 
     kind: Literal["highlight", "note"]
@@ -151,7 +151,7 @@ class AnnotationIn(BaseModel):
 class AnnotationUpdate(BaseModel):
     """주석을 고칠 때의 입력. 보낸 항목만 바꾼다.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
 
     color: Literal["yellow", "green", "blue", "pink", "purple"] | None = None
@@ -161,7 +161,7 @@ class AnnotationUpdate(BaseModel):
 class AnnotationOut(BaseModel):
     """주석 응답.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
 
     id: int
@@ -179,7 +179,7 @@ class AnnotationOut(BaseModel):
     def from_annotation(cls, annotation: Annotation) -> "AnnotationOut":
         """모델 객체를 응답으로 바꾼다.
 
-        @doc: docs/design/Reader.md#5-api
+        @doc: knowledge/semantic/design/Reader.md#5-api
         """
         return cls(
             id=annotation.id,
@@ -206,8 +206,8 @@ def list_annotations(
     """`GET /api/papers/{paper_id}/annotations`를 처리한다. 그 판(`version`, 없으면 지금 판)의 주석을 쪽 순서,
     쪽 안에서는 위에서부터 준다. PDF가 없으면 비어 있다.
 
-    @doc: docs/design/Reader.md#5-api
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     paper = _paper(session, paper_id)
     pdf = paper.pdf_version(version)
@@ -233,8 +233,8 @@ def create_annotation(
 ) -> AnnotationOut:
     """`POST /api/papers/{paper_id}/annotations`를 처리한다. 그 판(`version`, 없으면 지금 판)의 주석이 된다.
 
-    @doc: docs/design/Reader.md#5-api
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     paper = _paper(session, paper_id)
     pdf = _version(paper, version)
@@ -263,7 +263,7 @@ def _annotation(session: Session, annotation_id: int) -> Annotation:
     return annotation
 
 
-# @doc: docs/design/Reader.md#5-api
+# @doc: knowledge/semantic/design/Reader.md#5-api
 annotations_router = APIRouter(prefix="/api/annotations")
 
 
@@ -273,7 +273,7 @@ def update_annotation(
 ) -> AnnotationOut:
     """`PATCH /api/annotations/{annotation_id}`를 처리한다.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
     annotation = _annotation(session, annotation_id)
     if "color" in data.model_fields_set and data.color is not None:
@@ -292,7 +292,7 @@ def delete_annotation(
 ) -> Response:
     """`DELETE /api/annotations/{annotation_id}`를 처리한다.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
     session.delete(_annotation(session, annotation_id))
     session.commit()

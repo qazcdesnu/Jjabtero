@@ -1,7 +1,7 @@
 """외부 논문 검색.
 
-@doc: docs/design/PaperSearch.md#2-검색-결과
-@doc: docs/design/AddPaper.md#4-api
+@doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
+@doc: knowledge/semantic/design/AddPaper.md#4-api
 """
 
 import os
@@ -16,7 +16,7 @@ from pydantic import BaseModel
 from jjabtero.library import normalize_doi
 from jjabtero.titles import normalize
 
-# @doc: docs/design/PaperSearch.md#2-검색-결과
+# @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
 SearchMode = Literal["all", "title", "author"]
 # 저자 검색어에서 여러 저자를 나누는 기호.
 _AUTHOR_SPLIT = re.compile(r"\s*(?:[,;&]|\band\b)\s*", re.IGNORECASE)
@@ -47,7 +47,7 @@ _ARXIV_STOPWORDS = frozenset(
 class SearchResult(BaseModel):
     """검색 결과 하나.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
 
     source: str
@@ -65,7 +65,7 @@ class SearchResult(BaseModel):
 class SourceError(BaseModel):
     """검색원 하나의 실패.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
 
     source: str
@@ -75,7 +75,7 @@ class SourceError(BaseModel):
 class SearchResponse(BaseModel):
     """검색원들의 결과를 합친 응답.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
 
     results: list[SearchResult]
@@ -129,7 +129,7 @@ def _openalex_result(work: dict[str, Any]) -> SearchResult | None:
 def author_names(query: str) -> list[str]:
     """저자 검색어를 저자 이름들로 나눈다. 쉼표, 세미콜론, `&`, `and`로 나눈다.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
     return [name for name in (_clean(part) for part in _AUTHOR_SPLIT.split(query)) if name]
 
@@ -142,7 +142,7 @@ def _openalex_filter_value(text: str) -> str:
 def search_openalex(client: httpx2.Client, query: str, limit: int, mode: SearchMode = "all") -> list[SearchResult]:
     """OpenAlex에서 논문을 검색한다. 제목은 `title.search`, 저자는 `raw_author_name.search` 필터로 찾는다.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
     params = {
         "per-page": str(limit),
@@ -167,7 +167,7 @@ def search_openalex(client: httpx2.Client, query: str, limit: int, mode: SearchM
 def lookup_doi(client: httpx2.Client, doi: str) -> SearchResult | None:
     """OpenAlex에서 DOI 하나의 정보를 찾는다. 없으면 `None`이다.
 
-    @doc: docs/design/AddPaper.md#4-api
+    @doc: knowledge/semantic/design/AddPaper.md#4-api
     """
     params = {"select": "id,display_name,doi,publication_year,type,authorships,primary_location"}
     api_key = os.environ.get("OPENALEX_API_KEY")
@@ -183,7 +183,7 @@ def lookup_doi(client: httpx2.Client, doi: str) -> SearchResult | None:
 def _arxiv_query(query: str, mode: SearchMode = "all") -> str:
     """arXiv 검색식을 만든다. 일반은 `all:`, 제목은 `ti:`, 저자는 `au:`를 AND로 잇는다.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
     if mode == "author":
         names = author_names(query) or [query]
@@ -222,7 +222,7 @@ def _arxiv_result(entry: ET.Element) -> SearchResult | None:
 def search_arxiv(client: httpx2.Client, query: str, limit: int, mode: SearchMode = "all") -> list[SearchResult]:
     """arXiv에서 논문을 검색한다. 제목은 `ti:`, 저자는 `au:`로 찾는다.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
     response = client.get(
         ARXIV_URL, params={"search_query": _arxiv_query(query, mode), "max_results": str(limit)}
@@ -233,7 +233,7 @@ def search_arxiv(client: httpx2.Client, query: str, limit: int, mode: SearchMode
     return [result for result in results if result is not None]
 
 
-# @doc: docs/design/PaperSearch.md#2-검색-결과
+# @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
 SOURCES: dict[str, Callable[[httpx2.Client, str, int, SearchMode], list[SearchResult]]] = {
     "openalex": search_openalex,
     "arxiv": search_arxiv,
@@ -256,7 +256,7 @@ def relevance(result: SearchResult, query: str, mode: SearchMode = "all") -> flo
     제목 낱말 가운데 검색어 낱말의 비율 절반을 더한다. 저자 검색은 찾는 저자가 결과 저자에 있는 비율이다.
     일반 검색은 제목 점수에 검색어 낱말이 저자 이름에 있는 비율의 절반을 더한다.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
     if mode == "author":
         return _author_score(result, author_names(query) or [query])
@@ -284,7 +284,7 @@ def search_papers(
 ) -> SearchResponse:
     """고른 검색원에서 검색하고, DOI가 같은 결과를 빼고, 검색어와 맞는 정도로 다시 정렬한다.
 
-    @doc: docs/design/PaperSearch.md#2-검색-결과
+    @doc: knowledge/semantic/design/PaperSearch.md#2-검색-결과
     """
     results: list[SearchResult] = []
     errors: list[SourceError] = []

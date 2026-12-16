@@ -1,4 +1,4 @@
-// @doc: docs/design/CitationGraph.md#5-테스트
+// @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
 
 import { describe, expect, it } from 'vitest'
 import type { CitationGraph, GraphNode } from './api'

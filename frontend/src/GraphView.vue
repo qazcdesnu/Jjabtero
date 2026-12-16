@@ -1,5 +1,5 @@
-<!-- @doc: docs/design/CitationGraph.md#4-화면 -->
-<!-- @doc: docs/design/Tags.md#5-태그별-그래프 -->
+<!-- @doc: knowledge/semantic/design/CitationGraph.md#4-화면 -->
+<!-- @doc: knowledge/semantic/design/Tags.md#5-태그별-그래프 -->
 <script setup lang="ts">
 import { GraphChart } from 'echarts/charts'
 import { DataZoomComponent, GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'

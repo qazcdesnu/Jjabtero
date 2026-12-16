@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/Reader.md#6-화면 -->
+<!-- @doc: knowledge/semantic/design/Reader.md#6-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import type { OpenVersion } from './api'

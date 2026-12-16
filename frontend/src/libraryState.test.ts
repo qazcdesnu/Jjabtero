@@ -1,8 +1,8 @@
-// @doc: docs/design/LibraryView.md#4-테스트
-// @doc: docs/design/LibraryFilter.md#5-테스트
-// @doc: docs/design/ReadingStatus.md#4-테스트
-// @doc: docs/design/Tags.md#6-테스트
-// @doc: docs/design/AddPaper.md#6-테스트
+// @doc: knowledge/semantic/design/LibraryView.md#4-테스트
+// @doc: knowledge/semantic/design/LibraryFilter.md#5-테스트
+// @doc: knowledge/semantic/design/ReadingStatus.md#4-테스트
+// @doc: knowledge/semantic/design/Tags.md#6-테스트
+// @doc: knowledge/semantic/design/AddPaper.md#6-테스트
 
 import { describe, expect, it, vi } from 'vitest'
 import { DuplicatePaperError, PaperNotFoundError, type Paper } from './api'

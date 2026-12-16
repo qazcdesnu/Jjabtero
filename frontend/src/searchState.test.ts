@@ -1,4 +1,4 @@
-// @doc: docs/design/PaperSearch.md#5-테스트
+// @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
 
 import { describe, expect, it, vi } from 'vitest'
 import { DuplicatePaperError, type SearchResult } from './api'

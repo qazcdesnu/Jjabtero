@@ -1,6 +1,6 @@
 """Gemini API 무료 등급 모델 목록: 구글 가격표에서 읽고 매일 자정(한국 시각)에 갱신한다.
 
-@doc: docs/design/AiChat.md#4-gemini-호출
+@doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
 """
 
 import html
@@ -14,12 +14,12 @@ from pathlib import Path
 
 import httpx2
 
-# @doc: docs/design/AiChat.md#4-gemini-호출
+# @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
 PRICING_URL = "https://ai.google.dev/gemini-api/docs/pricing"
 # 한국은 일광 절약 시간이 없어 고정 시차로 둔다. 서버(Render)에 시간대 자료가 없어도 같게 돈다.
-# @doc: docs/design/AiChat.md#4-gemini-호출
+# @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
 SEOUL = timezone(timedelta(hours=9), "Asia/Seoul")
-# @doc: docs/design/AiChat.md#4-gemini-호출
+# @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
 FREE_MODELS_FILE = "gemini_free_models.json"
 
 _SECTION = re.compile(r"(?m)^## ")
@@ -37,7 +37,7 @@ _HTML_CELL = re.compile(r"<t[hd]>(.*?)</t[hd]>", re.S)
 class ModelPrice:
     """유료 등급의 100만 토큰당 가격(가격표 글 그대로). 무료 등급은 한도 안에서 무료다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
 
     input: str
@@ -102,7 +102,7 @@ def parse_free_prices(page: str) -> dict[str, ModelPrice]:
 
     페이지는 예전 Markdoc 표와 2026-12-15부터의 HTML 표를 모두 읽는다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
     text = html.unescape(page)
     free: dict[str, ModelPrice] = {}
@@ -125,7 +125,7 @@ def parse_free_prices(page: str) -> dict[str, ModelPrice]:
 def parse_free_models(page: str) -> set[str]:
     """가격표 페이지에서 무료 등급 모델 ID를 모은다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
     return set(parse_free_prices(page))
 
@@ -134,7 +134,7 @@ def parse_free_models(page: str) -> set[str]:
 class FreeModels:
     """무료 등급 모델 ID와 가격표를 읽은 시각. `stale`이면 오늘 갱신에 실패해 지난 목록을 쓰는 중이다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
 
     prices: dict[str, ModelPrice]
@@ -145,7 +145,7 @@ class FreeModels:
     def names(self) -> frozenset[str]:
         """무료 등급 모델 ID.
 
-        @doc: docs/design/AiChat.md#4-gemini-호출
+        @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
         """
         return frozenset(self.prices)
 
@@ -153,7 +153,7 @@ class FreeModels:
 class FreeModelsError(Exception):
     """가격표를 읽지 못했고 지난 목록도 없다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
 
 
@@ -162,7 +162,7 @@ class FreeModelCatalog:
 
     서버가 자정에 잠들어 있었어도(무료 플랜의 유휴 정지) 다음 요청에서 그날 목록을 받게 하기 위해서다.
 
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
 
     def __init__(
@@ -203,7 +203,7 @@ class FreeModelCatalog:
     def refresh(self) -> FreeModels:
         """가격표를 읽어 목록을 바꾼다. 실패하면 지난 목록을 `stale`로 두고, 지난 목록도 없으면 오류다.
 
-        @doc: docs/design/AiChat.md#4-gemini-호출
+        @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
         """
         with self._lock:
             try:
@@ -224,7 +224,7 @@ class FreeModelCatalog:
     def current(self) -> FreeModels:
         """오늘 읽은 목록. 오늘 것이 아니면 먼저 다시 읽는다.
 
-        @doc: docs/design/AiChat.md#4-gemini-호출
+        @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
         """
         current = self._current
         if self._today(current):
@@ -234,7 +234,7 @@ class FreeModelCatalog:
     def seconds_until_midnight(self) -> float:
         """다음 한국 자정까지 남은 초.
 
-        @doc: docs/design/AiChat.md#4-gemini-호출
+        @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
         """
         now = self.clock().astimezone(SEOUL)
         midnight = datetime.combine(now.date() + timedelta(days=1), datetime.min.time(), SEOUL)
@@ -254,7 +254,7 @@ class FreeModelCatalog:
     def start(self) -> None:
         """자정마다 갱신하는 스레드를 띄운다.
 
-        @doc: docs/design/AiChat.md#4-gemini-호출
+        @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
         """
         if self._thread is None:
             self._thread = threading.Thread(target=self._loop, daemon=True)
@@ -263,7 +263,7 @@ class FreeModelCatalog:
     def stop(self) -> None:
         """갱신 스레드를 멈춘다.
 
-        @doc: docs/design/AiChat.md#4-gemini-호출
+        @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
         """
         self._stopped = True
         self._wake.set()

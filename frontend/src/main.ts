@@ -1,6 +1,6 @@
-// @doc: docs/design/AppSkeleton.md#3-프론트엔드-앱
-// @doc: docs/design/UiLayout.md#2-설정과-테마
-// @doc: docs/design/LibraryView.md#3-화면
+// @doc: knowledge/semantic/design/AppSkeleton.md#3-프론트엔드-앱
+// @doc: knowledge/semantic/design/UiLayout.md#2-설정과-테마
+// @doc: knowledge/semantic/design/LibraryView.md#3-화면
 
 import Aura from '@primeuix/themes/aura'
 import PrimeVue from 'primevue/config'

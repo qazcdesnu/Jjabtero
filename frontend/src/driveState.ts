@@ -1,4 +1,4 @@
-// @doc: docs/design/DriveSync.md#7-화면
+// @doc: knowledge/semantic/design/DriveSync.md#7-화면
 
 import { reactive } from 'vue'
 import {
@@ -12,10 +12,10 @@ import {
 
 const FAST_POLL_MS = 2000
 const SLOW_POLL_MS = 10000
-// @doc: docs/design/DriveSync.md#7-화면
+// @doc: knowledge/semantic/design/DriveSync.md#7-화면
 export const CHECK_GAP_MS = 15000
 
-// @doc: docs/design/DriveSync.md#7-화면
+// @doc: knowledge/semantic/design/DriveSync.md#7-화면
 export function syncedLabel(status: DriveStatus): string {
   if (status.pending) return '올릴 변경 있음'
   if (!status.last_synced_at) return '드라이브 동기화됨'
@@ -24,7 +24,7 @@ export function syncedLabel(status: DriveStatus): string {
   return `드라이브 동기화됨 · ${pad(time.getMonth() + 1)}-${pad(time.getDate())} ${pad(time.getHours())}:${pad(time.getMinutes())}`
 }
 
-// @doc: docs/design/DriveSync.md#7-화면
+// @doc: knowledge/semantic/design/DriveSync.md#7-화면
 export function createDriveState(
   onDataChanged: () => void,
   deps = { fetchDriveStatus, syncDrive, checkDrive, resolveDrive, disconnectDrive },

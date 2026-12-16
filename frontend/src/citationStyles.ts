@@ -1,18 +1,18 @@
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 
 import type { PaperInput } from './api'
 
-// @doc: docs/design/CitationStyles.md#1-범위
+// @doc: knowledge/semantic/design/CitationStyles.md#1-범위
 export type CitableWork = Pick<PaperInput, 'title' | 'authors' | 'item_type' | 'year' | 'venue' | 'doi' | 'url'>
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export interface FormattedCitation {
   text: string
   html: string
   latex: string
 }
 
-// @doc: docs/design/CitationStyles.md#5-복사
+// @doc: knowledge/semantic/design/CitationStyles.md#5-복사
 export type CopyMode = 'document' | 'latex'
 
 const LATEX_SPECIALS: Record<string, string> = {
@@ -28,12 +28,12 @@ const LATEX_SPECIALS: Record<string, string> = {
   '^': '\\textasciicircum{}',
 }
 
-// @doc: docs/design/CitationStyles.md#5-복사
+// @doc: knowledge/semantic/design/CitationStyles.md#5-복사
 export function escapeLatex(text: string): string {
   return text.replace(/[\\&%$#_{}~^]/g, (char) => LATEX_SPECIALS[char])
 }
 
-// @doc: docs/design/CitationStyles.md#3-저자-이름
+// @doc: knowledge/semantic/design/CitationStyles.md#3-저자-이름
 export interface PersonName {
   given: string
   family: string
@@ -43,7 +43,7 @@ const PARTICLES = new Set(['van', 'von', 'de', 'der', 'den', 'di', 'da', 'del', 
 const SUFFIXES = new Set(['jr', 'jr.', 'sr', 'sr.', 'ii', 'iii', 'iv'])
 const ARXIV_DOI = /^10\.48550\/arxiv\.(.+)$/i
 
-// @doc: docs/design/CitationStyles.md#3-저자-이름
+// @doc: knowledge/semantic/design/CitationStyles.md#3-저자-이름
 export function splitName(raw: string): PersonName {
   const name = raw.replace(/\s+/g, ' ').trim()
   if (name.includes(',')) {
@@ -60,7 +60,7 @@ export function splitName(raw: string): PersonName {
   return { given: words.slice(0, start).join(' '), family }
 }
 
-// @doc: docs/design/CitationStyles.md#3-저자-이름
+// @doc: knowledge/semantic/design/CitationStyles.md#3-저자-이름
 export function initials(given: string, withPeriods = true): string {
   const parts = given.split(/[\s.]+/).filter(Boolean)
   return parts
@@ -121,7 +121,7 @@ function endWith(text: string, mark = '.'): string {
   return /[.?!]$/.test(text) ? text : `${text}${mark}`
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function arxivId(work: CitableWork): string | null {
   const match = ARXIV_DOI.exec(work.doi ?? '')
   return match ? match[1] : null
@@ -137,7 +137,7 @@ function hasLink(work: CitableWork): boolean {
 }
 
 // OpenAlex는 arXiv 논문의 게재처를 "arXiv (Cornell University)"처럼 준다. 이런 게재처는 없는 것으로 본다.
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function publishedVenue(work: CitableWork): string | null {
   return work.venue && !/^arxiv\b/i.test(work.venue.trim()) ? work.venue : null
 }
@@ -166,7 +166,7 @@ function inverted(name: PersonName): string {
   return name.given ? `${name.family}, ${name.given}` : name.family
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function apa(work: CitableWork): FormattedCitation {
   const people = names(work).map((name) => (name.given ? `${name.family}, ${initials(name.given)}` : name.family))
   let authors = ''
@@ -183,7 +183,7 @@ export function apa(work: CitableWork): FormattedCitation {
   ])
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function mla(work: CitableWork): FormattedCitation {
   const people = names(work)
   let authors = ''
@@ -206,7 +206,7 @@ export function mla(work: CitableWork): FormattedCitation {
   ])
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function chicago(work: CitableWork): FormattedCitation {
   const people = names(work)
   const listed = people.length > 10 ? people.slice(0, 7) : people
@@ -226,7 +226,7 @@ export function chicago(work: CitableWork): FormattedCitation {
   ])
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function harvard(work: CitableWork): FormattedCitation {
   const people = names(work).map((name) => (name.given ? `${name.family}, ${initials(name.given)}` : name.family))
   const authors = people.length > 3 ? `${people[0]} et al.` : joinList(people, 'and', false)
@@ -244,7 +244,7 @@ export function harvard(work: CitableWork): FormattedCitation {
   ])
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function vancouver(work: CitableWork): FormattedCitation {
   const people = names(work).map((name) => [name.family, initials(name.given, false)].filter(Boolean).join(' '))
   const authors = people.length > 6 ? `${people.slice(0, 6).join(', ')}, et al.` : people.join(', ')
@@ -258,7 +258,7 @@ export function vancouver(work: CitableWork): FormattedCitation {
   ])
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function ieee(work: CitableWork): FormattedCitation {
   const people = names(work).map((name) => [initials(name.given), name.family].filter(Boolean).join(' '))
   const venue = venueOf(work)
@@ -276,7 +276,7 @@ export function ieee(work: CitableWork): FormattedCitation {
   return build(pieces)
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export function acm(work: CitableWork): FormattedCitation {
   const authors = joinList(names(work).map(full), 'and')
   const venue = venueOf(work)
@@ -291,7 +291,7 @@ export function acm(work: CitableWork): FormattedCitation {
   ])
 }
 
-// @doc: docs/design/CitationStyles.md#4-bibtex
+// @doc: knowledge/semantic/design/CitationStyles.md#4-bibtex
 export function bibtexKey(work: CitableWork): string {
   const family = work.authors.length ? splitName(work.authors[0]).family : 'anon'
   const word = work.title
@@ -311,7 +311,7 @@ const BIBTEX_TYPES: Record<string, [string, string]> = {
   report: ['techreport', 'institution'],
 }
 
-// @doc: docs/design/CitationStyles.md#4-bibtex
+// @doc: knowledge/semantic/design/CitationStyles.md#4-bibtex
 export function bibtex(work: CitableWork): FormattedCitation {
   const arxiv = arxivId(work)
   const preprint = Boolean(arxiv && !publishedVenue(work))
@@ -333,7 +333,7 @@ export function bibtex(work: CitableWork): FormattedCitation {
   return { text, html: '', latex: text }
 }
 
-// @doc: docs/design/CitationStyles.md#2-양식
+// @doc: knowledge/semantic/design/CitationStyles.md#2-양식
 export const CITATION_STYLES = [
   { id: 'bibtex', label: 'BibTeX', format: bibtex },
   { id: 'ieee', label: 'IEEE', format: ieee },
@@ -345,7 +345,7 @@ export const CITATION_STYLES = [
   { id: 'vancouver', label: 'Vancouver', format: vancouver },
 ] as const
 
-// @doc: docs/design/CitationStyles.md#5-복사
+// @doc: knowledge/semantic/design/CitationStyles.md#5-복사
 export async function copyCitation(
   citation: FormattedCitation,
   mode: CopyMode = 'document',

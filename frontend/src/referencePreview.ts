@@ -1,4 +1,4 @@
-// @doc: docs/design/ReaderCitations.md#5-상자
+// @doc: knowledge/semantic/design/ReaderCitations.md#5-상자
 
 import { reactive } from 'vue'
 import {
@@ -14,19 +14,19 @@ import {
 } from './api'
 import { citedWorkInput } from './citationListState'
 
-// @doc: docs/design/ReaderCitations.md#5-상자
+// @doc: knowledge/semantic/design/ReaderCitations.md#5-상자
 export const HOVER_DELAY_MS = 1000
-// @doc: docs/design/ReaderCitations.md#5-상자
+// @doc: knowledge/semantic/design/ReaderCitations.md#5-상자
 export const CLOSE_DELAY_MS = 300
 
-// @doc: docs/design/ReaderCitations.md#5-상자
+// @doc: knowledge/semantic/design/ReaderCitations.md#5-상자
 export interface PreviewPlace {
   left: number
   top: number
   above: boolean
 }
 
-// @doc: docs/design/ReaderCitations.md#5-상자
+// @doc: knowledge/semantic/design/ReaderCitations.md#5-상자
 export function readTarget(match: ReferenceMatch): { url: string; label: string } | null {
   const work = match.work
   if (!work) return null
@@ -43,7 +43,7 @@ const browserTimers: Timers = {
   clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 }
 
-// @doc: docs/design/ReaderCitations.md#5-상자
+// @doc: knowledge/semantic/design/ReaderCitations.md#5-상자
 export function createReferencePreview(
   paperId: number,
   entryText: (dest: string) => Promise<string>,

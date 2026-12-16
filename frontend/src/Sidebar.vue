@@ -1,6 +1,6 @@
-<!-- @doc: docs/design/UiLayout.md#3-화면-배치 -->
-<!-- @doc: docs/design/LibraryFilter.md#4-화면 -->
-<!-- @doc: docs/design/Tags.md#4-화면 -->
+<!-- @doc: knowledge/semantic/design/UiLayout.md#3-화면-배치 -->
+<!-- @doc: knowledge/semantic/design/LibraryFilter.md#4-화면 -->
+<!-- @doc: knowledge/semantic/design/Tags.md#4-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'

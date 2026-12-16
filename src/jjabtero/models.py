@@ -1,7 +1,7 @@
 """서재 데이터 모델.
 
-@doc: docs/design/Library.md#1-데이터-모델
-@doc: docs/design/ReadingStatus.md#1-데이터
+@doc: knowledge/semantic/design/Library.md#1-데이터-모델
+@doc: knowledge/semantic/design/ReadingStatus.md#1-데이터
 """
 
 from datetime import UTC, datetime
@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Index, Integer, String, Table, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-# @doc: docs/design/Library.md#1-데이터-모델
+# @doc: knowledge/semantic/design/Library.md#1-데이터-모델
 ITEM_TYPES = (
     "journal-article",
     "conference-paper",
@@ -21,7 +21,7 @@ ITEM_TYPES = (
     "other",
 )
 
-# @doc: docs/design/ReadingStatus.md#1-데이터
+# @doc: knowledge/semantic/design/ReadingStatus.md#1-데이터
 READ_STATUSES = ("to-read", "reading", "read")
 
 
@@ -32,7 +32,7 @@ def _now() -> datetime:
 class Base(DeclarativeBase):
     """모든 모델의 바탕 클래스.
 
-    @doc: docs/design/Library.md#1-데이터-모델
+    @doc: knowledge/semantic/design/Library.md#1-데이터-모델
     """
 
 
@@ -47,7 +47,7 @@ paper_tags = Table(
 class Author(Base):
     """저자.
 
-    @doc: docs/design/Library.md#1-데이터-모델
+    @doc: knowledge/semantic/design/Library.md#1-데이터-모델
     """
 
     __tablename__ = "authors"
@@ -59,7 +59,7 @@ class Author(Base):
 class Tag(Base):
     """사용자가 붙이는 태그.
 
-    @doc: docs/design/Library.md#1-데이터-모델
+    @doc: knowledge/semantic/design/Library.md#1-데이터-모델
     """
 
     __tablename__ = "tags"
@@ -71,7 +71,7 @@ class Tag(Base):
 class PaperAuthor(Base):
     """논문과 저자의 연결. 저자 순서를 가진다.
 
-    @doc: docs/design/Library.md#1-데이터-모델
+    @doc: knowledge/semantic/design/Library.md#1-데이터-모델
     """
 
     __tablename__ = "paper_authors"
@@ -89,7 +89,7 @@ class PaperAuthor(Base):
 class Paper(Base):
     """논문 하나의 서지 정보.
 
-    @doc: docs/design/Library.md#1-데이터-모델
+    @doc: knowledge/semantic/design/Library.md#1-데이터-모델
     """
 
     __tablename__ = "papers"
@@ -129,7 +129,7 @@ class Paper(Base):
     def author_names(self) -> list[str]:
         """저자 이름을 순서대로 돌려준다.
 
-        @doc: docs/design/Library.md#1-데이터-모델
+        @doc: knowledge/semantic/design/Library.md#1-데이터-모델
         """
         return [link.author.name for link in self.author_links]
 
@@ -139,7 +139,7 @@ class Paper(Base):
 
         드라이브 합치기가 칸 단위라 상태와 `read_at`이 어긋날 수 있어 상태로 거른다.
 
-        @doc: docs/design/LibraryStats.md#31-다-읽은-시각
+        @doc: knowledge/semantic/design/LibraryStats.md#31-다-읽은-시각
         """
         return self.read_at if self.read_status == "read" else None
 
@@ -147,7 +147,7 @@ class Paper(Base):
     def tag_names(self) -> list[str]:
         """태그 이름을 가나다순으로 돌려준다.
 
-        @doc: docs/design/Library.md#1-데이터-모델
+        @doc: knowledge/semantic/design/Library.md#1-데이터-모델
         """
         return sorted(tag.name for tag in self.tags)
 
@@ -155,14 +155,14 @@ class Paper(Base):
     def pdf(self) -> "PaperPdf | None":
         """지금 판. 받아 둔 판 가운데 고른 시각이 가장 늦은 판이고, 없으면 `None`이다.
 
-        @doc: docs/design/PdfVersions.md#3-데이터
+        @doc: knowledge/semantic/design/PdfVersions.md#3-데이터
         """
         return self.pdfs[0] if self.pdfs else None
 
     def pdf_version(self, sha256: str | None) -> "PaperPdf | None":
         """받아 둔 판 하나. `sha256`이 없으면 지금 판이다.
 
-        @doc: docs/design/PdfVersions.md#5-api
+        @doc: knowledge/semantic/design/PdfVersions.md#5-api
         """
         if sha256 is None:
             return self.pdf
@@ -172,7 +172,7 @@ class Paper(Base):
     def last_read_at(self) -> datetime:
         """리더에서 마지막으로 읽은 시각. 판마다의 위치 가운데 가장 늦은 저장 시각이고, 연 적이 없으면 담은 시각이다.
 
-        @doc: docs/design/PdfVersions.md#3-데이터
+        @doc: knowledge/semantic/design/PdfVersions.md#3-데이터
         """
         return max((position.updated_at for position in self.positions), default=self.created_at)
 
@@ -180,7 +180,7 @@ class Paper(Base):
 class Setting(Base):
     """사용자가 바꾼 설정 하나. 없는 키는 기본값을 쓴다.
 
-    @doc: docs/design/Settings.md#2-저장
+    @doc: knowledge/semantic/design/Settings.md#2-저장
     """
 
     __tablename__ = "settings"
@@ -192,9 +192,9 @@ class Setting(Base):
 class PaperPdf(Base):
     """논문의 PDF. 내용은 드라이브와 로컬 사본에 있고, 여기에는 연결만 둔다.
 
-    @doc: docs/design/Reader.md#4-데이터
-    @doc: docs/design/Library.md#1-데이터-모델
-    @doc: docs/design/PdfVersions.md#3-데이터
+    @doc: knowledge/semantic/design/Reader.md#4-데이터
+    @doc: knowledge/semantic/design/Library.md#1-데이터-모델
+    @doc: knowledge/semantic/design/PdfVersions.md#3-데이터
     """
 
     __tablename__ = "paper_pdfs"
@@ -214,9 +214,9 @@ class PaperPdf(Base):
 class ReadingPosition(Base):
     """논문을 읽던 위치. 쪽 번호와 그 쪽 안의 세로 비율, 확대 배율이다.
 
-    @doc: docs/design/Reader.md#4-데이터
-    @doc: docs/design/Library.md#1-데이터-모델
-    @doc: docs/design/PdfVersions.md#3-데이터
+    @doc: knowledge/semantic/design/Reader.md#4-데이터
+    @doc: knowledge/semantic/design/Library.md#1-데이터-모델
+    @doc: knowledge/semantic/design/PdfVersions.md#3-데이터
     """
 
     __tablename__ = "reading_positions"
@@ -233,9 +233,9 @@ class ReadingPosition(Base):
 class Annotation(Base):
     """PDF 위의 주석 하나. 하이라이트(`highlight`) 또는 영역 메모(`note`)다.
 
-    @doc: docs/design/Reader.md#4-데이터
-    @doc: docs/design/Library.md#1-데이터-모델
-    @doc: docs/design/PdfVersions.md#3-데이터
+    @doc: knowledge/semantic/design/Reader.md#4-데이터
+    @doc: knowledge/semantic/design/Library.md#1-데이터-모델
+    @doc: knowledge/semantic/design/PdfVersions.md#3-데이터
     """
 
     __tablename__ = "annotations"

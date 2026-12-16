@@ -1,17 +1,17 @@
-// @doc: docs/design/LibraryStats.md#5-화면
+// @doc: knowledge/semantic/design/LibraryStats.md#5-화면
 
 import { reactive } from 'vue'
 import { fetchStats, type LibraryStats, type StatItem } from './api'
 import { emptyFilter, type LibraryFilter } from './libraryFilter'
 
 // 누르면 서재를 거를 수 있는 통계 항목
-// @doc: docs/design/LibraryStats.md#5-화면
+// @doc: knowledge/semantic/design/LibraryStats.md#5-화면
 export type StatSection = 'summary' | 'years' | 'item_types' | 'tags' | 'subfields' | 'authors' | 'venues'
 
 const READ_STATUS_KEYS = ['to-read', 'reading', 'read']
 
 // 막대를 눌렀을 때 서재에 걸 필터. 태그 선택은 그대로 두고 다른 조건은 지운다. 거를 수 없는 막대면 null이다
-// @doc: docs/design/LibraryStats.md#5-화면
+// @doc: knowledge/semantic/design/LibraryStats.md#5-화면
 export function statClickFilter(section: StatSection, item: StatItem, current: LibraryFilter): LibraryFilter | null {
   const filter = { ...emptyFilter(), tags: [...current.tags] }
   const key = item.key
@@ -33,7 +33,7 @@ export function statClickFilter(section: StatSection, item: StatItem, current: L
   }
 }
 
-// @doc: docs/design/LibraryStats.md#5-화면
+// @doc: knowledge/semantic/design/LibraryStats.md#5-화면
 export function createStatsState(tags: () => string[] = () => [], deps = { fetchStats }) {
   const state = reactive({
     data: null as LibraryStats | null,

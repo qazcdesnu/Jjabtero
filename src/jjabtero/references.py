@@ -1,6 +1,6 @@
 """리더의 참고문헌 항목 글로 논문을 찾는다.
 
-@doc: docs/design/ReaderCitations.md#4-논문-찾기
+@doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 """
 
 import re
@@ -27,19 +27,19 @@ from jjabtero.models import Paper
 from jjabtero.pdfs import open_access_pdf_url
 from jjabtero.titles import normalize
 
-# @doc: docs/design/ReaderCitations.md#4-논문-찾기
+# @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 MATCH_MIN = 0.85
-# @doc: docs/design/ReaderCitations.md#4-논문-찾기
+# @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 MIN_TITLE_WORDS = 3
-# @doc: docs/design/ReaderCitations.md#4-논문-찾기
+# @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 YEAR_BONUS = 0.05
-# @doc: docs/design/ReaderCitations.md#4-논문-찾기
+# @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 SEARCH_LIMIT = 5
-# @doc: docs/design/ReaderCitations.md#4-논문-찾기
+# @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 SEARCH_CHARS = 250
-# @doc: docs/design/ReaderCitations.md#4-논문-찾기
+# @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 SEARCH_TRIES = 2
-# @doc: docs/design/ReaderCitations.md#4-논문-찾기
+# @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 CACHE_SIZE = 1000
 
 _MARKER = re.compile(r"^\s*(\[[^\]]{1,12}\]|\(?\d{1,4}[.)])\s*")
@@ -62,7 +62,7 @@ _VENUE_WORDS = {
 def reference_dois(text: str) -> list[str]:
     """항목 글에 있는 DOI와 arXiv 주소·번호를 DOI로 돌려준다(arXiv는 `10.48550/arxiv.<번호>`). 겹치지 않게, 나온 순서대로다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     found: list[str] = []
     for match in _DOI.finditer(text):
@@ -78,7 +78,7 @@ def short_title(candidate: str) -> str | None:
 
     줄바꿈 하이픈으로 붙은 낱말("Openended")이 뒤쪽에 있어 검색이 틀어질 때 짧은 본제목으로 다시 검색하기 위해서다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     head = candidate.split(":", 1)[0].strip()
     words = head.split()
@@ -92,7 +92,7 @@ def title_candidates(text: str) -> list[str]:
     마침표로 나눈 조각 가운데 낱말이 3개 이상인 것을 고르고, 저자 목록(대문자 이름과 쉼표, `and`)과
     게재처(학회·학술지 낱말, 숫자)처럼 보이는 조각을 뒤로 보낸다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     body = _MARKER.sub("", " ".join(text.split()))
     pieces: list[str] = []
@@ -124,7 +124,7 @@ def title_candidates(text: str) -> list[str]:
 def match_reference(text: str, candidates: list[dict[str, Any]]) -> tuple[dict[str, Any], float] | None:
     """항목 글과 가장 잘 맞는 후보(제목 `title`, 연도 `year`)와 점수를 돌려준다. 맞는 것이 없으면 `None`이다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     entry = normalize(text)
     padded = f" {entry} "
@@ -157,7 +157,7 @@ def match_reference(text: str, candidates: list[dict[str, Any]]) -> tuple[dict[s
 class ResolveIn(BaseModel):
     """참고문헌 항목 글.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
 
     text: str = Field(min_length=1, max_length=2000)
@@ -166,7 +166,7 @@ class ResolveIn(BaseModel):
 class ReferenceMatch(BaseModel):
     """항목 글로 찾은 논문. 서재 상태와 공개 PDF 주소를 함께 가진다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
 
     state: Literal["found", "not_found"]
@@ -202,7 +202,7 @@ def _cache(request: Request) -> OrderedDict[tuple[int, str], _Found]:
     return cache
 
 
-# @doc: docs/design/ReaderCitations.md#4-논문-찾기
+# @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 router = APIRouter(prefix="/api/papers")
 
 
@@ -210,7 +210,7 @@ router = APIRouter(prefix="/api/papers")
 def resolve_reference(paper_id: int, body: ResolveIn, request: Request) -> ReferenceMatch:
     """`POST /api/papers/{paper_id}/references/resolve`를 처리한다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     sync: CitationSync = request.app.state.citations
     text = " ".join(body.text.split())
@@ -250,7 +250,7 @@ def resolve_reference(paper_id: int, body: ResolveIn, request: Request) -> Refer
 def _lookup_doi(sync: CitationSync, dois: list[str]) -> tuple[dict[str, Any], float] | None:
     """DOI로 OpenAlex 작업을 찾아 서지 정보를 저장하고 돌려준다. 못 찾거나 실패하면 `None`이다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     stamp = sync.clock().isoformat()
     for doi in dois:
@@ -268,7 +268,7 @@ def _lookup_doi(sync: CitationSync, dois: list[str]) -> tuple[dict[str, Any], fl
 def _find(sync: CitationSync, work_id: str | None, text: str) -> _Found:
     """항목 글의 DOI·arXiv 주소로, 다음은 이 논문의 참고문헌에서, 없으면 OpenAlex 검색에서 찾고 공개 PDF 주소를 붙인다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     found = None
     source: Literal["identifier", "references", "search"] = "identifier"

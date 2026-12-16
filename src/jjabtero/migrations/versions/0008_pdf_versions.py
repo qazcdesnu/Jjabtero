@@ -1,7 +1,7 @@
 """논문마다 PDF 판을 여럿 두고, 읽던 위치와 주석을 판과 잇는다.
 
-@doc: docs/design/Library.md#3-스키마-변경
-@doc: docs/design/PdfVersions.md#3-데이터
+@doc: knowledge/semantic/design/Library.md#3-스키마-변경
+@doc: knowledge/semantic/design/PdfVersions.md#3-데이터
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ depends_on = None
 def upgrade() -> None:
     """스키마를 이 리비전으로 올린다. 있던 PDF는 지금 판이 되고, 위치와 주석은 그 판과 잇는다.
 
-    @doc: docs/design/PdfVersions.md#3-데이터
+    @doc: knowledge/semantic/design/PdfVersions.md#3-데이터
     """
     op.create_table(
         "paper_pdfs_new",
@@ -66,7 +66,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     """스키마를 이전 리비전으로 되돌린다. 논문마다 지금 판 하나만 남기고, 다른 판의 위치와 주석은 지운다.
 
-    @doc: docs/design/Library.md#3-스키마-변경
+    @doc: knowledge/semantic/design/Library.md#3-스키마-변경
     """
     op.drop_index("ix_annotations_paper_version", "annotations")
     current = (

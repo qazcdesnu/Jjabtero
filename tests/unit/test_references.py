@@ -1,6 +1,6 @@
 """참고문헌 항목 글로 논문 찾기를 검증한다.
 
-@doc: docs/design/ReaderCitations.md#4-논문-찾기
+@doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 """
 
 from common.references import BAHDANAU, DGM, LSTM, TITLES
@@ -10,7 +10,7 @@ from jjabtero.references import match_reference, normalize, title_candidates
 def test_normalize_drops_accents_and_symbols() -> None:
     """악센트를 떼고 글자·숫자가 아닌 것을 빈칸으로 바꾼다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     assert normalize("Jürgen  Schmidhuber: Long short-term memory (1997).") == "jurgen schmidhuber long short term memory 1997"
 
@@ -18,7 +18,7 @@ def test_normalize_drops_accents_and_symbols() -> None:
 def test_title_candidates_put_title_first() -> None:
     """번호 표시를 떼고 이름 머리글자에서 끊지 않으며, 저자와 게재처 조각보다 제목 조각을 앞에 둔다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     assert title_candidates(f"[12] {LSTM}")[0] == "Long short-term memory"
     assert title_candidates("D. P. Kingma and J. Ba. Adam: A method for stochastic optimization. In ICLR, 2015.")[:2] == [
@@ -34,7 +34,7 @@ def test_title_candidates_put_title_first() -> None:
 def test_match_reference_rules() -> None:
     """제목이 그대로 있거나 낱말이 85% 이상 있으면 맞고, 짧은 제목은 맞추지 않으며, 연도가 맞는 후보를 고른다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     candidates = [{"id": key, "title": title, "year": year} for key, (title, year, _) in TITLES.items()]
     found, score = match_reference(LSTM, candidates)
@@ -50,7 +50,7 @@ def test_match_reference_rules() -> None:
 def test_reference_dois_and_cleaned_candidates() -> None:
     """항목 글의 DOI와 arXiv 주소·번호를 DOI로 꺼내고, 제목 후보에서 끝의 연도와 주소 조각을 뺀다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     from jjabtero.references import reference_dois, short_title
 
@@ -68,7 +68,7 @@ def test_reference_dois_and_cleaned_candidates() -> None:
 def test_match_reference_handles_joined_hyphen_words_and_year_letters() -> None:
     """줄바꿈 하이픈으로 붙은 낱말("Openended")도 제목과 맞고, "2025b"의 연도도 가산점에 센다.
 
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     candidates = [
         {"id": "W1", "title": "Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents", "year": 2025},

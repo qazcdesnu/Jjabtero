@@ -1,6 +1,6 @@
 """로그인 없이 여는 공개 페이지를 검증한다.
 
-@doc: docs/design/PublicPages.md#4-테스트
+@doc: knowledge/semantic/design/PublicPages.md#4-테스트
 """
 
 from pathlib import Path
@@ -21,7 +21,7 @@ PAGES = ["/about", "/privacy"]
 def client(tmp_path: Path) -> TestClient:
     """로그인을 켜고 빌드된 화면을 둔 앱의 테스트 클라이언트.
 
-    @doc: docs/design/PublicPages.md#4-테스트
+    @doc: knowledge/semantic/design/PublicPages.md#4-테스트
     """
     dist = tmp_path / "dist"
     dist.mkdir()
@@ -42,7 +42,7 @@ def client(tmp_path: Path) -> TestClient:
 def test_page_is_public_html_and_noindex(client: TestClient, path: str) -> None:
     """로그인 없이 HTML과 noindex를 돌려주고, 빌드된 화면보다 먼저 잡힌다.
 
-    @doc: docs/design/PublicPages.md#4-테스트
+    @doc: knowledge/semantic/design/PublicPages.md#4-테스트
     """
     assert client.get("/api/papers").status_code == 401
     response = client.get(path)
@@ -56,7 +56,7 @@ def test_page_is_public_html_and_noindex(client: TestClient, path: str) -> None:
 def test_about_links_privacy(client: TestClient) -> None:
     """소개 페이지가 개인정보처리방침을 링크한다.
 
-    @doc: docs/design/PublicPages.md#4-테스트
+    @doc: knowledge/semantic/design/PublicPages.md#4-테스트
     """
     text = client.get("/about").text
     assert 'href="/privacy"' in text
@@ -65,7 +65,7 @@ def test_about_links_privacy(client: TestClient) -> None:
 def test_privacy_covers_scopes_limited_use_and_contact(client: TestClient) -> None:
     """개인정보처리방침이 범위, 제한적 사용 문장, 연락처를 담는다.
 
-    @doc: docs/design/PublicPages.md#4-테스트
+    @doc: knowledge/semantic/design/PublicPages.md#4-테스트
     """
     text = client.get("/privacy").text
     assert "openid email" in text and "drive.file" in text

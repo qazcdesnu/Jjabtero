@@ -1,9 +1,9 @@
-// @doc: docs/design/UiLayout.md#5-나중에-불러오는-화면
+// @doc: knowledge/semantic/design/UiLayout.md#5-나중에-불러오는-화면
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
-// /api는 백엔드 기본 주소로 넘긴다. docs/design/AppSkeleton.md 3절 참조.
+// /api는 백엔드 기본 주소로 넘긴다. knowledge/semantic/design/AppSkeleton.md 3절 참조.
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   build: {

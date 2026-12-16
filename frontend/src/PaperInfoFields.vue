@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 서지 정보 입력 칸. 정보 고치기 창과 직접 추가 창이 함께 쓴다.
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'

@@ -1,7 +1,7 @@
 """서재 인용 그래프의 데이터와 API를 검증한다.
 
-@doc: docs/design/CitationGraph.md#5-테스트
-@doc: docs/design/Tags.md#6-테스트
+@doc: knowledge/semantic/design/CitationGraph.md#5-테스트
+@doc: knowledge/semantic/design/Tags.md#6-테스트
 """
 
 from datetime import UTC, datetime, timedelta
@@ -14,7 +14,7 @@ from jjabtero.citations import CitationStore, Recommendation, Relation
 def rows(references: set[str], citations: dict[str, int] | None = None, cocitations: dict[str, int] | None = None) -> dict:
     """`relation_rows`와 같은 모양.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     return {"references": references, "citations": citations or {}, "cocitations": cocitations or {}}
 
@@ -22,7 +22,7 @@ def rows(references: set[str], citations: dict[str, int] | None = None, cocitati
 def test_library_edges_cites_from_references_and_citations() -> None:
     """참고문헌과 피인용 어느 쪽에서 알아도 인용 선 하나를 만들고, 자기 자신은 잇지 않는다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     node_ids = {"WA": "p1", "WB": "p2", "WC": "p3"}
     by_paper = {
@@ -36,7 +36,7 @@ def test_library_edges_cites_from_references_and_citations() -> None:
 def test_library_edges_related_threshold_and_skip_when_cited() -> None:
     """참고문헌 2개 이상 공유나 2번 이상 함께 인용이면 가까움 선이고, 인용 선이 있으면 그리지 않는다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     node_ids = {"WA": "p1", "WB": "p2", "WC": "p3", "WD": "p4"}
     by_paper = {
@@ -56,7 +56,7 @@ def test_library_edges_related_threshold_and_skip_when_cited() -> None:
 def test_outside_edges_follow_citation_direction() -> None:
     """서재 밖 논문은 서재 논문이 인용하면 서재 → 밖, 밖이 인용하면 밖 → 서재, 그 밖에는 가까움 선이다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     item = Recommendation(
         "W9",
@@ -74,7 +74,7 @@ def test_outside_edges_follow_citation_direction() -> None:
 def test_reference_edges_add_cites_and_drop_related() -> None:
     """서재 밖 논문의 참고문헌으로 그래프 안의 점을 잇고, 같은 두 점의 가까움 선은 빼며, 겹치거나 밖의 논문은 잇지 않는다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     edges = [
         GraphEdge(source="p1", target="W9", kind="cites"),
@@ -90,7 +90,7 @@ def test_reference_edges_add_cites_and_drop_related() -> None:
 def test_outside_references_refresh_after_a_week(tmp_path: Path) -> None:
     """서재 밖 논문의 참고문헌은 없거나 7일이 지난 것만 다시 받을 대상이다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     store = CitationStore(tmp_path / "citations.db")
     now = datetime(2026, 11, 18, tzinfo=UTC)
@@ -103,7 +103,7 @@ def test_outside_references_refresh_after_a_week(tmp_path: Path) -> None:
 def test_publication_when_precision() -> None:
     """1월 1일은 날짜로 믿지 않고, arXiv 번호에서 연·월을 얻으며, 그 밖에는 연도만 안다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     from jjabtero.citation_graph import publication_when
 

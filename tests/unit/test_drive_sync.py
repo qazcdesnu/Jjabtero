@@ -1,6 +1,6 @@
 """서재와 구글 드라이브의 동기화를 검증한다.
 
-@doc: docs/design/DriveSync.md#9-테스트
+@doc: knowledge/semantic/design/DriveSync.md#9-테스트
 """
 
 import time
@@ -31,7 +31,7 @@ def computer(
 ) -> DriveSync:
     """임시 폴더에 서재 하나와 그 동기화를 만든다. 여러 개가 같은 가짜 드라이브를 쓸 수 있다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     folder = tmp_path / name
     engine = create_db_engine(folder / "library.db")
@@ -48,7 +48,7 @@ def computer(
 def add(engine: Engine, title: str) -> None:
     """서재에 논문을 넣는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     with Session(engine) as session:
         add_paper(session, PaperData(title=title))
@@ -57,7 +57,7 @@ def add(engine: Engine, title: str) -> None:
 def clash(first: DriveSync, second: DriveSync) -> None:
     """두 서재에 자동으로 합칠 수 없는 변경(같은 설정을 다른 값으로)을 만든다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     for sync, value in ((first, "20"), (second, "50")):
         with sync.engine.begin() as connection:
@@ -67,7 +67,7 @@ def clash(first: DriveSync, second: DriveSync) -> None:
 def titles(engine: Engine) -> list[str]:
     """서재 논문 제목을 이름순으로 돌려준다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     with Session(engine) as session:
         return sorted(paper.title for paper in list_papers(session))
@@ -77,7 +77,7 @@ def titles(engine: Engine) -> list[str]:
 def drive() -> FakeDrive:
     """비어 있는 가짜 드라이브.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     return FakeDrive()
 
@@ -85,7 +85,7 @@ def drive() -> FakeDrive:
 def test_first_sync_creates_folder_and_uploads(tmp_path: Path, drive: FakeDrive) -> None:
     """드라이브에 파일이 없으면 폴더를 만들고 로컬을 올린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "A1")
@@ -98,7 +98,7 @@ def test_first_sync_creates_folder_and_uploads(tmp_path: Path, drive: FakeDrive)
 def test_no_change_does_nothing(tmp_path: Path, drive: FakeDrive) -> None:
     """둘 다 안 바뀌었으면 올리거나 받지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -110,7 +110,7 @@ def test_no_change_does_nothing(tmp_path: Path, drive: FakeDrive) -> None:
 def test_local_change_uploads(tmp_path: Path, drive: FakeDrive) -> None:
     """로컬만 바뀌면 올린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -123,7 +123,7 @@ def test_local_change_uploads(tmp_path: Path, drive: FakeDrive) -> None:
 def test_remote_change_downloads_on_other_computer(tmp_path: Path, drive: FakeDrive) -> None:
     """드라이브만 바뀌면 받아서 덮어쓰고 `data_version`을 올린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "A1")
@@ -141,7 +141,7 @@ def test_remote_change_downloads_on_other_computer(tmp_path: Path, drive: FakeDr
 def test_first_connect_with_local_papers_is_conflict(tmp_path: Path, drive: FakeDrive) -> None:
     """처음 연결하는 컴퓨터에 논문이 있고 드라이브에도 서재가 있으면 충돌이다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "A1")
@@ -155,7 +155,7 @@ def test_first_connect_with_local_papers_is_conflict(tmp_path: Path, drive: Fake
 def test_both_changed_is_conflict_and_nothing_overwritten(tmp_path: Path, drive: FakeDrive) -> None:
     """둘 다 바뀌었고 자동으로 합칠 수 없으면 충돌이고, 다시 동기화해도 덮어쓰지 않으며 자동 올리기도 하지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -178,7 +178,7 @@ def test_both_changed_is_conflict_and_nothing_overwritten(tmp_path: Path, drive:
 def test_resolve_remote_backs_up_local(tmp_path: Path, drive: FakeDrive) -> None:
     """드라이브 것을 고르면 로컬을 백업하고 드라이브 것으로 바꾼다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -200,7 +200,7 @@ def test_resolve_remote_backs_up_local(tmp_path: Path, drive: FakeDrive) -> None
 def test_resolve_local_backs_up_remote(tmp_path: Path, drive: FakeDrive) -> None:
     """이 컴퓨터 것을 고르면 드라이브 사본을 백업하고 로컬을 올린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -220,7 +220,7 @@ def test_resolve_local_backs_up_remote(tmp_path: Path, drive: FakeDrive) -> None
 def test_resolve_without_conflict_does_nothing(tmp_path: Path, drive: FakeDrive) -> None:
     """충돌이 아니면 아무것도 하지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -232,7 +232,7 @@ def test_resolve_without_conflict_does_nothing(tmp_path: Path, drive: FakeDrive)
 def test_remote_changed_just_before_upload_is_merged(tmp_path: Path, drive: FakeDrive) -> None:
     """올리기 직전에 다른 컴퓨터가 올렸으면 덮어쓰지 않고 합친다. 두 컴퓨터의 논문이 모두 남는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -261,7 +261,7 @@ def test_remote_changed_just_before_upload_is_merged(tmp_path: Path, drive: Fake
 def test_broken_remote_copy_is_conflict(tmp_path: Path, drive: FakeDrive) -> None:
     """둘 다 바뀌었는데 드라이브 사본이 깨져 합칠 수 없으면 충돌이고, 아무것도 올리지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -278,7 +278,7 @@ def test_broken_remote_copy_is_conflict(tmp_path: Path, drive: FakeDrive) -> Non
 def test_trashed_remote_file_is_uploaded_again(tmp_path: Path, drive: FakeDrive) -> None:
     """드라이브 파일이 휴지통으로 가면 새로 올린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -293,7 +293,7 @@ def test_trashed_remote_file_is_uploaded_again(tmp_path: Path, drive: FakeDrive)
 def test_snapshot_and_restore_keep_content(tmp_path: Path) -> None:
     """사본을 되살리면 내용 해시가 같다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     source = create_db_engine(tmp_path / "s.db")
     upgrade_database(source)
@@ -308,7 +308,7 @@ def test_snapshot_and_restore_keep_content(tmp_path: Path) -> None:
 def test_restore_rejects_broken_data(tmp_path: Path, drive: FakeDrive) -> None:
     """SQLite가 아닌 사본은 거부하고 로컬을 그대로 두며, 동기화는 오류가 된다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "A1")
@@ -327,7 +327,7 @@ def test_restore_rejects_broken_data(tmp_path: Path, drive: FakeDrive) -> None:
 def test_status_not_configured_and_disconnected(tmp_path: Path, drive: FakeDrive) -> None:
     """클라이언트 파일이 없으면 설정 안 됨, 토큰이 없으면 연결 안 됨이고, 동기화하지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive, connected=False)
     assert a.sync().state == "disconnected"
@@ -339,7 +339,7 @@ def test_status_not_configured_and_disconnected(tmp_path: Path, drive: FakeDrive
 def test_auth_error_disconnects(tmp_path: Path) -> None:
     """인증 오류가 나면 토큰을 지우고 연결 안 됨으로 알린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
 
     class Revoked(FakeDrive):
@@ -355,7 +355,7 @@ def test_auth_error_disconnects(tmp_path: Path) -> None:
 def test_schedule_push_uploads_after_delay(tmp_path: Path, drive: FakeDrive) -> None:
     """예약하면 잠시 뒤 백그라운드에서 올린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -372,7 +372,7 @@ def test_schedule_push_uploads_after_delay(tmp_path: Path, drive: FakeDrive) -> 
 def test_disconnect_clears_token_keeps_state(tmp_path: Path, drive: FakeDrive) -> None:
     """연결을 끊으면 토큰만 지운다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -383,7 +383,7 @@ def test_disconnect_clears_token_keeps_state(tmp_path: Path, drive: FakeDrive) -
 def test_remote_metadata_change_without_content_change_is_not_conflict(tmp_path: Path, drive: FakeDrive) -> None:
     """드라이브 내용이 그대로면(버전 번호만 바뀐 경우) 로컬 변경은 그냥 올린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -396,7 +396,7 @@ def test_remote_metadata_change_without_content_change_is_not_conflict(tmp_path:
 def test_seed_token_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """환경 변수의 갱신 토큰으로 토큰 파일을 만들되, 이미 있으면 건드리지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     store = TokenStore(tmp_path / "token.json")
     assert seed_token_from_env(store) is False
@@ -411,7 +411,7 @@ def test_seed_token_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
 def test_start_wait_downloads_into_empty_server(tmp_path: Path, drive: FakeDrive) -> None:
     """빈 서버가 기다려 동기화하면, 돌아올 때 이미 드라이브 서재를 받아 두었다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     laptop = computer(tmp_path, "laptop", drive)
     add(laptop.engine, "A1")
@@ -425,7 +425,7 @@ def test_start_wait_downloads_into_empty_server(tmp_path: Path, drive: FakeDrive
 def test_flush_pushes_pending_change_now(tmp_path: Path, drive: FakeDrive) -> None:
     """대기 중인 올리기가 있으면 바로 올리고, 없으면 아무것도 하지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -443,7 +443,7 @@ def test_flush_pushes_pending_change_now(tmp_path: Path, drive: FakeDrive) -> No
 def old_computer(tmp_path: Path, name: str, drive: FakeDrive) -> DriveSync:
     """스키마 0002(옛 버전 앱)에 논문 하나가 든 서재와 그 동기화.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     folder = tmp_path / name
     engine = create_db_engine(folder / "library.db")
@@ -461,7 +461,7 @@ def old_computer(tmp_path: Path, name: str, drive: FakeDrive) -> DriveSync:
 def test_schema_upgrade_is_not_counted_as_local_change(tmp_path: Path, drive: FakeDrive) -> None:
     """새 버전 앱이 스키마를 올려도 서재가 마지막 동기화 때와 같았으면 로컬 변경으로 세지 않아, 드라이브 변경을 받는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     old = old_computer(tmp_path, "old", drive)
     assert old.sync().state == "idle"
@@ -479,7 +479,7 @@ def test_schema_upgrade_is_not_counted_as_local_change(tmp_path: Path, drive: Fa
 def test_plain_schema_upgrade_is_merged(tmp_path: Path, drive: FakeDrive) -> None:
     """상태를 이어받지 않고 스키마만 올려 둘 다 바뀐 것으로 보여도, 기준 사본으로 합쳐 충돌하지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     old = old_computer(tmp_path, "old", drive)
     old.sync()
@@ -495,7 +495,7 @@ def test_plain_schema_upgrade_is_merged(tmp_path: Path, drive: FakeDrive) -> Non
 def test_upgrade_keeping_sync_leaves_real_local_change(tmp_path: Path, drive: FakeDrive) -> None:
     """스키마를 올리기 전에 이미 바뀐 서재는 그대로 로컬 변경으로 남는다. 상태 파일이 없어도 스키마는 올린다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     old = old_computer(tmp_path, "old", drive)
     old.sync()
@@ -513,7 +513,7 @@ def test_upgrade_keeping_sync_leaves_real_local_change(tmp_path: Path, drive: Fa
 def test_check_reads_only_metadata_and_downloads_remote_change(tmp_path: Path, drive: FakeDrive) -> None:
     """확인은 드라이브가 그대로면 아무것도 하지 않고, 바뀌었으면 받는다. 이쪽 변경은 올리지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "A1")
@@ -535,7 +535,7 @@ def test_check_reads_only_metadata_and_downloads_remote_change(tmp_path: Path, d
 def test_ensure_fresh_checks_at_most_every_30_seconds(tmp_path: Path, drive: FakeDrive) -> None:
     """쓰기 앞의 확인은 마지막 확인이 30초보다 오래되었을 때만 한다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     now = [1000.0]
     a = computer(tmp_path, "a", drive)
@@ -556,7 +556,7 @@ def test_ensure_fresh_checks_at_most_every_30_seconds(tmp_path: Path, drive: Fak
 def test_write_after_ensure_fresh_does_not_conflict(tmp_path: Path, drive: FakeDrive) -> None:
     """다른 곳이 올린 변경을 쓰기 전에 받으면, 이쪽 쓰기를 올려도 충돌이 아니다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     computer_a = computer(tmp_path, "a", drive)
     add(computer_a.engine, "First")
@@ -576,7 +576,7 @@ def test_write_after_ensure_fresh_does_not_conflict(tmp_path: Path, drive: FakeD
 def test_watcher_downloads_remote_change_without_action(tmp_path: Path, drive: FakeDrive) -> None:
     """확인 스레드가 주기적으로 드라이브를 보아, 아무것도 하지 않아도 다른 곳의 변경을 받는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "A1")
@@ -596,7 +596,7 @@ def test_watcher_downloads_remote_change_without_action(tmp_path: Path, drive: F
 def test_write_during_upload_is_pushed_next_time(tmp_path: Path, drive: FakeDrive) -> None:
     """올리는 도중에 들어온 쓰기는 올린 것으로 적지 않아, 다음 동기화 때 올라간다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "A1")
@@ -620,7 +620,7 @@ def test_write_during_upload_is_pushed_next_time(tmp_path: Path, drive: FakeDriv
 def test_download_records_hash_of_restored_copy(tmp_path: Path, drive: FakeDrive) -> None:
     """받은 뒤 적는 해시는 덮어쓴 서재와 같아, 바로 다음 동기화에서 로컬 변경이 아니다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "A1")
@@ -633,7 +633,7 @@ def test_download_records_hash_of_restored_copy(tmp_path: Path, drive: FakeDrive
 def test_both_changed_is_merged_with_backups(tmp_path: Path, drive: FakeDrive) -> None:
     """두 컴퓨터가 각자 논문을 넣으면 자동으로 합쳐 둘 다 남기고, 합치기 전 양쪽 사본을 백업하며 기준 사본을 바꾼다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     add(a.engine, "Base")
@@ -659,7 +659,7 @@ def test_both_changed_is_merged_with_backups(tmp_path: Path, drive: FakeDrive) -
 def test_without_base_copy_is_conflict(tmp_path: Path, drive: FakeDrive) -> None:
     """기준 사본이 없으면(예: 이 기능 이전의 동기화) 합치지 않고 충돌로 둔다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -676,7 +676,7 @@ def test_without_base_copy_is_conflict(tmp_path: Path, drive: FakeDrive) -> None
 def test_local_write_during_merge_is_not_overwritten(tmp_path: Path, drive: FakeDrive) -> None:
     """합치는 사이 이쪽에 쓰기가 들어오면 덮어쓰지 않고, 다음 동기화에서 그것까지 합친다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.sync()
@@ -706,7 +706,7 @@ def test_local_write_during_merge_is_not_overwritten(tmp_path: Path, drive: Fake
 def test_merge_backups_are_pruned(tmp_path: Path, drive: FakeDrive) -> None:
     """합치기 백업은 가장 최근 20개만 남긴다. 충돌 풀기 백업은 지우지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     a = computer(tmp_path, "a", drive)
     a.paths.backups.mkdir(parents=True)

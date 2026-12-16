@@ -1,4 +1,4 @@
-// @doc: docs/design/LibraryStats.md#7-테스트
+// @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
 
 import { describe, expect, it } from 'vitest'
 import type { StatItem } from './api'

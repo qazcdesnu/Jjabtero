@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/CitationStyles.md#5-복사 -->
+<!-- @doc: knowledge/semantic/design/CitationStyles.md#5-복사 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'

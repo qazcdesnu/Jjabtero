@@ -1,4 +1,4 @@
-// @doc: docs/design/AiChat.md#7-테스트
+// @doc: knowledge/semantic/design/AiChat.md#7-테스트
 
 import { describe, expect, it, vi } from 'vitest'
 import type { AiKeyStatus, AiModel, AiModelList } from './api'

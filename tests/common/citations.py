@@ -1,7 +1,7 @@
 """test_citations 단위·통합 테스트가 함께 쓰는 도우미.
 
-@doc: docs/design/Citations.md#7-테스트
-@doc: docs/design/LibraryStats.md#7-테스트
+@doc: knowledge/semantic/design/Citations.md#7-테스트
+@doc: knowledge/semantic/design/LibraryStats.md#7-테스트
 """
 
 import httpx2
@@ -12,7 +12,7 @@ A = "W100"
 def work(work_id: str, cited_by: int = 0, refs: list[str] | None = None, published: str = "2018-01-01") -> dict:
     """OpenAlex 작업 응답 하나.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
     return {
         "id": f"https://openalex.org/{work_id}",
@@ -31,7 +31,7 @@ def work(work_id: str, cited_by: int = 0, refs: list[str] | None = None, publish
 class FakeOpenAlex:
     """참고문헌과 피인용을 고정해 답하는 가짜 OpenAlex. 받은 요청을 기록한다.
 
-    @doc: docs/design/Citations.md#7-테스트
+    @doc: knowledge/semantic/design/Citations.md#7-테스트
     """
 
     def __init__(self, citers: list[dict] | None = None, dois: dict[str, str] | None = None) -> None:

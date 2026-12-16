@@ -1,6 +1,6 @@
-<!-- @doc: docs/design/Reader.md#6-화면 -->
-<!-- @doc: docs/design/Reader.md#1-뷰어-라이브러리 -->
-<!-- @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기 -->
+<!-- @doc: knowledge/semantic/design/Reader.md#6-화면 -->
+<!-- @doc: knowledge/semantic/design/Reader.md#1-뷰어-라이브러리 -->
+<!-- @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기 -->
 <script setup lang="ts">
 import 'pdfjs-dist/web/pdf_viewer.css'
 import {

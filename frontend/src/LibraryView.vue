@@ -1,8 +1,8 @@
-<!-- @doc: docs/design/LibraryView.md#3-화면 -->
-<!-- @doc: docs/design/LibraryFilter.md#4-화면 -->
-<!-- @doc: docs/design/ReadingStatus.md#3-화면 -->
-<!-- @doc: docs/design/Tags.md#4-화면 -->
-<!-- @doc: docs/design/AddPaper.md#5-화면 -->
+<!-- @doc: knowledge/semantic/design/LibraryView.md#3-화면 -->
+<!-- @doc: knowledge/semantic/design/LibraryFilter.md#4-화면 -->
+<!-- @doc: knowledge/semantic/design/ReadingStatus.md#3-화면 -->
+<!-- @doc: knowledge/semantic/design/Tags.md#4-화면 -->
+<!-- @doc: knowledge/semantic/design/AddPaper.md#5-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
@@ -98,7 +98,7 @@ const selection = computed({
         size="small"
         class="w-32"
       />
-      <!-- @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문 -->
+      <!-- @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문 -->
       <MultiSelect
         v-model="state.filter.subfields"
         :options="subfields"
@@ -243,7 +243,7 @@ const selection = computed({
 </template>
 
 <style scoped>
-/* 제목 칸 너비를 지키려고 제목 밖의 열은 글자를 1px 줄이고 폭을 좁힌다. docs/design/LibraryView.md 3절 참조 */
+/* 제목 칸 너비를 지키려고 제목 밖의 열은 글자를 1px 줄이고 폭을 좁힌다. knowledge/semantic/design/LibraryView.md 3절 참조 */
 .library-table :deep(.meta) {
   font-size: 13px;
 }
