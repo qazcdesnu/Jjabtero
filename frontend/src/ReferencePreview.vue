@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/ReaderCitations.md#5-상자 -->
+<!-- @doc: knowledge/semantic/design/ReaderCitations.md#5-상자 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'

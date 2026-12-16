@@ -1,6 +1,6 @@
 """서재 통계 API. 서재 데이터베이스와 인용 캐시를 읽기만 한다.
 
-@doc: docs/design/LibraryStats.md#4-api
+@doc: knowledge/semantic/design/LibraryStats.md#4-api
 """
 
 from collections import Counter
@@ -39,7 +39,7 @@ SUMMARY_LABELS = (
 class StatItem(BaseModel):
     """통계 항목의 막대 하나.
 
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
 
     key: str | int | None
@@ -52,7 +52,7 @@ class StatItem(BaseModel):
 class TopPaper(BaseModel):
     """많이 인용된 논문 표의 한 줄.
 
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
 
     paper_id: int
@@ -63,7 +63,7 @@ class TopPaper(BaseModel):
 class LibraryStats(BaseModel):
     """`GET /api/stats` 응답.
 
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
 
     summary: list[StatItem]
@@ -95,7 +95,7 @@ def _month_key(value: datetime, offset: int) -> tuple[int, int]:
 def months(times: Iterable[datetime], offset: int) -> list[StatItem]:
     """시각들을 `offset`분 시간대의 달로 세어, 처음 달부터 마지막 달까지 빈 달은 0으로 채워 돌려준다.
 
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
     counts = Counter(_month_key(value, offset) for value in times)
     if not counts:
@@ -122,7 +122,7 @@ def compute_stats(
     `annotated`는 주석이 있는 논문 ID, `topics`와 `cited_counts`는 OpenAlex ID에서 학문과 피인용 수로,
     `incoming`은 논문 ID에서 서재 안에서 인용된 수로 간다.
 
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
     status = Counter(paper.read_status for paper in papers)
     summary_counts = {
@@ -181,7 +181,7 @@ def compute_stats(
 def library_citation_counts(sync: CitationSync, papers: list[Paper]) -> dict[int, int]:
     """고른 논문들 사이의 인용 선을 인용 그래프와 같은 방법으로 그려, 논문마다 들어오는 선 수를 센다.
 
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
     store = sync.existing_store()
     if store is None:
@@ -202,7 +202,7 @@ def library_citation_counts(sync: CitationSync, papers: list[Paper]) -> dict[int
     return dict(counts)
 
 
-# @doc: docs/design/LibraryStats.md#4-api
+# @doc: knowledge/semantic/design/LibraryStats.md#4-api
 router = APIRouter(prefix="/api")
 
 
@@ -214,7 +214,7 @@ def library_stats(
 ) -> LibraryStats:
     """`GET /api/stats`를 처리한다. `tags`를 주면 그 태그를 모두 가진 서재 논문만 센다.
 
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
     sync: CitationSync = request.app.state.citations
     with Session(request.app.state.engine) as session:

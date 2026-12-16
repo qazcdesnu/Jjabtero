@@ -1,4 +1,4 @@
-// @doc: docs/design/Settings.md#5-테스트
+// @doc: knowledge/semantic/design/Settings.md#5-테스트
 
 import { describe, expect, it, vi } from 'vitest'
 import type { Setting } from './api'

@@ -1,4 +1,4 @@
-# 배포용 이미지. docs/design/Deployment.md 5절 참조.
+# 배포용 이미지. knowledge/semantic/design/Deployment.md 5절 참조.
 
 FROM node:24-slim AS frontend
 WORKDIR /app/frontend

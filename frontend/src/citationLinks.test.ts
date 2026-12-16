@@ -1,4 +1,4 @@
-// @doc: docs/design/ReaderCitations.md#6-테스트
+// @doc: knowledge/semantic/design/ReaderCitations.md#6-테스트
 
 import { describe, expect, it } from 'vitest'
 import { anchorFromDest, isCitationDest, linkRect, referenceEntryText, type Anchor, type TextPiece } from './citationLinks'

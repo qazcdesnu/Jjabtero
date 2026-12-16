@@ -1,4 +1,4 @@
-// @doc: docs/design/Citations.md#7-테스트
+// @doc: knowledge/semantic/design/Citations.md#7-테스트
 
 import { describe, expect, it, vi } from 'vitest'
 import { DuplicatePaperError, type RecommendedWork } from './api'

@@ -1,7 +1,7 @@
 """서재 인용 그래프의 데이터와 API를 검증한다.
 
-@doc: docs/design/CitationGraph.md#5-테스트
-@doc: docs/design/Tags.md#6-테스트
+@doc: knowledge/semantic/design/CitationGraph.md#5-테스트
+@doc: knowledge/semantic/design/Tags.md#6-테스트
 """
 
 from pathlib import Path
@@ -16,7 +16,7 @@ from jjabtero.app import create_app
 def make_client(tmp_path: Path) -> tuple[TestClient, object]:
     """가짜 OpenAlex를 쓰는 앱. 서재 논문 W10의 OpenAlex 응답을 더한다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     openalex = FakeOpenAlex()
     openalex.base["W10"] = {
@@ -36,7 +36,7 @@ def make_client(tmp_path: Path) -> tuple[TestClient, object]:
 def test_graph_api_library_and_outside(tmp_path: Path) -> None:
     """그래프 API는 서재 논문을 모두 점으로, 서재 사이 인용을 선으로 주고, 고르면 서재 밖 논문을 더한다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     client, app = make_client(tmp_path)
     base = client.post("/api/papers", json={"title": "Base", "openalex_id": A, "authors": ["Kim"]}).json()["id"]
@@ -63,7 +63,7 @@ def test_graph_api_library_and_outside(tmp_path: Path) -> None:
 def test_graph_api_outside_references(tmp_path: Path) -> None:
     """서재 밖 논문의 참고문헌을 한 번 받아 두고 그 인용 선을 그린다. 받지 못해도 그래프는 나온다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     client, app = make_client(tmp_path)
     openalex = app.state.fake_openalex
@@ -93,7 +93,7 @@ def test_graph_api_outside_references(tmp_path: Path) -> None:
 def test_graph_api_filters_by_tags(tmp_path: Path) -> None:
     """태그를 주면 그 태그를 모두 가진 서재 논문만 점이 되고, 서재 밖 추천은 그 논문들로 계산하되 서재의 다른 논문은 추천하지 않는다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     client, app = make_client(tmp_path)
     base = client.post("/api/papers", json={"title": "Base", "openalex_id": A, "tags": ["nlp", "core"]}).json()["id"]
@@ -114,7 +114,7 @@ def test_graph_api_filters_by_tags(tmp_path: Path) -> None:
 def test_graph_nodes_carry_dates(tmp_path: Path) -> None:
     """그래프의 서재 점은 인용 데이터의 공개일을, 서재 밖 점은 서지 정보의 공개일을 정밀도와 함께 가진다.
 
-    @doc: docs/design/CitationGraph.md#5-테스트
+    @doc: knowledge/semantic/design/CitationGraph.md#5-테스트
     """
     client, app = make_client(tmp_path)
     base = client.post("/api/papers", json={"title": "Base", "openalex_id": A}).json()["id"]

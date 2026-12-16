@@ -1,7 +1,7 @@
 """논문 저장 함수.
 
-@doc: docs/design/Library.md#4-저장-함수
-@doc: docs/design/ReadingStatus.md#2-저장-함수와-api
+@doc: knowledge/semantic/design/Library.md#4-저장-함수
+@doc: knowledge/semantic/design/ReadingStatus.md#2-저장-함수와-api
 """
 
 import re
@@ -19,7 +19,7 @@ _DOI_PREFIX = re.compile(r"^(https?://(dx\.)?doi\.org/|doi:)", re.IGNORECASE)
 class PaperNotFoundError(LookupError):
     """없는 논문 ID를 받았다.
 
-    @doc: docs/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
     """
 
     def __init__(self, paper_id: int) -> None:
@@ -30,7 +30,7 @@ class PaperNotFoundError(LookupError):
 class DuplicateDoiError(ValueError):
     """다른 논문이 이미 같은 DOI를 쓴다.
 
-    @doc: docs/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
     """
 
     def __init__(self, doi: str, paper_id: int) -> None:
@@ -42,7 +42,7 @@ class DuplicateDoiError(ValueError):
 def normalize_doi(value: str) -> str:
     """DOI를 정규화한다.
 
-    @doc: docs/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
     """
     doi = _DOI_PREFIX.sub("", value.strip()).lower()
     if not doi.startswith("10."):
@@ -59,8 +59,8 @@ def _strip_or_none(value: str | None) -> str | None:
 class PaperInfo(BaseModel):
     """논문의 서지 정보(제목, 저자, 항목 종류, 연도, 게재처, DOI, URL) 입력.
 
-    @doc: docs/design/Library.md#4-저장-함수
-    @doc: docs/design/AddPaper.md#4-api
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/AddPaper.md#4-api
     """
 
     title: str
@@ -106,9 +106,9 @@ class PaperInfo(BaseModel):
 class PaperData(PaperInfo):
     """논문을 만들거나 고칠 때의 입력. 서지 정보에 태그와 OpenAlex ID를 더한다.
 
-    @doc: docs/design/Library.md#4-저장-함수
-    @doc: docs/design/Citations.md#2-서재-논문과-openalex-연결
-    @doc: docs/design/AddPaper.md#4-api
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Citations.md#2-서재-논문과-openalex-연결
+    @doc: knowledge/semantic/design/AddPaper.md#4-api
     """
 
     tags: list[str] = []
@@ -168,7 +168,7 @@ def _apply(session: Session, paper: Paper, data: PaperData) -> None:
 def add_paper(session: Session, data: PaperData) -> Paper:
     """논문을 만든다.
 
-    @doc: docs/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
     """
     _check_doi_free(session, data.doi, None)
     paper = Paper()
@@ -181,7 +181,7 @@ def add_paper(session: Session, data: PaperData) -> Paper:
 def get_paper(session: Session, paper_id: int) -> Paper | None:
     """ID로 논문을 찾는다.
 
-    @doc: docs/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
     """
     return session.get(Paper, paper_id)
 
@@ -189,7 +189,7 @@ def get_paper(session: Session, paper_id: int) -> Paper | None:
 def list_papers(session: Session) -> list[Paper]:
     """모든 논문을 최근에 만든 것부터 돌려준다.
 
-    @doc: docs/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
     """
     return list(session.scalars(select(Paper).order_by(Paper.created_at.desc(), Paper.id.desc())))
 
@@ -197,7 +197,7 @@ def list_papers(session: Session) -> list[Paper]:
 def update_paper(session: Session, paper_id: int, data: PaperData) -> Paper:
     """논문의 모든 항목을 바꾼다.
 
-    @doc: docs/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
     """
     paper = session.get(Paper, paper_id)
     if paper is None:
@@ -217,8 +217,8 @@ def update_info(session: Session, paper_id: int, data: PaperInfo) -> Paper:
 
     DOI가 바뀌면 OpenAlex 연결을 비워, 인용 갱신이 새 DOI로 다시 찾게 한다.
 
-    @doc: docs/design/Library.md#4-저장-함수
-    @doc: docs/design/AddPaper.md#4-api
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/AddPaper.md#4-api
     """
     paper = session.get(Paper, paper_id)
     if paper is None:
@@ -238,7 +238,7 @@ def update_info(session: Session, paper_id: int, data: PaperInfo) -> Paper:
 def delete_paper(session: Session, paper_id: int) -> None:
     """논문을 지운다.
 
-    @doc: docs/design/Library.md#4-저장-함수
+    @doc: knowledge/semantic/design/Library.md#4-저장-함수
     """
     paper = session.get(Paper, paper_id)
     if paper is None:
@@ -250,7 +250,7 @@ def delete_paper(session: Session, paper_id: int) -> None:
 class ReadingUpdate(BaseModel):
     """읽기 상태와 메모를 바꾸는 입력. 보낸 항목만 바꾼다.
 
-    @doc: docs/design/ReadingStatus.md#2-저장-함수와-api
+    @doc: knowledge/semantic/design/ReadingStatus.md#2-저장-함수와-api
     """
 
     read_status: str | None = None
@@ -272,8 +272,8 @@ class ReadingUpdate(BaseModel):
 def update_reading(session: Session, paper_id: int, update: ReadingUpdate) -> Paper:
     """논문의 읽기 상태와 메모를 바꾼다. 다 읽음으로 바꾸면 그 시각을 기록한다.
 
-    @doc: docs/design/ReadingStatus.md#2-저장-함수와-api
-    @doc: docs/design/LibraryStats.md#31-다-읽은-시각
+    @doc: knowledge/semantic/design/ReadingStatus.md#2-저장-함수와-api
+    @doc: knowledge/semantic/design/LibraryStats.md#31-다-읽은-시각
     """
     paper = session.get(Paper, paper_id)
     if paper is None:

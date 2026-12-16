@@ -1,6 +1,6 @@
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 
-// @doc: docs/design/Reader.md#4-데이터
+// @doc: knowledge/semantic/design/Reader.md#4-데이터
 export interface Rect {
   x: number
   y: number
@@ -8,7 +8,7 @@ export interface Rect {
   h: number
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export const HIGHLIGHT_COLORS = [
   { name: 'yellow', label: '노랑', fill: 'rgba(250, 204, 21, 0.38)' },
   { name: 'green', label: '초록', fill: 'rgba(74, 222, 128, 0.35)' },
@@ -17,7 +17,7 @@ export const HIGHLIGHT_COLORS = [
   { name: 'purple', label: '보라', fill: 'rgba(167, 139, 250, 0.35)' },
 ] as const
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function colorFill(name: string): string {
   return HIGHLIGHT_COLORS.find((color) => color.name === name)?.fill ?? HIGHLIGHT_COLORS[0].fill
 }
@@ -31,7 +31,7 @@ interface Box {
 
 const round = (value: number) => Math.round(value * 100000) / 100000
 
-// @doc: docs/design/Reader.md#4-데이터
+// @doc: knowledge/semantic/design/Reader.md#4-데이터
 export function normalizeRects(rects: Box[], page: Box): Rect[] {
   const inside = rects
     .filter((rect) => rect.width > 0.5 && rect.height > 0.5)
@@ -66,7 +66,7 @@ export function normalizeRects(rects: Box[], page: Box): Rect[] {
   return merged.map((rect) => ({ x: round(rect.x), y: round(rect.y), w: round(rect.w), h: round(rect.h) }))
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function hitTest<T extends { page: number; rects: Rect[] }>(
   page: number,
   point: { x: number; y: number },
@@ -83,10 +83,10 @@ export function hitTest<T extends { page: number; rects: Rect[] }>(
   return null
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export const MIN_NOTE_SIZE = 0.01
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function dragRect(start: { x: number; y: number }, end: { x: number; y: number }): Rect | null {
   const clamp = (value: number) => Math.min(Math.max(value, 0), 1)
   const x = clamp(Math.min(start.x, end.x))
@@ -97,7 +97,7 @@ export function dragRect(start: { x: number; y: number }, end: { x: number; y: n
   return { x: round(x), y: round(y), w: round(w), h: round(h) }
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function annotationSummary(annotation: { kind: string; text: string | null; note: string | null }): string {
   const parts = annotation.kind === 'highlight' ? [annotation.text, annotation.note] : [annotation.note]
   const summary = parts.filter((part) => part && part.trim()).join(' — ')

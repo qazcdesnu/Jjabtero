@@ -1,11 +1,11 @@
 """백엔드 FastAPI 앱.
 
-@doc: docs/design/AppSkeleton.md#1-백엔드-앱
-@doc: docs/design/PaperSearch.md#3-api
-@doc: docs/design/DriveSync.md#6-api
-@doc: docs/design/Auth.md#3-세션
-@doc: docs/design/DriveSync.md#8-서버-환경
-@doc: docs/design/PublicPages.md#1-제공-방식
+@doc: knowledge/semantic/design/AppSkeleton.md#1-백엔드-앱
+@doc: knowledge/semantic/design/PaperSearch.md#3-api
+@doc: knowledge/semantic/design/DriveSync.md#6-api
+@doc: knowledge/semantic/design/Auth.md#3-세션
+@doc: knowledge/semantic/design/DriveSync.md#8-서버-환경
+@doc: knowledge/semantic/design/PublicPages.md#1-제공-방식
 """
 
 import os
@@ -60,20 +60,20 @@ from jjabtero.settings import router as settings_router
 from jjabtero.stats import router as stats_router
 from jjabtero.tags import router as tags_router
 
-# @doc: docs/design/AppSkeleton.md#1-백엔드-앱
+# @doc: knowledge/semantic/design/AppSkeleton.md#1-백엔드-앱
 DEFAULT_FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
 class FrontendFiles(StaticFiles):
     """빌드된 프론트엔드 파일. 이름에 해시가 붙은 `assets/`는 오래 캐시하고, 그 밖(`index.html` 등)은 매번 확인하게 한다.
 
-    @doc: docs/design/AppSkeleton.md#1-백엔드-앱
+    @doc: knowledge/semantic/design/AppSkeleton.md#1-백엔드-앱
     """
 
     async def get_response(self, path: str, scope: Scope) -> Response:
         """파일 응답에 캐시 지시를 붙인다.
 
-        @doc: docs/design/AppSkeleton.md#1-백엔드-앱
+        @doc: knowledge/semantic/design/AppSkeleton.md#1-백엔드-앱
         """
         response = await super().get_response(path, scope)
         if response.status_code in (200, 304):
@@ -82,7 +82,7 @@ class FrontendFiles(StaticFiles):
         return response
 
 # 응답 압축 설정. PDF는 이미 압축되어 있어 빼고, 압축 수준은 CPU를 아끼려고 6으로 둔다.
-# @doc: docs/design/AppSkeleton.md#1-백엔드-앱
+# @doc: knowledge/semantic/design/AppSkeleton.md#1-백엔드-앱
 GZIP_OPTIONS = {
     "compresslevel": 6,
     "exclude_content_types": (*DEFAULT_EXCLUDED_CONTENT_TYPES, "application/pdf"),
@@ -94,7 +94,7 @@ _api = APIRouter(prefix="/api")
 class Health(BaseModel):
     """상태 확인 응답.
 
-    @doc: docs/design/AppSkeleton.md#1-백엔드-앱
+    @doc: knowledge/semantic/design/AppSkeleton.md#1-백엔드-앱
     """
 
     status: str
@@ -105,7 +105,7 @@ class Health(BaseModel):
 def health() -> Health:
     """`GET /api/health`를 처리한다.
 
-    @doc: docs/design/AppSkeleton.md#1-백엔드-앱
+    @doc: knowledge/semantic/design/AppSkeleton.md#1-백엔드-앱
     """
     return Health(status="ok", version=__version__)
 
@@ -119,7 +119,7 @@ async def _fresh_before_write(request: Request, call_next: Callable[[Request], A
 
     다른 곳이 올린 변경을 받지 않은 채 쓰면 둘 다 바뀌어 충돌이 되기 때문이다.
 
-    @doc: docs/design/DriveSync.md#5-동기화
+    @doc: knowledge/semantic/design/DriveSync.md#5-동기화
     """
     path = request.url.path
     if request.method in _WRITE_METHODS and path.startswith("/api/") and not path.startswith(_NO_FRESH_PREFIXES):
@@ -144,15 +144,15 @@ def create_app(
 ) -> FastAPI:
     """FastAPI 앱을 만든다.
 
-    @doc: docs/design/AppSkeleton.md#1-백엔드-앱
-    @doc: docs/design/PaperSearch.md#3-api
-    @doc: docs/design/DriveSync.md#6-api
-    @doc: docs/design/Auth.md#3-세션
-    @doc: docs/design/DriveSync.md#8-서버-환경
-    @doc: docs/design/PublicPages.md#1-제공-방식
-    @doc: docs/design/Citations.md#5-갱신
-    @doc: docs/design/Reader.md#3-보관
-    @doc: docs/design/AiChat.md#4-gemini-호출
+    @doc: knowledge/semantic/design/AppSkeleton.md#1-백엔드-앱
+    @doc: knowledge/semantic/design/PaperSearch.md#3-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/Auth.md#3-세션
+    @doc: knowledge/semantic/design/DriveSync.md#8-서버-환경
+    @doc: knowledge/semantic/design/PublicPages.md#1-제공-방식
+    @doc: knowledge/semantic/design/Citations.md#5-갱신
+    @doc: knowledge/semantic/design/Reader.md#3-보관
+    @doc: knowledge/semantic/design/AiChat.md#4-gemini-호출
     """
     settings = auth or auth_settings_from_env()
     settings.validate()

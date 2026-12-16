@@ -1,14 +1,14 @@
-// @doc: docs/design/Auth.md#6-화면
+// @doc: knowledge/semantic/design/Auth.md#6-화면
 
 import { computed, reactive } from 'vue'
 
-// @doc: docs/design/Auth.md#6-화면
+// @doc: knowledge/semantic/design/Auth.md#6-화면
 export interface Me {
   enabled: boolean
   email: string | null
 }
 
-// @doc: docs/design/Auth.md#6-화면
+// @doc: knowledge/semantic/design/Auth.md#6-화면
 export async function fetchMe(): Promise<Me> {
   const response = await fetch('/api/auth/me')
   if (!response.ok) {
@@ -17,7 +17,7 @@ export async function fetchMe(): Promise<Me> {
   return (await response.json()) as Me
 }
 
-// @doc: docs/design/Auth.md#6-화면
+// @doc: knowledge/semantic/design/Auth.md#6-화면
 export async function logout(): Promise<Me> {
   const response = await fetch('/api/auth/logout', { method: 'POST' })
   if (!response.ok) {
@@ -26,12 +26,12 @@ export async function logout(): Promise<Me> {
   return (await response.json()) as Me
 }
 
-// @doc: docs/design/Auth.md#6-화면
+// @doc: knowledge/semantic/design/Auth.md#6-화면
 export function loginUrl(returnTo: string): string {
   return `/api/auth/login?${new URLSearchParams({ return_to: returnTo })}`
 }
 
-// @doc: docs/design/Auth.md#6-화면
+// @doc: knowledge/semantic/design/Auth.md#6-화면
 export function createAuthState(deps = { fetchMe, logout }) {
   const state = reactive({
     me: null as Me | null,
@@ -59,7 +59,7 @@ export function createAuthState(deps = { fetchMe, logout }) {
   return { state, needsLogin, refresh, signOut }
 }
 
-// @doc: docs/design/Auth.md#6-화면
+// @doc: knowledge/semantic/design/Auth.md#6-화면
 export function watchUnauthorized(
   onUnauthorized: () => void,
   target: { fetch: typeof fetch } = window,

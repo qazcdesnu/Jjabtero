@@ -1,7 +1,7 @@
 """서재 사본 세 개의 3방향 합치기를 검증한다.
 
-@doc: docs/design/DriveSync.md#9-테스트
-@doc: docs/design/LibraryStats.md#7-테스트
+@doc: knowledge/semantic/design/DriveSync.md#9-테스트
+@doc: knowledge/semantic/design/LibraryStats.md#7-테스트
 """
 
 from pathlib import Path
@@ -21,7 +21,7 @@ from jjabtero.models import Paper
 class Copies:
     """기준 사본에서 갈라진 이쪽(local)과 드라이브(remote) 서재.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
 
     def __init__(self, tmp_path: Path, base: Engine) -> None:
@@ -38,7 +38,7 @@ class Copies:
     def merge(self) -> Engine:
         """합친 사본을 열어 돌려준다.
 
-        @doc: docs/design/DriveSync.md#9-테스트
+        @doc: knowledge/semantic/design/DriveSync.md#9-테스트
         """
         path = self.tmp_path / "merged.db"
         path.write_bytes(merge_libraries(self.base, snapshot_db(self.local), snapshot_db(self.remote)))
@@ -48,7 +48,7 @@ class Copies:
 def library(tmp_path: Path, *papers: PaperData) -> Engine:
     """논문들이 든 기준 서재.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     engine = create_db_engine(tmp_path / "base.db")
     upgrade_database(engine)
@@ -61,7 +61,7 @@ def library(tmp_path: Path, *papers: PaperData) -> Engine:
 def add(engine: Engine, **fields) -> int:
     """논문을 넣고 ID를 돌려준다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     with Session(engine) as session:
         return add_paper(session, PaperData(**fields)).id
@@ -70,7 +70,7 @@ def add(engine: Engine, **fields) -> int:
 def sql(engine: Engine, statement: str, **params) -> list:
     """SQL을 실행하고 결과 행을 돌려준다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     with engine.begin() as connection:
         result = connection.execute(text(statement), params)
@@ -80,7 +80,7 @@ def sql(engine: Engine, statement: str, **params) -> list:
 def papers(engine: Engine) -> dict[str, tuple[list[str], list[str]]]:
     """제목마다 (저자, 태그).
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     with Session(engine) as session:
         return {paper.title: (paper.author_names, paper.tag_names) for paper in list_papers(session)}
@@ -89,7 +89,7 @@ def papers(engine: Engine) -> dict[str, tuple[list[str], list[str]]]:
 def test_both_added_papers_with_same_ids_keep_both_with_links(tmp_path: Path) -> None:
     """양쪽이 같은 ID로 다른 논문을 넣으면 이쪽 논문에 새 ID를 주고 저자·태그 연결도 옮긴다. 같은 이름의 저자·태그는 잇는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     copies = Copies(tmp_path, library(tmp_path, PaperData(title="Base", authors=["Kim"])))
     add(copies.local, title="Local", authors=["Lee", "Kim"], tags=["nlp"])
@@ -107,7 +107,7 @@ def test_both_added_papers_with_same_ids_keep_both_with_links(tmp_path: Path) ->
 def test_same_doi_added_on_both_sides_is_one_paper(tmp_path: Path) -> None:
     """양쪽이 같은 DOI의 논문을 넣으면 하나로 잇고, 이쪽에서 단 태그와 주석도 그 논문에 붙인다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     copies = Copies(tmp_path, library(tmp_path))
     add(copies.remote, title="Paper", doi="10.1/x")
@@ -127,7 +127,7 @@ def test_same_doi_added_on_both_sides_is_one_paper(tmp_path: Path) -> None:
 def test_different_columns_merge_and_same_column_takes_newer(tmp_path: Path) -> None:
     """같은 논문의 다른 칸을 고치면 둘 다 남고, 같은 칸을 고치면 수정 시각이 늦은 쪽을 쓴다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     copies = Copies(tmp_path, library(tmp_path, PaperData(title="A"), PaperData(title="B")))
     sql(copies.local, "UPDATE papers SET note = 'local note', updated_at = '2026-11-15 10:00' WHERE title = 'A'")
@@ -142,7 +142,7 @@ def test_different_columns_merge_and_same_column_takes_newer(tmp_path: Path) -> 
 def finished(engine: Engine) -> dict[str, tuple[str, bool, bool]]:
     """제목마다 (읽기 상태, `read_at`이 있는지, 다 읽은 시각이 있는지).
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     with Session(engine) as session:
         return {
@@ -157,7 +157,7 @@ def test_read_at_follows_read_status_after_merge(tmp_path: Path) -> None:
     A는 이쪽이 다 읽음으로 바꾸고 드라이브가 더 늦게 읽는 중으로 바꿔, 칸 단위 합치기로 `read_at`만 남는다.
     이때 다 읽은 시각은 없다. B는 이쪽이 다 읽음으로 바꾸고 드라이브가 메모만 고쳐 시각이 남는다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     copies = Copies(tmp_path, library(tmp_path, PaperData(title="A"), PaperData(title="B")))
     sql(copies.local, "UPDATE papers SET read_status = 'read', read_at = '2026-11-15 09:00', updated_at = '2026-11-15 09:00'")
@@ -169,7 +169,7 @@ def test_read_at_follows_read_status_after_merge(tmp_path: Path) -> None:
 def test_deletes_apply_only_when_other_side_kept_row(tmp_path: Path) -> None:
     """이쪽에서 지운 논문은 드라이브가 그대로일 때만 지우고, 드라이브가 고쳤으면 남긴다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     copies = Copies(tmp_path, library(tmp_path, PaperData(title="Gone", tags=["t"]), PaperData(title="Kept")))
     with Session(copies.local) as session:
@@ -184,7 +184,7 @@ def test_deletes_apply_only_when_other_side_kept_row(tmp_path: Path) -> None:
 def test_local_edit_of_remote_deleted_row_is_conflict(tmp_path: Path) -> None:
     """이쪽이 고친 논문을 드라이브가 지웠으면 합치지 않는다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     copies = Copies(tmp_path, library(tmp_path, PaperData(title="A")))
     sql(copies.local, "UPDATE papers SET note = 'x'")
@@ -197,7 +197,7 @@ def test_local_edit_of_remote_deleted_row_is_conflict(tmp_path: Path) -> None:
 def test_reading_position_and_annotations_from_both_sides(tmp_path: Path) -> None:
     """같은 논문의 읽던 위치는 늦은 쪽을, 양쪽이 같은 ID로 넣은 주석은 둘 다 남긴다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     copies = Copies(tmp_path, library(tmp_path, PaperData(title="A")))
     for engine, page, at in ((copies.local, 3, "2026-11-15 10:00"), (copies.remote, 7, "2026-11-15 09:00")):
@@ -224,7 +224,7 @@ def test_reading_position_and_annotations_from_both_sides(tmp_path: Path) -> Non
 def test_pdf_versions_and_their_positions_merge_per_version(tmp_path: Path) -> None:
     """양쪽이 같은 논문에 다른 판을 받으면 둘 다 남고, 지금 판은 늦게 고른 판이다. 판마다의 위치도 따로 남는다.
 
-    @doc: docs/design/PdfVersions.md#7-테스트
+    @doc: knowledge/semantic/design/PdfVersions.md#7-테스트
     """
     copies = Copies(tmp_path, library(tmp_path, PaperData(title="A")))
     for engine, sha, at in ((copies.local, "a", "2026-11-18 10:00"), (copies.remote, "b", "2026-11-18 09:00")):
@@ -251,7 +251,7 @@ def test_pdf_versions_and_their_positions_merge_per_version(tmp_path: Path) -> N
 def test_same_setting_changed_differently_is_conflict(tmp_path: Path) -> None:
     """시각이 없는 설정을 양쪽이 다르게 바꾸면 합치지 않고, 같게 바꾸었거나 한쪽만 바꾸면 합친다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     copies = Copies(tmp_path, library(tmp_path))
     sql(copies.local, "INSERT INTO settings VALUES ('citing_limit', '20')")
@@ -265,7 +265,7 @@ def test_same_setting_changed_differently_is_conflict(tmp_path: Path) -> None:
 def test_base_with_old_schema_is_upgraded_before_merge(tmp_path: Path) -> None:
     """기준 사본이 옛 스키마여도 올린 뒤 합친다.
 
-    @doc: docs/design/DriveSync.md#9-테스트
+    @doc: knowledge/semantic/design/DriveSync.md#9-테스트
     """
     old = create_db_engine(tmp_path / "old.db")
     with old.begin() as connection:

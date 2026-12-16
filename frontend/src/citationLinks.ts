@@ -1,16 +1,16 @@
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
-// @doc: docs/design/ReaderCitations.md#3-참고문헌-항목-읽기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#3-참고문헌-항목-읽기
 
 import type { Rect } from './annotations'
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export interface CitationLink {
   page: number
   dest: string
   rects: Rect[]
 }
 
-// @doc: docs/design/ReaderCitations.md#3-참고문헌-항목-읽기
+// @doc: knowledge/semantic/design/ReaderCitations.md#3-참고문헌-항목-읽기
 export interface Anchor {
   name: string
   page: number
@@ -18,7 +18,7 @@ export interface Anchor {
   y: number | null
 }
 
-// @doc: docs/design/ReaderCitations.md#3-참고문헌-항목-읽기
+// @doc: knowledge/semantic/design/ReaderCitations.md#3-참고문헌-항목-읽기
 export interface TextPiece {
   str: string
   x: number
@@ -29,19 +29,19 @@ export interface TextPiece {
   font?: string
 }
 
-// @doc: docs/design/ReaderCitations.md#3-참고문헌-항목-읽기
+// @doc: knowledge/semantic/design/ReaderCitations.md#3-참고문헌-항목-읽기
 export const COLUMN_GAP = 50
-// @doc: docs/design/ReaderCitations.md#3-참고문헌-항목-읽기
+// @doc: knowledge/semantic/design/ReaderCitations.md#3-참고문헌-항목-읽기
 export const ENTRY_MAX_DROP = 80
-// @doc: docs/design/ReaderCitations.md#3-참고문헌-항목-읽기
+// @doc: knowledge/semantic/design/ReaderCitations.md#3-참고문헌-항목-읽기
 export const ENTRY_MAX_CHARS = 600
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function isCitationDest(dest: unknown): dest is string {
   return typeof dest === 'string' && dest.startsWith('cite.')
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function linkRect(viewportRect: number[], width: number, height: number): Rect {
   const [x1, y1, x2, y2] = viewportRect
   const left = Math.min(x1, x2)
@@ -49,7 +49,7 @@ export function linkRect(viewportRect: number[], width: number, height: number):
   return { x: left / width, y: top / height, w: Math.abs(x2 - x1) / width, h: Math.abs(y2 - y1) / height }
 }
 
-// @doc: docs/design/ReaderCitations.md#3-참고문헌-항목-읽기
+// @doc: knowledge/semantic/design/ReaderCitations.md#3-참고문헌-항목-읽기
 export function anchorFromDest(name: string, page: number, dest: unknown[]): Anchor {
   const kind = (dest[1] as { name?: string } | undefined)?.name
   if (kind === 'XYZ') {
@@ -73,7 +73,7 @@ function joinLines(lines: string[]): string {
   return text
 }
 
-// @doc: docs/design/ReaderCitations.md#3-참고문헌-항목-읽기
+// @doc: knowledge/semantic/design/ReaderCitations.md#3-참고문헌-항목-읽기
 export function referenceEntryText(anchor: Anchor, anchors: Anchor[], pieces: TextPiece[], pageRight: number): string {
   if (anchor.y === null) return ''
   const top = anchor.y

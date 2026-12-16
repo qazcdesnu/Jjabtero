@@ -1,7 +1,7 @@
 """서재 인용 그래프의 데이터와 API.
 
-@doc: docs/design/CitationGraph.md#2-그래프-데이터
-@doc: docs/design/CitationGraph.md#3-api
+@doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
+@doc: knowledge/semantic/design/CitationGraph.md#3-api
 """
 
 import json
@@ -26,16 +26,16 @@ from jjabtero.library import normalize_doi
 from jjabtero.models import Paper
 from jjabtero.semantic_scholar import PaperKeys, library_cites, paper_keys
 
-# @doc: docs/design/CitationGraph.md#2-그래프-데이터
+# @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
 OUTSIDE_LIMIT = 30
-# @doc: docs/design/CitationGraph.md#2-그래프-데이터
+# @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
 COUPLING_MIN = 2
 
 
 class GraphNode(BaseModel):
     """그래프의 점 하나. 서재 논문이면 `paper_id`, 서재 밖 논문이면 `score`가 있다.
 
-    @doc: docs/design/CitationGraph.md#2-그래프-데이터
+    @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
     """
 
     id: str
@@ -67,7 +67,7 @@ def publication_when(
     OpenAlex는 연도만 알 때 공개일을 1월 1일로 채우므로, 1월 1일은 날짜로 믿지 않는다. 그때 arXiv 논문이면
     arXiv 번호(`YYMM.NNNNN`)에서 연·월을 얻고, 아니면 연도만 안다.
 
-    @doc: docs/design/CitationGraph.md#4-화면
+    @doc: knowledge/semantic/design/CitationGraph.md#4-화면
     """
     if published and len(published) >= 10 and not published.endswith("-01-01"):
         return published[:10], "day"
@@ -83,7 +83,7 @@ def publication_when(
 class GraphEdge(BaseModel):
     """그래프의 선 하나. `cites`는 `source`가 `target`을 인용한다는 뜻이다.
 
-    @doc: docs/design/CitationGraph.md#2-그래프-데이터
+    @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
     """
 
     source: str
@@ -96,7 +96,7 @@ class GraphEdge(BaseModel):
 class CitationGraph(BaseModel):
     """서재 인용 그래프.
 
-    @doc: docs/design/CitationGraph.md#3-api
+    @doc: knowledge/semantic/design/CitationGraph.md#3-api
     """
 
     nodes: list[GraphNode]
@@ -113,7 +113,7 @@ def library_edges(
     `node_ids`는 OpenAlex ID에서 점 ID로, `rows_by_paper`는 OpenAlex ID에서 `relation_rows` 결과로 간다.
     `extra_cites`는 다른 출처(Semantic Scholar)로 찾은 인용(인용한 점 ID, 인용된 점 ID)이다.
 
-    @doc: docs/design/CitationGraph.md#2-그래프-데이터
+    @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
     """
     cites: set[tuple[str, str]] = set(extra_cites or ())
     for work, rows in rows_by_paper.items():
@@ -142,7 +142,7 @@ def library_edges(
 def outside_edges(item: Recommendation, node_ids: dict[str, str]) -> list[GraphEdge]:
     """서재 밖 논문 하나와 이어진 서재 논문들 사이의 선을 만든다.
 
-    @doc: docs/design/CitationGraph.md#2-그래프-데이터
+    @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
     """
     edges = []
     for source, relation in zip(item.sources, item.relations, strict=True):
@@ -180,7 +180,7 @@ def reference_edges(
 
     `node_ids`는 OpenAlex ID → 점 ID다.
 
-    @doc: docs/design/CitationGraph.md#2-그래프-데이터
+    @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
     """
     cites = {(edge.source, edge.target) for edge in edges if edge.kind == "cites"}
     added: list[GraphEdge] = []
@@ -210,8 +210,8 @@ def build_graph(
 ) -> CitationGraph:
     """서재 논문, 인용 데이터, 서지 정보, 서재 밖 추천으로 그래프를 만든다. 통계의 서재 안 인용도 이 그래프로 센다.
 
-    @doc: docs/design/CitationGraph.md#2-그래프-데이터
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
     nodes: list[GraphNode] = []
     node_ids: dict[str, str] = {}
@@ -268,7 +268,7 @@ def build_graph(
     return CitationGraph(nodes=nodes, edges=edges)
 
 
-# @doc: docs/design/CitationGraph.md#3-api
+# @doc: knowledge/semantic/design/CitationGraph.md#3-api
 router = APIRouter(prefix="/api/citations")
 
 
@@ -280,8 +280,8 @@ def citation_graph(
 ) -> CitationGraph:
     """`GET /api/citations/graph`를 처리한다. `tags`를 주면 그 태그를 모두 가진 서재 논문만으로 그린다.
 
-    @doc: docs/design/CitationGraph.md#3-api
-    @doc: docs/design/Tags.md#5-태그별-그래프
+    @doc: knowledge/semantic/design/CitationGraph.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#5-태그별-그래프
     """
     sync: CitationSync = request.app.state.citations
     store = sync.store

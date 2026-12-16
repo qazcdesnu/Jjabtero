@@ -1,14 +1,14 @@
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 
 import { computed, reactive } from 'vue'
 import { DuplicatePaperError, addPaper, fetchCitationGraph, type CitationGraph, type GraphNode } from './api'
 import { citedWorkInput } from './citationListState'
 
-// @doc: docs/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
 export const OUTSIDE_COUNT = 15
 
-// @doc: docs/design/CitationGraph.md#4-화면
-// @doc: docs/design/Tags.md#5-태그별-그래프
+// @doc: knowledge/semantic/design/CitationGraph.md#4-화면
+// @doc: knowledge/semantic/design/Tags.md#5-태그별-그래프
 export function createGraphState(
   onAdded: () => Promise<void> | void,
   deps = { fetchCitationGraph, addPaper },

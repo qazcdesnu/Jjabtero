@@ -1,6 +1,6 @@
 """서재 통계 계산과 API를 검증한다.
 
-@doc: docs/design/LibraryStats.md#7-테스트
+@doc: knowledge/semantic/design/LibraryStats.md#7-테스트
 """
 
 from pathlib import Path
@@ -15,7 +15,7 @@ from jjabtero.citations import CACHE_FILE
 def _openalex(request: httpx2.Request) -> httpx2.Response:
     """W100이 W1을 인용하는 서재를 답하는 가짜 OpenAlex.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     if request.url.host != "api.openalex.org":
         return httpx2.Response(404, json={})
@@ -37,7 +37,7 @@ def _openalex(request: httpx2.Request) -> httpx2.Response:
 def test_stats_api_filters_by_tags_and_reads_citation_cache(tmp_path: Path) -> None:
     """태그로 거르고, 캐시가 없으면 인용 항목을 비우며 파일을 만들지 않는다. 가져온 뒤에는 서재 안 인용과 피인용 수가 보인다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     app = create_app(
         frontend_dist=tmp_path / "missing",
@@ -65,7 +65,7 @@ def test_stats_api_filters_by_tags_and_reads_citation_cache(tmp_path: Path) -> N
 def test_stats_api_rejects_impossible_offset(tmp_path: Path) -> None:
     """시간대 차이가 14시간을 넘으면 422다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     app = create_app(frontend_dist=tmp_path / "missing", db_path=tmp_path / "library.db")
     assert TestClient(app).get("/api/stats", params={"offset": 900}).status_code == 422

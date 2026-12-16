@@ -1,7 +1,7 @@
 """논문 PDF의 판: 받을 수 있는 판 찾기(arXiv 개정판, OpenAlex 위치), 받아 둔 판 목록과 고르기.
 
-@doc: docs/design/PdfVersions.md#2-판을-찾는-곳
-@doc: docs/design/PdfVersions.md#5-api
+@doc: knowledge/semantic/design/PdfVersions.md#2-판을-찾는-곳
+@doc: knowledge/semantic/design/PdfVersions.md#5-api
 """
 
 import os
@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from jjabtero.citations import OPENALEX_WORKS_URL
 from jjabtero.models import Paper, PaperPdf
 
-# @doc: docs/design/PdfVersions.md#2-판을-찾는-곳
+# @doc: knowledge/semantic/design/PdfVersions.md#2-판을-찾는-곳
 ARXIV_OAI_URL = "https://export.arxiv.org/oai2"
 _ARXIV_RAW = "{http://arxiv.org/OAI/arXivRaw/}"
 _ARXIV_DOI = re.compile(r"^10\.48550/arxiv\.(.+)$", re.IGNORECASE)
@@ -37,7 +37,7 @@ class PdfVersionOut(BaseModel):
     `key`는 받기에 쓰는 이름(`arxiv:v3`, `url:<주소>`), `date`는 arXiv 판의 날짜(`YYYY-MM-DD`), `latest`는 가장 늦은
     arXiv 판인지, `saved_sha256`은 이미 받아 둔 판이면 그 판의 SHA-256이다.
 
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
 
     key: str
@@ -51,7 +51,7 @@ class PdfVersionOut(BaseModel):
 class SavedVersionOut(BaseModel):
     """받아 둔 판 하나.
 
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
 
     sha256: str
@@ -65,7 +65,7 @@ class SavedVersionOut(BaseModel):
 def arxiv_id(url: str | None) -> tuple[str, str | None] | None:
     """arXiv 주소에서 (번호, 판)을 읽는다. 판이 없는 주소이면 판은 `None`이다. arXiv 주소가 아니면 `None`이다.
 
-    @doc: docs/design/PdfVersions.md#2-판을-찾는-곳
+    @doc: knowledge/semantic/design/PdfVersions.md#2-판을-찾는-곳
     """
     match = _ARXIV_URL.match(url or "")
     if match is None:
@@ -76,7 +76,7 @@ def arxiv_id(url: str | None) -> tuple[str, str | None] | None:
 def parse_arxiv_versions(xml: str) -> list[tuple[str, str | None]]:
     """arXiv OAI-PMH `arXivRaw` 응답에서 (판, 날짜 `YYYY-MM-DD`)를 판 순서대로 읽는다. 기록이 없으면 빈 목록이다.
 
-    @doc: docs/design/PdfVersions.md#2-판을-찾는-곳
+    @doc: knowledge/semantic/design/PdfVersions.md#2-판을-찾는-곳
     """
     try:
         root = ElementTree.fromstring(xml)
@@ -99,7 +99,7 @@ def parse_arxiv_versions(xml: str) -> list[tuple[str, str | None]]:
 def arxiv_versions(http: httpx2.Client, number: str) -> list[tuple[str, str | None]]:
     """arXiv 논문의 (판, 날짜) 목록을 arXiv의 공식 메타데이터 API(OAI-PMH)로 찾는다.
 
-    @doc: docs/design/PdfVersions.md#2-판을-찾는-곳
+    @doc: knowledge/semantic/design/PdfVersions.md#2-판을-찾는-곳
     """
     params = {"verb": "GetRecord", "identifier": f"oai:arXiv.org:{number}", "metadataPrefix": "arXivRaw"}
     response = http.get(ARXIV_OAI_URL, params=params, follow_redirects=True, timeout=30)
@@ -136,7 +136,7 @@ def _paper_arxiv_number(paper: Paper, locations: list[dict]) -> str | None:
 def location_versions(locations: list[dict]) -> list[PdfVersionOut]:
     """OpenAlex 위치 가운데 공개 PDF 주소가 있고 arXiv가 아닌 것을 판으로 고른다. 같은 주소는 한 번만 쓴다.
 
-    @doc: docs/design/PdfVersions.md#2-판을-찾는-곳
+    @doc: knowledge/semantic/design/PdfVersions.md#2-판을-찾는-곳
     """
     found: list[PdfVersionOut] = []
     seen: set[str] = set()
@@ -158,7 +158,7 @@ def available_versions(http: httpx2.Client, paper: Paper) -> list[PdfVersionOut]
 
     받아 둔 판과 주소가 같으면 `saved_sha256`을 채운다. 네트워크 오류는 `httpx2.HTTPError`로 낸다.
 
-    @doc: docs/design/PdfVersions.md#2-판을-찾는-곳
+    @doc: knowledge/semantic/design/PdfVersions.md#2-판을-찾는-곳
     """
     locations = _openalex_locations(http, paper.openalex_id)
     found = location_versions(locations)
@@ -184,7 +184,7 @@ def available_versions(http: httpx2.Client, paper: Paper) -> list[PdfVersionOut]
 def saved_label(pdf: PaperPdf) -> str:
     """받아 둔 판의 이름. 출처 주소와 출처로 정한다.
 
-    @doc: docs/design/PdfVersions.md#2-판을-찾는-곳
+    @doc: knowledge/semantic/design/PdfVersions.md#2-판을-찾는-곳
     """
     found = arxiv_id(pdf.source_url)
     if found:
@@ -199,7 +199,7 @@ def saved_label(pdf: PaperPdf) -> str:
 def saved_out(paper: Paper) -> list[SavedVersionOut]:
     """받아 둔 판 목록. 지금 판이 먼저다.
 
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     current = paper.pdf
     return [
@@ -215,7 +215,7 @@ def saved_out(paper: Paper) -> list[SavedVersionOut]:
     ]
 
 
-# @doc: docs/design/PdfVersions.md#5-api
+# @doc: knowledge/semantic/design/PdfVersions.md#5-api
 router = APIRouter(prefix="/api/papers")
 
 
@@ -235,7 +235,7 @@ def _paper(session: Session, paper_id: int) -> Paper:
 def saved_versions(paper_id: int, session: Annotated[Session, Depends(_session)]) -> list[SavedVersionOut]:
     """`GET /api/papers/{paper_id}/pdf/versions`를 처리한다. 바깥 요청을 하지 않는다.
 
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     return saved_out(_paper(session, paper_id))
 
@@ -246,7 +246,7 @@ def remote_versions(
 ) -> list[PdfVersionOut]:
     """`GET /api/papers/{paper_id}/pdf/versions/available`를 처리한다. 찾기에 실패하면 502다.
 
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     paper = _paper(session, paper_id)
     try:
@@ -258,7 +258,7 @@ def remote_versions(
 class SelectIn(BaseModel):
     """고를 판.
 
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
 
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -270,7 +270,7 @@ def select_version(
 ) -> list[SavedVersionOut]:
     """`PUT /api/papers/{paper_id}/pdf/selected`를 처리한다. 받아 둔 판을 지금 판으로 고른다.
 
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     paper = _paper(session, paper_id)
     pdf = paper.pdf_version(data.sha256)

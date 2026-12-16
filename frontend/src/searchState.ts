@@ -1,4 +1,4 @@
-// @doc: docs/design/PaperSearch.md#4-화면
+// @doc: knowledge/semantic/design/PaperSearch.md#4-화면
 
 import { computed, reactive } from 'vue'
 import {
@@ -10,30 +10,30 @@ import {
   type SearchResult,
 } from './api'
 
-// @doc: docs/design/PaperSearch.md#4-화면
+// @doc: knowledge/semantic/design/PaperSearch.md#4-화면
 export const SEARCH_MODES = [
   { value: 'all', label: '일반', placeholder: '논문 제목, 저자, 주제로 검색' },
   { value: 'title', label: '제목', placeholder: '논문 제목으로 검색' },
   { value: 'author', label: '저자', placeholder: '저자 이름(여럿이면 쉼표로: Robeyns, Aitchison)' },
 ] as const
 
-// @doc: docs/design/PaperSearch.md#4-화면
+// @doc: knowledge/semantic/design/PaperSearch.md#4-화면
 export const SEARCH_SOURCES = [
   { name: 'openalex', label: 'OpenAlex' },
   { name: 'arxiv', label: 'arXiv' },
 ] as const
 
-// @doc: docs/design/PaperSearch.md#4-화면
+// @doc: knowledge/semantic/design/PaperSearch.md#4-화면
 export function sourceLabel(name: string): string {
   return SEARCH_SOURCES.find((source) => source.name === name)?.label ?? name
 }
 
-// @doc: docs/design/PaperSearch.md#4-화면
+// @doc: knowledge/semantic/design/PaperSearch.md#4-화면
 export function resultKey(result: SearchResult): string {
   return `${result.source}:${result.source_id}`
 }
 
-// @doc: docs/design/PaperSearch.md#4-화면
+// @doc: knowledge/semantic/design/PaperSearch.md#4-화면
 export function createSearchState(deps = { searchPapers, addPaper }) {
   const state = reactive({
     query: '',

@@ -1,10 +1,10 @@
-<!-- @doc: docs/design/LibraryView.md#3-화면 -->
-<!-- @doc: docs/design/Reader.md#6-화면 -->
-<!-- @doc: docs/design/Citations.md#6-api와-화면 -->
-<!-- @doc: docs/design/ReadingStatus.md#3-화면 -->
-<!-- @doc: docs/design/CitationStyles.md#5-복사 -->
-<!-- @doc: docs/design/AddPaper.md#5-화면 -->
-<!-- @doc: docs/design/Tags.md#4-화면 -->
+<!-- @doc: knowledge/semantic/design/LibraryView.md#3-화면 -->
+<!-- @doc: knowledge/semantic/design/Reader.md#6-화면 -->
+<!-- @doc: knowledge/semantic/design/Citations.md#6-api와-화면 -->
+<!-- @doc: knowledge/semantic/design/ReadingStatus.md#3-화면 -->
+<!-- @doc: knowledge/semantic/design/CitationStyles.md#5-복사 -->
+<!-- @doc: knowledge/semantic/design/AddPaper.md#5-화면 -->
+<!-- @doc: knowledge/semantic/design/Tags.md#4-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Chip from 'primevue/chip'
@@ -130,7 +130,7 @@ function askRemove(event: Event) {
         aria-label="읽기 상태"
         @update:model-value="changeStatus"
       />
-      <!-- @doc: docs/design/LibraryStats.md#31-다-읽은-시각 -->
+      <!-- @doc: knowledge/semantic/design/LibraryStats.md#31-다-읽은-시각 -->
       <p v-if="paper.read_at" class="text-xs text-surface-500 tabular-nums">다 읽은 날 {{ formatDateTime(paper.read_at) }}</p>
     </div>
 
@@ -139,7 +139,7 @@ function askRemove(event: Event) {
       <dd>{{ paper.year ?? '—' }}</dd>
       <dt class="text-surface-500">게재처</dt>
       <dd>{{ paper.venue ?? '—' }}</dd>
-      <!-- @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문 -->
+      <!-- @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문 -->
       <dt class="text-surface-500">분야</dt>
       <dd>{{ [paper.field, paper.subfield].filter(Boolean).join(' › ') || '—' }}</dd>
       <dt class="text-surface-500">DOI</dt>

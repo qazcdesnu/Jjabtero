@@ -3,7 +3,7 @@
 OpenAlex의 참고문헌 목록은 빠진 것이 많아(예: 'Attention Is All You Need'는 40개 가운데 35개),
 서재 논문 사이의 인용 선이 빠진다. Semantic Scholar의 참고문헌을 함께 받아 DOI, arXiv ID, 제목으로 맞춘다.
 
-@doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+@doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
 """
 
 import os
@@ -20,15 +20,15 @@ from sqlalchemy import Boolean, Column, Engine, MetaData, String, Table, delete,
 
 from jjabtero.titles import normalize
 
-# @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+# @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
 S2_PAPER_URL = "https://api.semanticscholar.org/graph/v1/paper"
-# @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+# @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
 S2_REFRESH_AFTER = timedelta(days=7)
-# @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+# @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
 S2_REQUEST_GAP_SECONDS = 1.1
-# @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+# @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
 S2_REFERENCE_LIMIT = 1000
-# @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+# @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
 MIN_TITLE_WORDS = 3
 
 _ARXIV_DOI = re.compile(r"^10\.48550/arxiv\.(.+)$", re.IGNORECASE)
@@ -55,7 +55,7 @@ _s2_references = Table(
 class S2BudgetError(Exception):
     """Semantic Scholar가 요청을 잠시 막았다(응답 429).
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
 
 
@@ -63,7 +63,7 @@ class S2BudgetError(Exception):
 class PaperKeys:
     """논문을 맞추는 데 쓰는 식별자. DOI와 arXiv ID는 소문자, 제목은 다듬은 글이다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
 
     doi: str | None
@@ -74,7 +74,7 @@ class PaperKeys:
 def arxiv_id(value: str | None) -> str | None:
     """arXiv ID를 소문자로, 버전(`v2` 등)과 `arXiv:` 머리를 떼고 돌려준다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
     if not value:
         return None
@@ -85,7 +85,7 @@ def arxiv_id(value: str | None) -> str | None:
 def paper_keys(doi: str | None, title: str | None, arxiv: str | None = None) -> PaperKeys:
     """DOI, 제목, arXiv ID로 맞추기용 식별자를 만든다. arXiv DOI면 arXiv ID도 얻는다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
     plain_doi = doi.strip().lower() if doi else None
     match = _ARXIV_DOI.match(plain_doi or "")
@@ -100,7 +100,7 @@ def paper_keys(doi: str | None, title: str | None, arxiv: str | None = None) -> 
 def same_paper(a: PaperKeys, b: PaperKeys) -> bool:
     """DOI, arXiv ID, 제목 가운데 하나라도 같으면 같은 논문이다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
     return bool(
         (a.doi and a.doi == b.doi) or (a.arxiv and a.arxiv == b.arxiv) or (a.title and a.title == b.title)
@@ -110,7 +110,7 @@ def same_paper(a: PaperKeys, b: PaperKeys) -> bool:
 class RequestGap:
     """요청을 보내기 시작한 시각 사이를 [S2_REQUEST_GAP_SECONDS] 이상 띄운다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
 
     def __init__(
@@ -126,7 +126,7 @@ class RequestGap:
     def wait(self) -> None:
         """앞 요청에서 간격이 다 지나지 않았으면 남은 만큼 기다린 뒤, 이번 요청 시각을 적는다.
 
-        @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+        @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
         """
         with self._lock:
             if self._last is not None:
@@ -160,7 +160,7 @@ def fetch_references(http: httpx2.Client, doi: str, title: str | None = None) ->
 
     둘 다 없으면 `None`이다. 학회판 DOI가 Semantic Scholar에 없는 경우가 있다(예: SE Networks의 CVPR DOI).
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
     params = {"fields": "title,externalIds", "limit": str(S2_REFERENCE_LIMIT)}
     body = _get(http, f"DOI:{doi}/references", params)
@@ -185,7 +185,7 @@ def fetch_references(http: httpx2.Client, doi: str, title: str | None = None) ->
 class S2Store:
     """인용 캐시 파일 안의 Semantic Scholar 참고문헌 표. 서재 논문의 DOI로 묶는다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
 
     def __init__(self, engine: Engine) -> None:
@@ -196,7 +196,7 @@ class S2Store:
     def save(self, paper: str, references: list[PaperKeys] | None, now: datetime) -> None:
         """논문 하나의 참고문헌을 바꿔 저장한다. `None`은 Semantic Scholar에 없다는 뜻이다.
 
-        @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+        @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
         """
         with self.engine.begin() as connection:
             connection.execute(delete(_s2_references).where(_s2_references.c.paper == paper))
@@ -210,7 +210,7 @@ class S2Store:
     def stale(self, papers: list[str], now: datetime) -> list[str]:
         """확인한 적이 없거나 확인한 지 7일이 지난 논문을 오래된 것부터 돌려준다.
 
-        @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+        @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
         """
         with self.engine.connect() as connection:
             fetched = dict(connection.execute(select(_s2_fetches.c.paper, _s2_fetches.c.fetched_at)).all())
@@ -221,7 +221,7 @@ class S2Store:
     def references(self) -> dict[str, list[PaperKeys]]:
         """논문마다의 참고문헌 식별자.
 
-        @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+        @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
         """
         found: dict[str, list[PaperKeys]] = {}
         with self.engine.connect() as connection:
@@ -232,7 +232,7 @@ class S2Store:
     def checked_count(self, papers: set[str]) -> int:
         """이 논문들 가운데 Semantic Scholar에서 참고문헌을 받은 수.
 
-        @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+        @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
         """
         with self.engine.connect() as connection:
             rows = connection.execute(select(_s2_fetches.c.paper).where(_s2_fetches.c.found.is_(True)))
@@ -241,7 +241,7 @@ class S2Store:
     def prune(self, keep: set[str]) -> None:
         """서재에 없는 논문의 기록을 지운다.
 
-        @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+        @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
         """
         with self.engine.begin() as connection:
             connection.execute(delete(_s2_references).where(_s2_references.c.paper.not_in(keep)))
@@ -259,7 +259,7 @@ def refresh_references(
 
     요청 사이 간격은 요청마다 [RequestGap]이 지키고, 429를 받으면 멈춘다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
     titles = dict(papers)
     store.prune(set(titles))
@@ -283,7 +283,7 @@ def library_cites(papers: list[tuple[str, str | None, PaperKeys]], references: d
 
     `papers`는 (점 ID, 저장 열쇠인 DOI, 식별자)다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
     found: set[tuple[str, str]] = set()
     for citing, key, _ in papers:

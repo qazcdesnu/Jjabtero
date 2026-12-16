@@ -1,6 +1,6 @@
 """사용자 설정의 저장과 API를 검증한다.
 
-@doc: docs/design/Settings.md#5-테스트
+@doc: knowledge/semantic/design/Settings.md#5-테스트
 """
 
 from pathlib import Path
@@ -17,7 +17,7 @@ from jjabtero.settings import SETTINGS, SettingError, read_settings, update_sett
 def session(tmp_path: Path) -> Session:
     """마이그레이션을 끝낸 임시 데이터베이스의 세션.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     engine = create_db_engine(tmp_path / "library.db")
     upgrade_database(engine)
@@ -28,7 +28,7 @@ def session(tmp_path: Path) -> Session:
 def test_defaults_when_nothing_saved(session: Session) -> None:
     """저장한 것이 없으면 기본값이다. `citing_limit` 기본값은 10이다.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     assert read_settings(session) == {"citing_limit": 10}
     assert {spec.key: spec.default for spec in SETTINGS} == {"citing_limit": 10}
@@ -37,7 +37,7 @@ def test_defaults_when_nothing_saved(session: Session) -> None:
 def test_update_saves_and_reads_back(session: Session) -> None:
     """바꾼 값을 저장하고 다시 읽는다.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     assert update_settings(session, {"citing_limit": 50}) == {"citing_limit": 50}
     assert read_settings(session) == {"citing_limit": 50}
@@ -51,7 +51,7 @@ def test_update_saves_and_reads_back(session: Session) -> None:
 def test_update_rejects_invalid_and_saves_nothing(session: Session, changes: dict) -> None:
     """모르는 키, 범위 밖, 정수가 아닌 값은 거절하고 아무것도 저장하지 않는다.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     with pytest.raises(SettingError):
         update_settings(session, changes)
@@ -61,7 +61,7 @@ def test_update_rejects_invalid_and_saves_nothing(session: Session, changes: dic
 def test_broken_stored_value_falls_back_to_default(session: Session) -> None:
     """저장된 값이 정수가 아니거나 범위를 벗어나면 기본값을 쓴다.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     session.add(Setting(key="citing_limit", value="many"))
     session.commit()

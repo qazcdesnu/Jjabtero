@@ -1,4 +1,4 @@
-// @doc: docs/design/AiChat.md#6-화면
+// @doc: knowledge/semantic/design/AiChat.md#6-화면
 
 import { reactive } from 'vue'
 import { chooseAiModel, deleteAiKey, fetchAiKey, fetchAiModels, saveAiKey, type AiKeyStatus, type AiModel } from './api'
@@ -10,7 +10,7 @@ function message(error: unknown): string {
 }
 
 // 프로필 창의 API 키와 모델 상태. 입력한 키는 등록하면 바로 비운다.
-// @doc: docs/design/AiChat.md#6-화면
+// @doc: knowledge/semantic/design/AiChat.md#6-화면
 export function createProfileState(deps = DEPS) {
   const state = reactive({
     status: null as AiKeyStatus | null,

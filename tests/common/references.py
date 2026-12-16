@@ -1,6 +1,6 @@
 """test_references 단위·통합 테스트가 함께 쓰는 도우미.
 
-@doc: docs/design/ReaderCitations.md#4-논문-찾기
+@doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
 """
 
 

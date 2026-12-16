@@ -1,8 +1,8 @@
-// @doc: docs/design/LibraryFilter.md#2-필터-조건
+// @doc: knowledge/semantic/design/LibraryFilter.md#2-필터-조건
 
 import type { Paper } from './api'
 
-// @doc: docs/design/LibraryFilter.md#2-필터-조건
+// @doc: knowledge/semantic/design/LibraryFilter.md#2-필터-조건
 export interface LibraryFilter {
   text: string
   tags: string[]
@@ -14,12 +14,12 @@ export interface LibraryFilter {
   yearTo: number | null
 }
 
-// @doc: docs/design/LibraryFilter.md#2-필터-조건
+// @doc: knowledge/semantic/design/LibraryFilter.md#2-필터-조건
 export function emptyFilter(): LibraryFilter {
   return { text: '', tags: [], itemTypes: [], readStatuses: [], subfields: [], yearFrom: null, yearTo: null }
 }
 
-// @doc: docs/design/LibraryFilter.md#2-필터-조건
+// @doc: knowledge/semantic/design/LibraryFilter.md#2-필터-조건
 export function isFilterActive(filter: LibraryFilter): boolean {
   return (
     filter.text.trim() !== '' ||
@@ -55,13 +55,13 @@ function matches(paper: Paper, filter: LibraryFilter, words: string[]): boolean 
   return true
 }
 
-// @doc: docs/design/LibraryFilter.md#2-필터-조건
+// @doc: knowledge/semantic/design/LibraryFilter.md#2-필터-조건
 export function filterPapers(papers: Paper[], filter: LibraryFilter): Paper[] {
   const words = filter.text.trim().toLowerCase().split(/\s+/).filter((word) => word !== '')
   return papers.filter((paper) => matches(paper, filter, words))
 }
 
-// @doc: docs/design/LibraryFilter.md#2-필터-조건
+// @doc: knowledge/semantic/design/LibraryFilter.md#2-필터-조건
 export function tagCounts(papers: Paper[]): { name: string; count: number }[] {
   const counts = new Map<string, number>()
   for (const paper of papers) {
@@ -75,7 +75,7 @@ export function tagCounts(papers: Paper[]): { name: string; count: number }[] {
 }
 
 // 서재 논문에 있는 세부 학문을 이름순으로 돌려준다. 학문 이름을 함께 보여 준다
-// @doc: docs/design/LibraryFilter.md#4-화면
+// @doc: knowledge/semantic/design/LibraryFilter.md#4-화면
 export function subfieldOptions(papers: Paper[]): { value: string; label: string }[] {
   const fields = new Map<string, string>()
   for (const paper of papers) {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 논문 상세의 정보 고치기 창
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'

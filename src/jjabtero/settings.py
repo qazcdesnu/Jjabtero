@@ -1,6 +1,6 @@
 """사용자 설정의 항목, 저장, API.
 
-@doc: docs/design/Settings.md#1-항목
+@doc: knowledge/semantic/design/Settings.md#1-항목
 """
 
 from collections.abc import Iterator
@@ -18,7 +18,7 @@ from jjabtero.models import Setting
 class SettingSpec:
     """설정 항목 하나의 정의. 지금 설정은 모두 정수다.
 
-    @doc: docs/design/Settings.md#1-항목
+    @doc: knowledge/semantic/design/Settings.md#1-항목
     """
 
     key: str
@@ -29,7 +29,7 @@ class SettingSpec:
     maximum: int
 
 
-# @doc: docs/design/Settings.md#1-항목
+# @doc: knowledge/semantic/design/Settings.md#1-항목
 SETTINGS: tuple[SettingSpec, ...] = (
     SettingSpec(
         key="citing_limit",
@@ -47,7 +47,7 @@ _SPECS = {spec.key: spec for spec in SETTINGS}
 class SettingError(ValueError):
     """모르는 키이거나 허용 범위를 벗어난 값이다.
 
-    @doc: docs/design/Settings.md#2-저장
+    @doc: knowledge/semantic/design/Settings.md#2-저장
     """
 
 
@@ -62,7 +62,7 @@ def _valid(spec: SettingSpec, value: Any) -> bool:
 def read_settings(session: Session) -> dict[str, int]:
     """모든 항목의 현재 값을 돌려준다. 저장된 값이 깨졌으면 기본값을 쓴다.
 
-    @doc: docs/design/Settings.md#2-저장
+    @doc: knowledge/semantic/design/Settings.md#2-저장
     """
     stored = {row.key: row.value for row in session.query(Setting)}
     values: dict[str, int] = {}
@@ -78,7 +78,7 @@ def read_settings(session: Session) -> dict[str, int]:
 def update_settings(session: Session, changes: dict[str, Any]) -> dict[str, int]:
     """바꿀 항목을 모두 검사한 뒤 저장하고 현재 값을 돌려준다.
 
-    @doc: docs/design/Settings.md#2-저장
+    @doc: knowledge/semantic/design/Settings.md#2-저장
     """
     for key, value in changes.items():
         spec = _SPECS.get(key)
@@ -94,14 +94,14 @@ def update_settings(session: Session, changes: dict[str, Any]) -> dict[str, int]
     return read_settings(session)
 
 
-# @doc: docs/design/Settings.md#3-api
+# @doc: knowledge/semantic/design/Settings.md#3-api
 router = APIRouter(prefix="/api")
 
 
 class SettingOut(BaseModel):
     """설정 항목 하나의 응답.
 
-    @doc: docs/design/Settings.md#3-api
+    @doc: knowledge/semantic/design/Settings.md#3-api
     """
 
     key: str
@@ -137,7 +137,7 @@ def _out(values: dict[str, int]) -> list[SettingOut]:
 def read_settings_api(session: Annotated[Session, Depends(_session)]) -> list[SettingOut]:
     """`GET /api/settings`를 처리한다.
 
-    @doc: docs/design/Settings.md#3-api
+    @doc: knowledge/semantic/design/Settings.md#3-api
     """
     return _out(read_settings(session))
 
@@ -150,7 +150,7 @@ def update_settings_api(
 ) -> list[SettingOut]:
     """`PUT /api/settings`를 처리한다.
 
-    @doc: docs/design/Settings.md#3-api
+    @doc: knowledge/semantic/design/Settings.md#3-api
     """
     try:
         values = update_settings(session, changes)

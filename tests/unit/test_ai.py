@@ -1,6 +1,6 @@
 """AI 대화의 마스터 키, API 키 암호화 저장, 모델 고르기를 검증한다.
 
-@doc: docs/design/AiChat.md#7-테스트
+@doc: knowledge/semantic/design/AiChat.md#7-테스트
 """
 
 import os
@@ -16,7 +16,7 @@ from jjabtero.ai import SECRET_FILE, ModelOut, default_model, is_chat_model, mas
 def test_master_key_prefers_env_then_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """환경 변수가 먼저고, 없으면 파일을 읽는다. 둘 다 없으면 만들라고 할 때만 만든다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     assert master_cipher(tmp_path) is None
     assert not (tmp_path / SECRET_FILE).exists()
@@ -54,7 +54,7 @@ def test_master_key_prefers_env_then_file(tmp_path: Path, monkeypatch: pytest.Mo
 def test_is_chat_model(name: str, chat: bool) -> None:
     """대화에 쓰는 언어 모델만 고른다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     assert is_chat_model(name) is chat
 
@@ -62,7 +62,7 @@ def test_is_chat_model(name: str, chat: bool) -> None:
 def test_default_model_prefers_flash() -> None:
     """`gemini-2.5-flash`가 있으면 그것을, 없으면 첫 모델을 고른다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     flash = ModelOut(name="gemini-2.5-flash", label="", description="")
     pro = ModelOut(name="gemini-2.5-pro", label="", description="")
@@ -74,7 +74,7 @@ def test_default_model_prefers_flash() -> None:
 def test_print_secret_key(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """`--print-secret-key`는 마스터 키를 출력하고, 없으면 오류로 끝난다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(cli.uvicorn, "run", lambda app, **kwargs: pytest.fail("서버를 띄우면 안 됩니다"))

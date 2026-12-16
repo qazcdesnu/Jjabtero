@@ -1,6 +1,6 @@
 """논문 PDF의 판: 판 찾기, 받아 둔 판, 고르기, 판마다의 위치와 주석을 검증한다.
 
-@doc: docs/design/PdfVersions.md#7-테스트
+@doc: knowledge/semantic/design/PdfVersions.md#7-테스트
 """
 
 from pathlib import Path
@@ -15,7 +15,7 @@ from common.pdfs import FakeWeb, add_paper, make_app
 class VersionsWeb(FakeWeb):
     """OpenAlex 위치와 arXiv 메타데이터에 답하는 가짜 웹. PDF 주소마다 다른 내용을 준다.
 
-    @doc: docs/design/PdfVersions.md#7-테스트
+    @doc: knowledge/semantic/design/PdfVersions.md#7-테스트
     """
 
     def __init__(self, locations: list[dict] | None = None, arxiv: str = ARXIV_RAW, arxiv_status: int = 200) -> None:
@@ -36,7 +36,7 @@ class VersionsWeb(FakeWeb):
 def test_available_versions_from_openalex_and_arxiv(tmp_path: Path) -> None:
     """받을 수 있는 판은 OpenAlex 위치 다음에 arXiv 판을 최신부터 두고, 받아 둔 판은 표시한다.
 
-    @doc: docs/design/PdfVersions.md#7-테스트
+    @doc: knowledge/semantic/design/PdfVersions.md#7-테스트
     """
     app, _ = make_app(tmp_path, VersionsWeb())
     client = TestClient(app)
@@ -57,7 +57,7 @@ def test_available_versions_from_openalex_and_arxiv(tmp_path: Path) -> None:
 def test_available_versions_without_openalex_uses_arxiv_doi_and_reports_failure(tmp_path: Path) -> None:
     """OpenAlex에 연결되지 않은 arXiv 논문은 DOI로 arXiv 판을 찾고, 찾기에 실패하면 502다.
 
-    @doc: docs/design/PdfVersions.md#7-테스트
+    @doc: knowledge/semantic/design/PdfVersions.md#7-테스트
     """
     web = VersionsWeb()
     app, _ = make_app(tmp_path, web)
@@ -73,7 +73,7 @@ def test_available_versions_without_openalex_uses_arxiv_doi_and_reports_failure(
 def test_fetch_versions_keeps_each_and_select_switches(tmp_path: Path) -> None:
     """판을 받을 때마다 판이 늘고 지금 판이 되며, 같은 내용은 늘지 않고, 받아 둔 판을 골라 바꾼다. 모르는 판은 404다.
 
-    @doc: docs/design/PdfVersions.md#7-테스트
+    @doc: knowledge/semantic/design/PdfVersions.md#7-테스트
     """
     app, _ = make_app(tmp_path, VersionsWeb())
     client = TestClient(app)
@@ -101,7 +101,7 @@ def test_fetch_versions_keeps_each_and_select_switches(tmp_path: Path) -> None:
 def test_positions_and_annotations_are_per_version(tmp_path: Path) -> None:
     """읽던 위치와 주석은 판마다 따로이고, 판을 주지 않으면 지금 판이다. 마지막으로 읽은 시각은 판 가운데 가장 늦은 것이다.
 
-    @doc: docs/design/PdfVersions.md#7-테스트
+    @doc: knowledge/semantic/design/PdfVersions.md#7-테스트
     """
     app, _ = make_app(tmp_path, VersionsWeb())
     client = TestClient(app)

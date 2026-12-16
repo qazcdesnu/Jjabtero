@@ -1,11 +1,11 @@
-# ProjInit 검사기 설정. 형식은 docs/VerificationTools.md 11절에 있다.
+# ProjInit 검사기 설정. 형식은 knowledge/procedural/VerificationTools.md 11절에 있다.
 
 [projinit]
-version = "0.2.0"
+version = "0.6.6"
 source = "git+https://github.com/qazcdesnu/ProjInit"
 
 [paths]
-docs = "docs"
+knowledge = "knowledge"
 entry = "CLAUDE.md"
 code_roots = ["src", "tests", "frontend/src"]
 

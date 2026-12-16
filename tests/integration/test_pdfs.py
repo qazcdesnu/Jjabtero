@@ -1,6 +1,6 @@
 """논문 PDF의 가져오기, 보관, 내려주기를 검증한다.
 
-@doc: docs/design/Reader.md#8-테스트
+@doc: knowledge/semantic/design/Reader.md#8-테스트
 """
 
 import hashlib
@@ -19,7 +19,7 @@ ARXIV_DOI = "10.48550/arxiv.1706.03762"
 def test_fetch_uses_openalex_pdf_and_stores_locally_and_in_drive(tmp_path: Path) -> None:
     """OpenAlex의 공개 PDF를 받아 로컬 사본과 드라이브 `Jjabtero/pdfs/`에 둔다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     web = FakeWeb()
     app, drive = make_app(tmp_path, web)
@@ -42,7 +42,7 @@ def test_fetch_uses_openalex_pdf_and_stores_locally_and_in_drive(tmp_path: Path)
 def test_fetch_falls_back_to_arxiv_doi(tmp_path: Path) -> None:
     """OpenAlex에 공개 PDF가 없어도 arXiv DOI면 arXiv PDF를 받는다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     web = FakeWeb(oa_url=None)
     app, _ = make_app(tmp_path, web)
@@ -55,7 +55,7 @@ def test_fetch_falls_back_to_arxiv_doi(tmp_path: Path) -> None:
 def test_fetch_without_open_pdf_is_404(tmp_path: Path) -> None:
     """공개 PDF가 없으면 404와 직접 올리라는 안내다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     app, _ = make_app(tmp_path, FakeWeb(oa_url=None))
     client = TestClient(app)
@@ -67,7 +67,7 @@ def test_fetch_without_open_pdf_is_404(tmp_path: Path) -> None:
 def test_fetch_rejects_html(tmp_path: Path) -> None:
     """PDF가 아닌 내용을 받으면 502로 거절하고 저장하지 않는다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     app, _ = make_app(tmp_path, FakeWeb(body=b"<html>login</html>"))
     client = TestClient(app)
@@ -79,7 +79,7 @@ def test_fetch_rejects_html(tmp_path: Path) -> None:
 def test_upload_replaces_and_validates(tmp_path: Path) -> None:
     """올린 PDF는 옛 PDF를 바꾸고, PDF가 아니면 415, 너무 크면 413이다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     app, _ = make_app(tmp_path, FakeWeb())
     client = TestClient(app)
@@ -99,7 +99,7 @@ def test_upload_replaces_and_validates(tmp_path: Path) -> None:
 def test_missing_local_copy_is_restored_from_drive(tmp_path: Path) -> None:
     """로컬 사본이 없으면(다른 컴퓨터나 재시작한 서버) 드라이브에서 받아 둔다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     app, _ = make_app(tmp_path, FakeWeb())
     client = TestClient(app)
@@ -114,7 +114,7 @@ def test_missing_local_copy_is_restored_from_drive(tmp_path: Path) -> None:
 def test_without_drive_keeps_local_only(tmp_path: Path) -> None:
     """드라이브에 연결되어 있지 않으면 로컬 사본만 둔다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     app, drive = make_app(tmp_path, FakeWeb(), connected=False)
     client = TestClient(app)
@@ -129,7 +129,7 @@ def test_without_drive_keeps_local_only(tmp_path: Path) -> None:
 def test_unknown_paper_is_404(tmp_path: Path, method: str, path: str) -> None:
     """없는 논문은 404다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     app, _ = make_app(tmp_path, FakeWeb())
     client = TestClient(app)
@@ -140,7 +140,7 @@ def test_unknown_paper_is_404(tmp_path: Path, method: str, path: str) -> None:
 def test_deleting_paper_removes_pdf_link(tmp_path: Path) -> None:
     """논문을 지우면 PDF 연결도 지운다. 드라이브 파일은 남긴다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     app, drive = make_app(tmp_path, FakeWeb())
     client = TestClient(app)
@@ -157,7 +157,7 @@ def test_deleting_paper_removes_pdf_link(tmp_path: Path) -> None:
 def test_arxiv_abstract_page_becomes_pdf_url(tmp_path: Path) -> None:
     """OpenAlex가 arXiv 소개 페이지를 주면 PDF 주소로 바꿔 받는다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     web = FakeWeb(oa_url="https://arxiv.org/abs/1412.6980v5")
     app, _ = make_app(tmp_path, web)
@@ -170,7 +170,7 @@ def test_arxiv_abstract_page_becomes_pdf_url(tmp_path: Path) -> None:
 def work(work_id: str, title: str, authors: list[str], year: int = 2003, pdf: str | None = None, doi: str | None = None) -> dict:
     """OpenAlex 검색 결과 하나.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     return {
         "id": f"https://openalex.org/{work_id}",
@@ -187,7 +187,7 @@ def work(work_id: str, title: str, authors: list[str], year: int = 2003, pdf: st
 class AlternativesWeb(FakeWeb):
     """서재 논문은 공개 PDF가 없고, 검색에는 공개판 후보를 주는 가짜 웹.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
 
     def __init__(self, results: list[dict]) -> None:
@@ -215,7 +215,7 @@ PREPRINT = "Goedel Machines: Self-Referential Universal Problem Solvers Making P
 def test_alternatives_pick_same_author_similar_title_with_pdf(tmp_path: Path) -> None:
     """같은 첫 저자, 비슷한 제목, 5년 안, 공개 PDF가 있는 것만 비슷함 순으로 고르고, 자기 자신은 뺀다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     web = AlternativesWeb(
         [
@@ -246,7 +246,7 @@ def test_alternatives_pick_same_author_similar_title_with_pdf(tmp_path: Path) ->
 def test_fetch_alternate_version_stores_its_pdf(tmp_path: Path) -> None:
     """공개판 ID를 주면 그 공개판의 PDF를 받아 출처 `alternate`로 두고, 논문 응답에 출처를 보인다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     web = AlternativesWeb([])
     app, _ = make_app(tmp_path, web)

@@ -1,4 +1,4 @@
-// @doc: docs/design/AddPaper.md#6-테스트
+// @doc: knowledge/semantic/design/AddPaper.md#6-테스트
 
 import { describe, expect, it } from 'vitest'
 import { findDoi, splitAuthors, titleFrom } from './pdfInfo'

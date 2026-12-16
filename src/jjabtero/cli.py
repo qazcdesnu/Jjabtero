@@ -1,9 +1,9 @@
 """실행 명령 `jjabtero`.
 
-@doc: docs/design/AppSkeleton.md#2-실행-명령
-@doc: docs/design/Auth.md#2-켜고-끄기
-@doc: docs/design/DriveSync.md#8-서버-환경
-@doc: docs/design/AiChat.md#2-키-암호화
+@doc: knowledge/semantic/design/AppSkeleton.md#2-실행-명령
+@doc: knowledge/semantic/design/Auth.md#2-켜고-끄기
+@doc: knowledge/semantic/design/DriveSync.md#8-서버-환경
+@doc: knowledge/semantic/design/AiChat.md#2-키-암호화
 """
 
 import argparse
@@ -28,7 +28,7 @@ ENV_FILE = ".env"
 def load_env_file() -> None:
     """현재 디렉터리의 `.env`를 환경 변수로 읽는다. 이미 있는 값은 덮어쓰지 않는다.
 
-    @doc: docs/design/AppSkeleton.md#2-실행-명령
+    @doc: knowledge/semantic/design/AppSkeleton.md#2-실행-명령
     """
     load_dotenv(Path.cwd() / ENV_FILE, override=False)
 
@@ -36,10 +36,10 @@ def load_env_file() -> None:
 def main(argv: Sequence[str] | None = None) -> None:
     """앱 서버를 띄운다.
 
-    @doc: docs/design/AppSkeleton.md#2-실행-명령
-    @doc: docs/design/Auth.md#2-켜고-끄기
-    @doc: docs/design/DriveSync.md#8-서버-환경
-    @doc: docs/design/AiChat.md#2-키-암호화
+    @doc: knowledge/semantic/design/AppSkeleton.md#2-실행-명령
+    @doc: knowledge/semantic/design/Auth.md#2-켜고-끄기
+    @doc: knowledge/semantic/design/DriveSync.md#8-서버-환경
+    @doc: knowledge/semantic/design/AiChat.md#2-키-암호화
     """
     load_env_file()
     parser = argparse.ArgumentParser(prog="jjabtero", description="Jjabtero 서버를 띄운다.")

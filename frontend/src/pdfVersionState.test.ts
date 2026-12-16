@@ -1,4 +1,4 @@
-// @doc: docs/design/PdfVersions.md#7-테스트
+// @doc: knowledge/semantic/design/PdfVersions.md#7-테스트
 
 import { describe, expect, it, vi } from 'vitest'
 import type { AvailablePdfVersion, SavedPdfVersion } from './api'

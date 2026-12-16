@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/DriveSync.md#7-화면 -->
+<!-- @doc: knowledge/semantic/design/DriveSync.md#7-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'

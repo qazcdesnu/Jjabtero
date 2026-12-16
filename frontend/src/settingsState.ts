@@ -1,9 +1,9 @@
-// @doc: docs/design/Settings.md#4-화면
+// @doc: knowledge/semantic/design/Settings.md#4-화면
 
 import { computed, reactive } from 'vue'
 import { fetchSettings, saveSettings, type Setting } from './api'
 
-// @doc: docs/design/Settings.md#4-화면
+// @doc: knowledge/semantic/design/Settings.md#4-화면
 export function createSettingsState(deps = { fetchSettings, saveSettings }) {
   const state = reactive({
     items: [] as Setting[],

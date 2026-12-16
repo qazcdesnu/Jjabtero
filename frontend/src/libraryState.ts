@@ -1,8 +1,8 @@
-// @doc: docs/design/LibraryView.md#2-화면-상태
-// @doc: docs/design/LibraryFilter.md#3-화면-상태
-// @doc: docs/design/ReadingStatus.md#3-화면
-// @doc: docs/design/Tags.md#4-화면
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/LibraryView.md#2-화면-상태
+// @doc: knowledge/semantic/design/LibraryFilter.md#3-화면-상태
+// @doc: knowledge/semantic/design/ReadingStatus.md#3-화면
+// @doc: knowledge/semantic/design/Tags.md#4-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 
 import { computed, reactive } from 'vue'
 import {
@@ -23,19 +23,19 @@ import { timeKey } from './labels'
 import { emptyFilter, filterPapers, tagCounts } from './libraryFilter'
 
 // 서재 표의 시각 열 정렬 키. 표가 다시 만들어져도 같은 함수여야 고른 정렬 열이 표시되므로 모듈에 둔다.
-// @doc: docs/design/LibraryView.md#2-화면-상태
+// @doc: knowledge/semantic/design/LibraryView.md#2-화면-상태
 export const SORT_BY_ADDED = (paper: Paper): string => timeKey(paper.created_at)
-// @doc: docs/design/LibraryView.md#2-화면-상태
+// @doc: knowledge/semantic/design/LibraryView.md#2-화면-상태
 export const SORT_BY_READ = (paper: Paper): string => timeKey(paper.last_read_at)
 
-// @doc: docs/design/LibraryView.md#2-화면-상태
+// @doc: knowledge/semantic/design/LibraryView.md#2-화면-상태
 export type SortField = string | ((paper: Paper) => string) | undefined
 
-// @doc: docs/design/LibraryView.md#2-화면-상태
-// @doc: docs/design/LibraryFilter.md#3-화면-상태
-// @doc: docs/design/ReadingStatus.md#3-화면
-// @doc: docs/design/Tags.md#4-화면
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/LibraryView.md#2-화면-상태
+// @doc: knowledge/semantic/design/LibraryFilter.md#3-화면-상태
+// @doc: knowledge/semantic/design/ReadingStatus.md#3-화면
+// @doc: knowledge/semantic/design/Tags.md#4-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 export function createLibraryState(
   deps = { listPapers, deletePaper, updateReading, updatePaperInfo, setPaperTags, applyTags, renameTag, deleteTag },
 ) {

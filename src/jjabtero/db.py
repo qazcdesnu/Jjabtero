@@ -1,6 +1,6 @@
 """데이터베이스 파일과 연결.
 
-@doc: docs/design/Library.md#2-데이터베이스-파일과-연결
+@doc: knowledge/semantic/design/Library.md#2-데이터베이스-파일과-연결
 """
 
 import os
@@ -18,7 +18,7 @@ _MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 def default_db_path() -> Path:
     """데이터베이스 파일 경로를 돌려준다.
 
-    @doc: docs/design/Library.md#2-데이터베이스-파일과-연결
+    @doc: knowledge/semantic/design/Library.md#2-데이터베이스-파일과-연결
     """
     override = os.environ.get("JJABTERO_DB")
     if override:
@@ -35,7 +35,7 @@ def _enable_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
 def create_db_engine(path: Path) -> Engine:
     """SQLite 엔진을 만든다.
 
-    @doc: docs/design/Library.md#2-데이터베이스-파일과-연결
+    @doc: knowledge/semantic/design/Library.md#2-데이터베이스-파일과-연결
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(URL.create("sqlite", database=str(path)))
@@ -53,7 +53,7 @@ def _alembic_config(connection: Connection) -> Config:
 def upgrade_database(engine: Engine) -> None:
     """데이터베이스를 최신 스키마로 올린다.
 
-    @doc: docs/design/Library.md#2-데이터베이스-파일과-연결
+    @doc: knowledge/semantic/design/Library.md#2-데이터베이스-파일과-연결
     """
     with engine.begin() as connection:
         command.upgrade(_alembic_config(connection), "head")

@@ -1,6 +1,6 @@
 """test_semantic_scholar 단위·통합 테스트가 함께 쓰는 도우미.
 
-@doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+@doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
 """
 
 import httpx2
@@ -9,7 +9,7 @@ import httpx2
 def ref(title: str, doi: str | None = None, arxiv: str | None = None) -> dict:
     """Semantic Scholar 참고문헌 항목 하나.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
     ids = {key: value for key, value in (("DOI", doi), ("ArXiv", arxiv)) if value}
     return {"citedPaper": {"paperId": "x", "title": title, "externalIds": ids}}
@@ -18,7 +18,7 @@ def ref(title: str, doi: str | None = None, arxiv: str | None = None) -> dict:
 class FakeS2:
     """DOI별 참고문헌과 제목 맞추기에 답하는 가짜 Semantic Scholar. 받은 요청을 기록한다.
 
-    @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+    @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
     """
 
     def __init__(self, references: dict[str, list[dict]], titles: dict[str, str] | None = None) -> None:

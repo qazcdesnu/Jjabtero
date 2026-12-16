@@ -1,10 +1,10 @@
 // 서지 정보 입력 칸(정보 고치기 창, 직접 추가 창이 함께 쓴다)
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 
 import type { Paper, PaperInfo } from './api'
 
 // 화면 입력 칸의 값. 저자는 한 줄에 한 명, 연도는 글자로 받는다
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 export interface PaperInfoForm {
   title: string
   authorsText: string
@@ -15,12 +15,12 @@ export interface PaperInfoForm {
   url: string
 }
 
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 export function emptyForm(): PaperInfoForm {
   return { title: '', authorsText: '', item_type: 'other', year: '', venue: '', doi: '', url: '' }
 }
 
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 export function formFromPaper(paper: Paper): PaperInfoForm {
   return {
     title: paper.title,
@@ -34,7 +34,7 @@ export function formFromPaper(paper: Paper): PaperInfoForm {
 }
 
 // 입력 칸의 문제. 없으면 빈 글자다
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 export function formProblem(form: PaperInfoForm): string {
   if (!form.title.trim()) return '제목을 적으세요.'
   const year = form.year.trim()
@@ -44,7 +44,7 @@ export function formProblem(form: PaperInfoForm): string {
   return ''
 }
 
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 export function infoFromForm(form: PaperInfoForm): PaperInfo {
   const text = (value: string) => value.trim() || null
   const year = form.year.trim()
@@ -63,7 +63,7 @@ export function infoFromForm(form: PaperInfoForm): PaperInfo {
 }
 
 // 항목 종류에 맞춘 게재처 칸의 이름
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 export function venueLabel(itemType: string): string {
   if (itemType === 'book') return '출판사'
   if (itemType === 'book-chapter') return '책 제목'

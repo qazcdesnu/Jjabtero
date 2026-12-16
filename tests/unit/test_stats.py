@@ -1,6 +1,6 @@
 """서재 통계 계산과 API를 검증한다.
 
-@doc: docs/design/LibraryStats.md#7-테스트
+@doc: knowledge/semantic/design/LibraryStats.md#7-테스트
 """
 
 from datetime import UTC, datetime
@@ -24,7 +24,7 @@ ALGEBRA = Topic("26", "Mathematics", "2602", "Algebra and Number Theory")
 def counts(items) -> list[tuple]:
     """막대를 (key, count)로 줄인다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     return [(item.key, item.count) for item in items]
 
@@ -32,7 +32,7 @@ def counts(items) -> list[tuple]:
 def test_months_fill_gaps_and_use_offset() -> None:
     """달은 주어진 시간대로 나누고, 처음 달부터 마지막 달까지 빈 달을 0으로 채운다. 시간대가 없는 시각은 UTC다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     times = [datetime(2026, 10, 31, 16, 0), datetime(2026, 12, 5, tzinfo=UTC), datetime(2027, 1, 2, tzinfo=UTC)]
     assert counts(months(times, 0)) == [("2026-10", 1), ("2026-11", 0), ("2026-12", 1), ("2027-01", 1)]
@@ -44,7 +44,7 @@ def test_months_fill_gaps_and_use_offset() -> None:
 def test_compute_stats_counts_every_item(tmp_path: Path) -> None:
     """요약, 연도, 다 읽은 시기, 종류, 태그, 세부 학문, 저자, 게재처, 많이 인용된 논문을 센다.
 
-    @doc: docs/design/LibraryStats.md#7-테스트
+    @doc: knowledge/semantic/design/LibraryStats.md#7-테스트
     """
     engine = create_db_engine(tmp_path / "library.db")
     upgrade_database(engine)

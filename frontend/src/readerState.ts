@@ -1,31 +1,31 @@
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3] as const
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export const PAGE_GAP = 16
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export interface PageSize {
   width: number
   height: number
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function nextZoom(current: number, direction: 1 | -1): number {
   if (direction > 0) return ZOOM_STEPS.find((step) => step > current + 1e-6) ?? ZOOM_STEPS[ZOOM_STEPS.length - 1]
   return [...ZOOM_STEPS].reverse().find((step) => step < current - 1e-6) ?? ZOOM_STEPS[0]
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function fitWidthScale(sizes: PageSize[], containerWidth: number, padding = 32): number {
   const widest = Math.max(...sizes.map((size) => size.width), 1)
   const scale = (containerWidth - padding) / widest
   return Math.min(Math.max(scale, ZOOM_STEPS[0]), ZOOM_STEPS[ZOOM_STEPS.length - 1])
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function pageTops(sizes: PageSize[], scale: number, gap = PAGE_GAP): number[] {
   const tops: number[] = []
   let top = gap
@@ -36,13 +36,13 @@ export function pageTops(sizes: PageSize[], scale: number, gap = PAGE_GAP): numb
   return tops
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function clampPage(page: number, total: number): number {
   if (total < 1) return 1
   return Math.min(Math.max(Math.round(page), 1), total)
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function pageAt(scrollTop: number, tops: number[]): number {
   let page = 1
   for (let index = 0; index < tops.length; index += 1) {
@@ -52,7 +52,7 @@ export function pageAt(scrollTop: number, tops: number[]): number {
   return page
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function visiblePages(
   scrollTop: number,
   viewportHeight: number,
@@ -71,7 +71,7 @@ export function visiblePages(
   return Array.from({ length: last - first + 1 }, (_, index) => first + index)
 }
 
-// @doc: docs/design/Reader.md#4-데이터
+// @doc: knowledge/semantic/design/Reader.md#4-데이터
 export function positionAt(scrollTop: number, tops: number[], heights: number[]): { page: number; offset: number } {
   const page = pageAt(scrollTop, tops)
   const height = heights[page - 1] || 1
@@ -79,17 +79,17 @@ export function positionAt(scrollTop: number, tops: number[], heights: number[])
   return { page, offset }
 }
 
-// @doc: docs/design/Reader.md#4-데이터
+// @doc: knowledge/semantic/design/Reader.md#4-데이터
 export function scrollTopFor(page: number, offset: number, tops: number[], heights: number[]): number {
   const index = clampPage(page, tops.length) - 1
   if (tops.length === 0) return 0
   return tops[index] + Math.min(Math.max(offset, 0), 1) * heights[index]
 }
 
-// @doc: docs/design/Reader.md#4-데이터
+// @doc: knowledge/semantic/design/Reader.md#4-데이터
 export const POSITION_SAVE_DELAY_MS = 2000
 
-// @doc: docs/design/Reader.md#4-데이터
+// @doc: knowledge/semantic/design/Reader.md#4-데이터
 export function createPositionSaver<T>(save: (value: T) => Promise<void>, delay = POSITION_SAVE_DELAY_MS) {
   let pending: T | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -112,12 +112,12 @@ export function createPositionSaver<T>(save: (value: T) => Promise<void>, delay 
   return { schedule, flush }
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export const NOTE_BOX_WIDTH = 432
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export const NOTE_BOX_MIN_HEIGHT = 200
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export interface Viewport {
   left: number
   top: number
@@ -125,7 +125,7 @@ export interface Viewport {
   height: number
 }
 
-// @doc: docs/design/Reader.md#6-화면
+// @doc: knowledge/semantic/design/Reader.md#6-화면
 export function notePlacement(
   anchor: { left: number; top: number },
   view: Viewport,

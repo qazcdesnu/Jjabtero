@@ -1,7 +1,7 @@
 """인용 데이터의 OpenAlex 연결, 가져오기, 캐시 저장, 백그라운드 갱신, API.
 
-@doc: docs/design/Citations.md#4-저장
-@doc: docs/design/Citations.md#5-갱신
+@doc: knowledge/semantic/design/Citations.md#4-저장
+@doc: knowledge/semantic/design/Citations.md#5-갱신
 """
 
 import json
@@ -45,8 +45,8 @@ from jjabtero.settings import read_settings
 
 OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 CACHE_FILE = "citations.db"
-# @doc: docs/design/Citations.md#4-저장
-# @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+# @doc: knowledge/semantic/design/Citations.md#4-저장
+# @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
 CACHE_VERSION = 4
 REFRESH_AFTER = timedelta(days=7)
 MISS_RETRY_AFTER = timedelta(days=7)
@@ -132,14 +132,14 @@ _link_misses = Table(
 class OpenAlexBudgetError(Exception):
     """OpenAlex 하루 사용량을 다 썼다(응답 429).
 
-    @doc: docs/design/Citations.md#5-갱신
+    @doc: knowledge/semantic/design/Citations.md#5-갱신
     """
 
 
 def short_id(value: str | None) -> str | None:
     """`https://openalex.org/W…` 꼴을 `W…`로 줄인다. 형식이 맞지 않으면 `None`이다.
 
-    @doc: docs/design/Citations.md#2-서재-논문과-openalex-연결
+    @doc: knowledge/semantic/design/Citations.md#2-서재-논문과-openalex-연결
     """
     if not value:
         return None
@@ -150,7 +150,7 @@ def short_id(value: str | None) -> str | None:
 def citing_window(published: date) -> tuple[date, date]:
     """공개일부터 1년 뒤까지의 피인용 기간을 돌려준다.
 
-    @doc: docs/design/Citations.md#3-가져오는-범위
+    @doc: knowledge/semantic/design/Citations.md#3-가져오는-범위
     """
     try:
         end = published.replace(year=published.year + 1)
@@ -196,7 +196,7 @@ def _work_row(work: dict[str, Any], now: str) -> dict[str, Any]:
 def link_paper(http: httpx2.Client, doi: str) -> str | None:
     """DOI로 OpenAlex 작업 ID를 찾는다. 없으면 `None`이다.
 
-    @doc: docs/design/Citations.md#2-서재-논문과-openalex-연결
+    @doc: knowledge/semantic/design/Citations.md#2-서재-논문과-openalex-연결
     """
     body = _get(http, f"{OPENALEX_WORKS_URL}/doi:{doi}", {"select": "id"})
     return None if body is None else short_id(body.get("id"))
@@ -206,7 +206,7 @@ def link_paper(http: httpx2.Client, doi: str) -> str | None:
 class Topic:
     """OpenAlex 대표 주제의 학문과 세부 학문. 모르면 비어 있다.
 
-    @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+    @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
     """
 
     field_id: str | None = None
@@ -226,7 +226,7 @@ def _level(value: Any) -> tuple[str | None, str | None]:
 def topic_of(work: dict[str, Any]) -> Topic:
     """작업의 `primary_topic`에서 학문과 세부 학문을 꺼낸다. 없거나 일부만 있으면 없는 칸은 비운다.
 
-    @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+    @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
     """
     primary = work.get("primary_topic")
     if not isinstance(primary, dict):
@@ -240,7 +240,7 @@ def topic_of(work: dict[str, Any]) -> Topic:
 class FetchResult:
     """논문 하나에서 가져온 인용 데이터.
 
-    @doc: docs/design/Citations.md#3-가져오는-범위
+    @doc: knowledge/semantic/design/Citations.md#3-가져오는-범위
     """
 
     publication_date: str | None
@@ -257,7 +257,7 @@ class FetchResult:
 def lookup_works(http: httpx2.Client, work_ids: list[str], now: datetime) -> list[dict[str, Any]]:
     """OpenAlex에서 여러 논문의 서지 정보를 100건씩 받는다.
 
-    @doc: docs/design/Citations.md#4-저장
+    @doc: knowledge/semantic/design/Citations.md#4-저장
     """
     stamp = now.isoformat()
     rows: list[dict[str, Any]] = []
@@ -275,7 +275,7 @@ def lookup_works(http: httpx2.Client, work_ids: list[str], now: datetime) -> lis
 def lookup_references(http: httpx2.Client, work_ids: list[str]) -> dict[str, list[str]]:
     """OpenAlex에서 여러 논문의 참고문헌 목록을 100건씩 받는다. 찾지 못한 논문은 빈 목록이다.
 
-    @doc: docs/design/CitationGraph.md#2-그래프-데이터
+    @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
     """
     found: dict[str, list[str]] = dict.fromkeys(work_ids, [])
     for index in range(0, len(work_ids), LOOKUP_BATCH):
@@ -292,9 +292,9 @@ def lookup_references(http: httpx2.Client, work_ids: list[str]) -> dict[str, lis
     return found
 
 
-# @doc: docs/design/Citations.md#6-api와-화면
+# @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 DIRECT_WEIGHT = 0.5
-# @doc: docs/design/Citations.md#6-api와-화면
+# @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 RELATED_LIMIT = 30
 
 
@@ -302,7 +302,7 @@ RELATED_LIMIT = 30
 class Relation:
     """가까운 논문 하나의 점수와 까닭.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     work: str
@@ -319,7 +319,7 @@ def related_works(work_id: str, rows: dict[str, Any], citing_count: int) -> list
     점수 = 직접 인용이면 0.5 + 함께 인용된 비율(공동 인용 수 / 가져온 피인용 수)
     + 공유한 참고문헌 비율(공유 참고문헌 수 / 이 논문의 참고문헌 수).
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     references: set[str] = rows["references"]
     citations: dict[str, int] = rows["citations"]
@@ -339,16 +339,16 @@ def related_works(work_id: str, rows: dict[str, Any], citing_count: int) -> list
     return sorted(relations, key=lambda relation: (-relation.score, relation.work))
 
 
-# @doc: docs/design/Citations.md#6-api와-화면
+# @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 Direction = Literal["prior", "later"]
-# @doc: docs/design/Citations.md#6-api와-화면
+# @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 DirectionBasis = Literal["citation", "date"]
 
 
 def when(publication_date: str | None, year: int | None) -> str | None:
     """공개일(`YYYY-MM-DD`)이 있으면 그것을, 없으면 연도(`YYYY`)를 돌려준다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     if publication_date:
         return publication_date
@@ -363,7 +363,7 @@ def work_direction(
     한쪽으로만 인용하면 인용 방향을 따른다. 그 밖에는 공개일을 비교하며, 한쪽이라도 연도뿐이면 연도로 비교한다.
     같거나 알 수 없으면 `(None, None)`이다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     if relation.cited_by_paper and not relation.cites_paper:
         return "prior", "citation"
@@ -383,8 +383,8 @@ def work_direction(
 def fetch_citations(http: httpx2.Client, work_id: str, limit: int, now: datetime) -> FetchResult:
     """참고문헌과 공개 후 1년 안의 피인용(피인용 많은 순 최대 `limit`건)을 가져온다. 대표 주제의 학문도 함께 받는다.
 
-    @doc: docs/design/Citations.md#3-가져오는-범위
-    @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+    @doc: knowledge/semantic/design/Citations.md#3-가져오는-범위
+    @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
     """
     stamp = now.isoformat()
     base = _get(http, f"{OPENALEX_WORKS_URL}/{work_id}", {"select": "id,publication_date,cited_by_count,referenced_works,primary_topic"})
@@ -444,8 +444,8 @@ def fetch_citations(http: httpx2.Client, work_id: str, limit: int, now: datetime
 def _upgrade_old(connection: Any) -> None:
     """옛 캐시(버전 2·3)에 없는 `fetches` 열을 더하고, 모든 논문을 다시 가져오게 한다. 그동안 옛 데이터는 그대로 보인다.
 
-    @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
-    @doc: docs/design/LibraryStats.md#4-api
+    @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
+    @doc: knowledge/semantic/design/LibraryStats.md#4-api
     """
     columns = {row[1] for row in connection.execute(text("PRAGMA table_info(fetches)"))}
     if not columns:
@@ -460,7 +460,7 @@ def _upgrade_old(connection: Any) -> None:
 class CitationStore:
     """인용 데이터 캐시 파일 `citations.db`.
 
-    @doc: docs/design/Citations.md#4-저장
+    @doc: knowledge/semantic/design/Citations.md#4-저장
     """
 
     def __init__(self, path: Path) -> None:
@@ -479,7 +479,7 @@ class CitationStore:
     def save(self, work_id: str, result: FetchResult, limit: int, now: datetime) -> None:
         """논문 하나의 인용 데이터를 옛 데이터와 바꿔 저장한다.
 
-        @doc: docs/design/Citations.md#4-저장
+        @doc: knowledge/semantic/design/Citations.md#4-저장
         """
         with self.engine.begin() as connection:
             for table in (_references, _citations, _cocitations):
@@ -524,7 +524,7 @@ class CitationStore:
     def stale(self, work_ids: list[str], now: datetime) -> list[str]:
         """가져온 적이 없거나 가져온 지 7일이 지난 논문을 오래된 것부터 돌려준다.
 
-        @doc: docs/design/Citations.md#5-갱신
+        @doc: knowledge/semantic/design/Citations.md#5-갱신
         """
         with self.engine.connect() as connection:
             fetched = dict(connection.execute(select(_fetches.c.paper, _fetches.c.fetched_at)).all())
@@ -535,7 +535,7 @@ class CitationStore:
     def mark_all_stale(self) -> None:
         """모든 논문을 가져올 대상으로 표시한다.
 
-        @doc: docs/design/Citations.md#5-갱신
+        @doc: knowledge/semantic/design/Citations.md#5-갱신
         """
         with self.engine.begin() as connection:
             connection.execute(update(_fetches).values(fetched_at=None))
@@ -543,7 +543,7 @@ class CitationStore:
     def prune(self, keep: set[str]) -> None:
         """서재에 없는 논문의 인용 데이터와 쓰지 않는 `works`를 지운다.
 
-        @doc: docs/design/Citations.md#4-저장
+        @doc: knowledge/semantic/design/Citations.md#4-저장
         """
         with self.engine.begin() as connection:
             for table in (_fetches, _references, _citations, _cocitations):
@@ -560,7 +560,7 @@ class CitationStore:
     def missed_recently(self, doi: str, now: datetime) -> bool:
         """이 DOI를 7일 안에 찾다가 못 찾았으면 참이다.
 
-        @doc: docs/design/Citations.md#2-서재-논문과-openalex-연결
+        @doc: knowledge/semantic/design/Citations.md#2-서재-논문과-openalex-연결
         """
         with self.engine.connect() as connection:
             tried = connection.execute(select(_link_misses.c.tried_at).where(_link_misses.c.doi == doi)).scalar()
@@ -569,7 +569,7 @@ class CitationStore:
     def record_miss(self, doi: str, now: datetime) -> None:
         """찾지 못한 DOI와 시각을 기억한다.
 
-        @doc: docs/design/Citations.md#2-서재-논문과-openalex-연결
+        @doc: knowledge/semantic/design/Citations.md#2-서재-논문과-openalex-연결
         """
         with self.engine.begin() as connection:
             connection.execute(delete(_link_misses).where(_link_misses.c.doi == doi))
@@ -578,7 +578,7 @@ class CitationStore:
     def publication_dates(self, work_ids: set[str]) -> dict[str, str | None]:
         """인용 데이터를 가져온 논문들의 공개일을 돌려준다.
 
-        @doc: docs/design/Citations.md#6-api와-화면
+        @doc: knowledge/semantic/design/Citations.md#6-api와-화면
         """
         if not work_ids:
             return {}
@@ -591,7 +591,7 @@ class CitationStore:
     def topics(self, work_ids: set[str]) -> dict[str, Topic]:
         """논문들의 학문과 세부 학문을 돌려준다. 가져온 적이 없는 논문은 빠진다.
 
-        @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+        @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
         """
         if not work_ids:
             return {}
@@ -603,7 +603,7 @@ class CitationStore:
     def cited_counts(self, work_ids: set[str]) -> dict[str, int]:
         """서재 논문들의 OpenAlex 피인용 수. 모르는 논문은 빠진다.
 
-        @doc: docs/design/LibraryStats.md#4-api
+        @doc: knowledge/semantic/design/LibraryStats.md#4-api
         """
         if not work_ids:
             return {}
@@ -618,7 +618,7 @@ class CitationStore:
     def fetched_count(self, work_ids: set[str]) -> int:
         """이 논문들 가운데 인용 데이터를 가져온 수를 센다.
 
-        @doc: docs/design/Citations.md#6-api와-화면
+        @doc: knowledge/semantic/design/Citations.md#6-api와-화면
         """
         with self.engine.connect() as connection:
             rows = connection.execute(select(_fetches.c.paper).where(_fetches.c.fetched_at.is_not(None)))
@@ -627,7 +627,7 @@ class CitationStore:
     def miss_count(self, dois: set[str]) -> int:
         """이 DOI들 가운데 찾지 못한 것으로 기억한 수를 센다.
 
-        @doc: docs/design/Citations.md#6-api와-화면
+        @doc: knowledge/semantic/design/Citations.md#6-api와-화면
         """
         with self.engine.connect() as connection:
             return len({row.doi for row in connection.execute(select(_link_misses.c.doi))} & dois)
@@ -635,7 +635,7 @@ class CitationStore:
     def paper_lists(self, work_id: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]], list[dict[str, Any]]]:
         """논문 하나의 가져온 정보, 참고문헌, 피인용(피인용 많은 순)을 서지 정보와 함께 돌려준다.
 
-        @doc: docs/design/Citations.md#6-api와-화면
+        @doc: knowledge/semantic/design/Citations.md#6-api와-화면
         """
         with self.engine.connect() as connection:
             fetch = connection.execute(select(_fetches).where(_fetches.c.paper == work_id)).first()
@@ -658,7 +658,7 @@ class CitationStore:
     def relation_rows(self, work_id: str) -> dict[str, Any]:
         """가까운 논문 계산에 쓸 참고문헌, 피인용(공유 참고문헌 수), 공동 인용 수를 돌려준다.
 
-        @doc: docs/design/Citations.md#6-api와-화면
+        @doc: knowledge/semantic/design/Citations.md#6-api와-화면
         """
         with self.engine.connect() as connection:
             references = {row.work for row in connection.execute(select(_references.c.work).where(_references.c.paper == work_id))}
@@ -673,7 +673,7 @@ class CitationStore:
     def works_by_id(self, work_ids: set[str]) -> dict[str, dict[str, Any]]:
         """`works`에 있는 서지 정보를 ID로 돌려준다.
 
-        @doc: docs/design/Citations.md#6-api와-화면
+        @doc: knowledge/semantic/design/Citations.md#6-api와-화면
         """
         if not work_ids:
             return {}
@@ -684,7 +684,7 @@ class CitationStore:
     def outside_references(self, work_ids: set[str]) -> dict[str, list[str]]:
         """저장해 둔 서재 밖 논문의 참고문헌 목록.
 
-        @doc: docs/design/CitationGraph.md#2-그래프-데이터
+        @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
         """
         if not work_ids:
             return {}
@@ -695,7 +695,7 @@ class CitationStore:
     def stale_outside_references(self, work_ids: set[str], now: datetime) -> list[str]:
         """참고문헌 목록이 없거나 `REFRESH_AFTER`보다 오래된 논문.
 
-        @doc: docs/design/CitationGraph.md#2-그래프-데이터
+        @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
         """
         if not work_ids:
             return []
@@ -711,7 +711,7 @@ class CitationStore:
     def save_outside_references(self, refs: dict[str, list[str]], now: datetime) -> None:
         """서재 밖 논문의 참고문헌 목록을 저장한다. 같은 논문은 바꾼다.
 
-        @doc: docs/design/CitationGraph.md#2-그래프-데이터
+        @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
         """
         with self.engine.begin() as connection:
             for work, items in refs.items():
@@ -723,8 +723,8 @@ class CitationStore:
     def save_works(self, rows: list[dict[str, Any]]) -> None:
         """서지 정보를 저장한다. 같은 ID는 바꾼다.
 
-        @doc: docs/design/Citations.md#4-저장
-        @doc: docs/design/ReaderCitations.md#4-논문-찾기
+        @doc: knowledge/semantic/design/Citations.md#4-저장
+        @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
         """
         with self.engine.begin() as connection:
             for row in {row["id"]: row for row in rows}.values():
@@ -734,7 +734,7 @@ class CitationStore:
     def rows(self, table: str) -> list[dict[str, Any]]:
         """표 하나의 모든 행. 테스트와 진단에 쓴다.
 
-        @doc: docs/design/Citations.md#7-테스트
+        @doc: knowledge/semantic/design/Citations.md#7-테스트
         """
         with self.engine.connect() as connection:
             return [dict(row._mapping) for row in connection.execute(select(_metadata.tables[table]))]
@@ -742,7 +742,7 @@ class CitationStore:
     def snapshot(self) -> bytes:
         """쓰는 중이 아닌 일관된 사본의 내용을 돌려준다.
 
-        @doc: docs/design/Citations.md#4-저장
+        @doc: knowledge/semantic/design/Citations.md#4-저장
         """
         with tempfile.TemporaryDirectory() as folder:
             copy = Path(folder) / CACHE_FILE
@@ -754,7 +754,7 @@ class CitationStore:
 class CitationStatus(BaseModel):
     """인용 데이터 상태.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     papers: int
@@ -770,7 +770,7 @@ class CitationStatus(BaseModel):
 class DriveLike(Protocol):
     """`CitationSync`가 쓰는 드라이브 동기화의 모양. 테스트는 같은 모양의 가짜를 넘긴다.
 
-    @doc: docs/design/Citations.md#4-저장
+    @doc: knowledge/semantic/design/Citations.md#4-저장
     """
 
     def is_connected(self) -> bool: ...
@@ -782,7 +782,7 @@ class DriveLike(Protocol):
 class CitationSync:
     """인용 데이터의 백그라운드 갱신.
 
-    @doc: docs/design/Citations.md#5-갱신
+    @doc: knowledge/semantic/design/Citations.md#5-갱신
     """
 
     def __init__(
@@ -813,7 +813,7 @@ class CitationSync:
     def s2_store(self) -> S2Store:
         """인용 캐시 파일 안의 Semantic Scholar 참고문헌 표.
 
-        @doc: docs/design/Citations.md#9-semantic-scholar-참고문헌
+        @doc: knowledge/semantic/design/Citations.md#9-semantic-scholar-참고문헌
         """
         if self._s2_store is None or self._s2_store.engine is not self.store.engine:
             self._s2_store = S2Store(self.store.engine)
@@ -823,7 +823,7 @@ class CitationSync:
     def store(self) -> CitationStore:
         """캐시 파일. 처음 쓸 때 열고, 로컬에 없으면 먼저 드라이브에서 받는다.
 
-        @doc: docs/design/Citations.md#4-저장
+        @doc: knowledge/semantic/design/Citations.md#4-저장
         """
         with self._store_lock:
             if self._store is None:
@@ -834,7 +834,7 @@ class CitationSync:
     def restore_from_drive(self) -> bool:
         """캐시를 아직 열지 않았고 로컬에 파일이 없으면 드라이브에서 받는다.
 
-        @doc: docs/design/Citations.md#4-저장
+        @doc: knowledge/semantic/design/Citations.md#4-저장
         """
         with self._store_lock:
             return self._store is None and self._download_cache()
@@ -853,7 +853,7 @@ class CitationSync:
     def run_once(self) -> int:
         """갱신을 한 번 하고 가져온 논문 수를 돌려준다.
 
-        @doc: docs/design/Citations.md#5-갱신
+        @doc: knowledge/semantic/design/Citations.md#5-갱신
         """
         with self._run_lock:
             self.running = True
@@ -929,7 +929,7 @@ class CitationSync:
     def start(self) -> None:
         """백그라운드 갱신 스레드를 띄운다.
 
-        @doc: docs/design/Citations.md#5-갱신
+        @doc: knowledge/semantic/design/Citations.md#5-갱신
         """
         if self._thread is None:
             self._thread = threading.Thread(target=self._loop, daemon=True)
@@ -938,7 +938,7 @@ class CitationSync:
     def stop(self) -> None:
         """갱신 스레드를 멈춘다.
 
-        @doc: docs/design/Citations.md#5-갱신
+        @doc: knowledge/semantic/design/Citations.md#5-갱신
         """
         self._stopped = True
         self._wake.set()
@@ -946,14 +946,14 @@ class CitationSync:
     def wake(self) -> None:
         """기다리는 갱신을 바로 깨운다.
 
-        @doc: docs/design/Citations.md#5-갱신
+        @doc: knowledge/semantic/design/Citations.md#5-갱신
         """
         self._wake.set()
 
     def refresh(self) -> None:
         """모든 논문을 가져올 대상으로 표시하고 깨운다.
 
-        @doc: docs/design/Citations.md#5-갱신
+        @doc: knowledge/semantic/design/Citations.md#5-갱신
         """
         self.store.mark_all_stale()
         self.wake()
@@ -963,7 +963,7 @@ class CitationSync:
 
         캐시를 처음 열면 드라이브에서 받기를 기다리므로, 가벼운 요청은 이것으로 연다.
 
-        @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+        @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
         """
         with self._store_lock:
             if self._store is None and not self.cache_path.exists():
@@ -973,7 +973,7 @@ class CitationSync:
     def topics(self, work_ids: set[str]) -> dict[str, Topic]:
         """논문들의 학문과 세부 학문. 캐시 파일이 아직 없으면 비어 있다.
 
-        @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+        @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
         """
         store = self.existing_store()
         return store.topics(work_ids) if store else {}
@@ -981,7 +981,7 @@ class CitationSync:
     def status(self) -> CitationStatus:
         """지금 상태를 돌려준다.
 
-        @doc: docs/design/Citations.md#6-api와-화면
+        @doc: knowledge/semantic/design/Citations.md#6-api와-화면
         """
         with Session(self.library_engine) as session:
             papers = list(session.scalars(select(Paper)))
@@ -1000,7 +1000,7 @@ class CitationSync:
         )
 
 
-# @doc: docs/design/Citations.md#6-api와-화면
+# @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 router = APIRouter(prefix="/api/citations")
 
 
@@ -1008,7 +1008,7 @@ router = APIRouter(prefix="/api/citations")
 def citation_status(request: Request) -> CitationStatus:
     """`GET /api/citations/status`를 처리한다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     return request.app.state.citations.status()
 
@@ -1017,7 +1017,7 @@ def citation_status(request: Request) -> CitationStatus:
 def refresh_citations(request: Request) -> CitationStatus:
     """`POST /api/citations/refresh`를 처리한다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     request.app.state.citations.refresh()
     return request.app.state.citations.status()
@@ -1026,8 +1026,8 @@ def refresh_citations(request: Request) -> CitationStatus:
 class CitedWork(BaseModel):
     """인용 목록에 보일 논문 하나. 서재에 있으면 그 논문 ID를 가진다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
 
     openalex_id: str
@@ -1045,7 +1045,7 @@ class CitedWork(BaseModel):
 class PaperCitations(BaseModel):
     """논문 하나의 인용 목록.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     state: Literal["no_doi", "not_found", "pending", "ready"]
@@ -1080,7 +1080,7 @@ def _cited_work(row: dict[str, Any], owners: dict[str, int]) -> CitedWork:
     )
 
 
-# @doc: docs/design/Citations.md#6-api와-화면
+# @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 paper_router = APIRouter(prefix="/api/papers")
 
 
@@ -1088,7 +1088,7 @@ paper_router = APIRouter(prefix="/api/papers")
 def paper_citations(paper_id: int, request: Request) -> PaperCitations:
     """`GET /api/papers/{paper_id}/citations`를 처리한다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     sync: CitationSync = request.app.state.citations
     with Session(sync.library_engine) as session:
@@ -1126,7 +1126,7 @@ def paper_citations(paper_id: int, request: Request) -> PaperCitations:
 class RelatedWork(CitedWork):
     """가까운 논문 하나. 점수와 까닭을 함께 가진다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     score: float
@@ -1140,7 +1140,7 @@ class RelatedWork(CitedWork):
 class PaperRelated(BaseModel):
     """논문 하나의 가까운 논문 목록.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     state: Literal["no_doi", "not_found", "pending", "ready"]
@@ -1153,7 +1153,7 @@ class PaperRelated(BaseModel):
 def paper_related(paper_id: int, request: Request) -> PaperRelated:
     """`GET /api/papers/{paper_id}/related`를 처리한다. 서지 정보가 없는 논문은 OpenAlex에서 받아 둔다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     listed = paper_citations(paper_id, request)
     if listed.state != "ready" or listed.openalex_id is None:
@@ -1206,7 +1206,7 @@ def paper_related(paper_id: int, request: Request) -> PaperRelated:
 
 
 
-# @doc: docs/design/Citations.md#6-api와-화면
+# @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 RECOMMEND_LIMIT = 50
 
 
@@ -1214,7 +1214,7 @@ RECOMMEND_LIMIT = 50
 class Recommendation:
     """서재 밖 추천 하나. 서재 논문마다의 가까운 점수를 더한 값과 이어진 서재 논문들이다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     work: str
@@ -1230,8 +1230,8 @@ def recommend_works(
 
     서재 논문 A마다 `related_works`의 점수를 구해 같은 논문끼리 더한다. 여러 서재 논문과 이어질수록 위로 온다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
-    @doc: docs/design/CitationGraph.md#2-그래프-데이터
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/CitationGraph.md#2-그래프-데이터
     """
     found: dict[str, Recommendation] = {}
     for paper, rows in rows_by_paper.items():
@@ -1251,7 +1251,7 @@ def recommend_works(
 def overall_direction(directions: list[Direction | None]) -> Literal["prior", "later", "mixed"] | None:
     """이어진 서재 논문마다의 방향을 하나로 모은다. 서로 다르면 `mixed`, 하나도 없으면 `None`이다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     found = {direction for direction in directions if direction}
     if len(found) > 1:
@@ -1262,7 +1262,7 @@ def overall_direction(directions: list[Direction | None]) -> Literal["prior", "l
 class RecommendationSource(BaseModel):
     """추천과 이어진 서재 논문.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     paper_id: int
@@ -1274,7 +1274,7 @@ class RecommendationSource(BaseModel):
 class RecommendedWork(CitedWork):
     """서재 밖 추천 논문 하나.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     score: float
@@ -1285,7 +1285,7 @@ class RecommendedWork(CitedWork):
 class Recommendations(BaseModel):
     """서재 밖 추천 목록.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
 
     papers: int
@@ -1297,7 +1297,7 @@ class Recommendations(BaseModel):
 def recommendations(request: Request) -> Recommendations:
     """`GET /api/citations/recommendations`를 처리한다.
 
-    @doc: docs/design/Citations.md#6-api와-화면
+    @doc: knowledge/semantic/design/Citations.md#6-api와-화면
     """
     sync: CitationSync = request.app.state.citations
     with Session(sync.library_engine) as session:

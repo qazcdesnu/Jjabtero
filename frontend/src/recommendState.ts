@@ -1,10 +1,10 @@
-// @doc: docs/design/Citations.md#6-api와-화면
+// @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 
 import { reactive } from 'vue'
 import { DuplicatePaperError, addPaper, fetchRecommendations, type Recommendations, type RecommendedWork } from './api'
 import { citedWorkInput } from './citationListState'
 
-// @doc: docs/design/Citations.md#6-api와-화면
+// @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 export function createRecommendState(onAdded: () => Promise<void> | void, deps = { fetchRecommendations, addPaper }) {
   const state = reactive({
     data: null as Recommendations | null,

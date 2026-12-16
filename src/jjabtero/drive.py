@@ -1,6 +1,6 @@
 """구글 드라이브 파일 요청.
 
-@doc: docs/design/DriveSync.md#4-드라이브-파일
+@doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
 """
 
 import json
@@ -20,7 +20,7 @@ _FIELDS = "id,md5Checksum,trashed"
 class DriveApiError(Exception):
     """드라이브 API가 오류로 응답했다.
 
-    @doc: docs/design/DriveSync.md#4-드라이브-파일
+    @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
     """
 
     def __init__(self, status_code: int, detail: str) -> None:
@@ -32,7 +32,7 @@ class DriveApiError(Exception):
 class RemoteFile:
     """드라이브 파일 정보.
 
-    @doc: docs/design/DriveSync.md#4-드라이브-파일
+    @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
     """
 
     id: str
@@ -50,7 +50,7 @@ def _quote(value: str) -> str:
 class DriveFiles:
     """드라이브 파일 요청. 요청마다 접근 토큰을 얻는 함수를 부른다.
 
-    @doc: docs/design/DriveSync.md#4-드라이브-파일
+    @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
     """
 
     def __init__(self, http: httpx2.Client, token: Callable[[], str]) -> None:
@@ -76,7 +76,7 @@ class DriveFiles:
     def find_folder(self, name: str, parent: str = "root") -> RemoteFile | None:
         """폴더(기본은 내 드라이브 맨 위) 안에서 폴더를 찾는다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
         """
         return self._find(
             f"name = '{_quote(name)}' and mimeType = '{FOLDER_MIME}' "
@@ -86,7 +86,7 @@ class DriveFiles:
     def create_folder(self, name: str, parent: str = "root") -> RemoteFile:
         """폴더(기본은 내 드라이브 맨 위) 안에 폴더를 만든다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
         """
         response = self._request(
             "POST",
@@ -99,14 +99,14 @@ class DriveFiles:
     def find_file(self, folder_id: str, name: str) -> RemoteFile | None:
         """폴더 안에서 파일을 찾는다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
         """
         return self._find(f"name = '{_quote(name)}' and '{_quote(folder_id)}' in parents and trashed = false")
 
     def get(self, file_id: str) -> RemoteFile | None:
         """파일 정보를 돌려준다. 없거나 휴지통에 있으면 `None`이다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
         """
         try:
             body = self._request("GET", f"{FILES_URL}/{file_id}", params={"fields": _FIELDS}).json()
@@ -119,14 +119,14 @@ class DriveFiles:
     def download(self, file_id: str) -> bytes:
         """파일 내용을 받는다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
         """
         return self._request("GET", f"{FILES_URL}/{file_id}", params={"alt": "media"}).content
 
     def create(self, folder_id: str, name: str, data: bytes) -> RemoteFile:
         """폴더에 새 파일을 올린다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
         """
         boundary = uuid.uuid4().hex
         metadata = json.dumps({"name": name, "parents": [folder_id], "mimeType": DB_MIME})
@@ -146,7 +146,7 @@ class DriveFiles:
     def update(self, file_id: str, data: bytes) -> RemoteFile:
         """파일 내용을 바꾼다.
 
-        @doc: docs/design/DriveSync.md#4-드라이브-파일
+        @doc: knowledge/semantic/design/DriveSync.md#4-드라이브-파일
         """
         response = self._request(
             "PATCH",

@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/Settings.md#4-화면 -->
+<!-- @doc: knowledge/semantic/design/Settings.md#4-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'

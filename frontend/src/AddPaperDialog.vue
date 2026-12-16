@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 서재의 직접 추가 창
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'

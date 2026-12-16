@@ -1,17 +1,17 @@
-// @doc: docs/design/AiChat.md#6-화면
+// @doc: knowledge/semantic/design/AiChat.md#6-화면
 
 import { reactive } from 'vue'
 import { chatAi, fetchAiKey, type AiChatMessage, type AiKeyStatus } from './api'
 
 // 빠른 버튼과 그 버튼이 보내는 말
-// @doc: docs/design/AiChat.md#6-화면
+// @doc: knowledge/semantic/design/AiChat.md#6-화면
 export const QUICK_PROMPTS = [
   { label: '번역', text: '이 글을 한국어로 번역해 줘. 이미 한국어면 영어로 번역해 줘.' },
   { label: '요약', text: '이 글을 짧게 요약해 줘.' },
   { label: '쉽게 설명', text: '이 글을 배경지식이 없는 사람도 알도록 쉽게 설명해 줘.' },
 ] as const
 
-// @doc: docs/design/AiChat.md#6-화면
+// @doc: knowledge/semantic/design/AiChat.md#6-화면
 export interface ChatContext {
   text: string
   page: number | null
@@ -20,7 +20,7 @@ export interface ChatContext {
 const DEPS = { chatAi, fetchAiKey }
 
 // 리더 대화 칸의 상태. 새 글로 시작하면 지난 대화는 버린다.
-// @doc: docs/design/AiChat.md#6-화면
+// @doc: knowledge/semantic/design/AiChat.md#6-화면
 export function createAiChatState(paperId: number, deps = DEPS) {
   const state = reactive({
     context: null as ChatContext | null,

@@ -1,7 +1,7 @@
 """논문 PDF의 가져오기, 보관, 내려주기.
 
-@doc: docs/design/Reader.md#2-pdf-가져오기
-@doc: docs/design/Reader.md#3-보관
+@doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
+@doc: knowledge/semantic/design/Reader.md#3-보관
 """
 
 import difflib
@@ -24,7 +24,7 @@ from jjabtero.models import Paper, PaperPdf
 from jjabtero.pdf_versions import available_versions
 from jjabtero.titles import normalize
 
-# @doc: docs/design/Reader.md#2-pdf-가져오기
+# @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
 MAX_PDF_BYTES = 100 * 1024 * 1024
 PDF_FOLDER = "pdfs"
 _PDF_MAGIC = b"%PDF-"
@@ -35,21 +35,21 @@ _ARXIV_ABS = re.compile(r"^https?://(?:www\.)?arxiv\.org/abs/(.+?)/?$", re.IGNOR
 class NotPdfError(ValueError):
     """받거나 올린 내용이 PDF가 아니다.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
     """
 
 
 class PdfTooLargeError(ValueError):
     """PDF가 크기 제한(100MB)을 넘는다.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
     """
 
 
 class DriveFilesLike(Protocol):
     """PDF 보관이 쓰는 드라이브 동기화의 모양.
 
-    @doc: docs/design/Reader.md#3-보관
+    @doc: knowledge/semantic/design/Reader.md#3-보관
     """
 
     def put_file(self, subfolder: str, name: str, data: bytes) -> str | None: ...
@@ -60,7 +60,7 @@ class DriveFilesLike(Protocol):
 def check_pdf(data: bytes) -> None:
     """PDF 내용인지와 크기를 확인한다.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
     """
     if len(data) > MAX_PDF_BYTES:
         raise PdfTooLargeError("PDF가 100MB를 넘습니다.")
@@ -80,8 +80,8 @@ def _oa_pdf_url(work: dict) -> str | None:
 def open_access_pdf_url(http: httpx2.Client, openalex_id: str | None, doi: str | None) -> tuple[str, str] | None:
     """OpenAlex ID와 DOI로 공개 PDF 주소와 출처(`openalex`, `arxiv`)를 찾는다. 없으면 `None`이다.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
-    @doc: docs/design/ReaderCitations.md#4-논문-찾기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/ReaderCitations.md#4-논문-찾기
     """
     match = _ARXIV_DOI.match(doi or "")
     if match:
@@ -104,12 +104,12 @@ def open_access_pdf_url(http: httpx2.Client, openalex_id: str | None, doi: str |
 def open_pdf_url(http: httpx2.Client, paper: Paper) -> tuple[str, str] | None:
     """논문의 공개 PDF 주소와 출처(`openalex`, `arxiv`)를 찾는다. 없으면 `None`이다.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
     """
     return open_access_pdf_url(http, paper.openalex_id, paper.doi)
 
 
-# @doc: docs/design/Reader.md#2-pdf-가져오기
+# @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
 ALTERNATIVE_MIN_SIMILARITY = 0.85
 ALTERNATIVE_MIN_OVERLAP = 0.5
 ALTERNATIVE_YEARS = 5
@@ -119,7 +119,7 @@ ALTERNATIVE_LIMIT = 3
 class OpenVersion(BaseModel):
     """서재 논문과 비슷한 공개판 하나.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
     """
 
     openalex_id: str
@@ -140,7 +140,7 @@ def title_similarity(a: str, b: str) -> float:
 
     본제목(쌍점 앞) 글자 비슷함이 0.85 이상이고 두 낱말 이상이거나, 전체 제목 낱말(앞 5글자) 겹침이 0.5 이상이어야 한다.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
     """
     main_a, main_b = normalize(a.split(":")[0]), normalize(b.split(":")[0])
     ratio = difflib.SequenceMatcher(None, main_a, main_b).ratio()
@@ -160,7 +160,7 @@ def _surname(name: str) -> str:
 def open_alternatives(http: httpx2.Client, paper: Paper) -> list[OpenVersion]:
     """같은 첫 저자의 공개 논문 가운데 제목이 비슷한 것을 비슷함 순으로 3건까지 찾는다.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
     """
     authors = paper.author_names
     surname = _surname(authors[0]) if authors else ""
@@ -213,7 +213,7 @@ def open_alternatives(http: httpx2.Client, paper: Paper) -> list[OpenVersion]:
 def download_pdf(http: httpx2.Client, url: str) -> bytes:
     """주소에서 PDF를 받는다. 크기 제한을 넘으면 받다가 멈춘다.
 
-    @doc: docs/design/Reader.md#2-pdf-가져오기
+    @doc: knowledge/semantic/design/Reader.md#2-pdf-가져오기
     """
     chunks: list[bytes] = []
     size = 0
@@ -232,7 +232,7 @@ def download_pdf(http: httpx2.Client, url: str) -> bytes:
 class PdfStore:
     """PDF의 로컬 사본과 드라이브 보관.
 
-    @doc: docs/design/Reader.md#3-보관
+    @doc: knowledge/semantic/design/Reader.md#3-보관
     """
 
     def __init__(self, local_dir: Path, drive: DriveFilesLike) -> None:
@@ -249,8 +249,8 @@ class PdfStore:
 
         같은 내용의 판이 이미 있으면 새로 더하지 않고 출처와 고른 시각만 바꾼다.
 
-        @doc: docs/design/Reader.md#3-보관
-        @doc: docs/design/PdfVersions.md#4-저장
+        @doc: knowledge/semantic/design/Reader.md#3-보관
+        @doc: knowledge/semantic/design/PdfVersions.md#4-저장
         """
         check_pdf(data)
         sha256 = hashlib.sha256(data).hexdigest()
@@ -286,7 +286,7 @@ class PdfStore:
     def read(self, pdf: PaperPdf) -> bytes | None:
         """PDF 내용을 돌려준다. 로컬 사본이 없으면 드라이브에서 받아 둔다.
 
-        @doc: docs/design/Reader.md#3-보관
+        @doc: knowledge/semantic/design/Reader.md#3-보관
         """
         path = self._local(pdf.sha256)
         if path.exists():
@@ -304,7 +304,7 @@ class PdfStore:
 class PdfOut(BaseModel):
     """논문 PDF 정보 응답.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
 
     paper_id: int
@@ -318,7 +318,7 @@ class PdfOut(BaseModel):
     def from_pdf(cls, pdf: PaperPdf) -> "PdfOut":
         """모델 객체를 응답으로 바꾼다.
 
-        @doc: docs/design/Reader.md#5-api
+        @doc: knowledge/semantic/design/Reader.md#5-api
         """
         return cls(
             paper_id=pdf.paper_id,
@@ -330,7 +330,7 @@ class PdfOut(BaseModel):
         )
 
 
-# @doc: docs/design/Reader.md#5-api
+# @doc: knowledge/semantic/design/Reader.md#5-api
 router = APIRouter(prefix="/api/papers")
 
 
@@ -346,8 +346,8 @@ def _paper(session: Session, paper_id: int) -> Paper:
     return paper
 
 
-# @doc: docs/design/PdfVersions.md#5-api
-# @doc: docs/design/Reader.md#5-api
+# @doc: knowledge/semantic/design/PdfVersions.md#5-api
+# @doc: knowledge/semantic/design/Reader.md#5-api
 VERSION_PATTERN = r"^[0-9a-f]{64}$"
 
 
@@ -360,8 +360,8 @@ def read_pdf(
 ) -> Response:
     """`GET /api/papers/{paper_id}/pdf`를 처리한다. `version`(SHA-256)을 주면 그 판, 없으면 지금 판이다.
 
-    @doc: docs/design/Reader.md#5-api
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
     pdf = _paper(session, paper_id).pdf_version(version)
     data = request.app.state.pdfs.read(pdf) if pdf is not None else None
@@ -376,8 +376,8 @@ class FetchIn(BaseModel):
     """공개 PDF 받기의 선택 입력. `openalex_id`를 주면 그 공개판의 PDF를, `version`을 주면 받을 수 있는 판 가운데
     그 이름(`arxiv:v3`, `url:<주소>`)의 판을 받는다.
 
-    @doc: docs/design/Reader.md#5-api
-    @doc: docs/design/PdfVersions.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/PdfVersions.md#5-api
     """
 
     openalex_id: str | None = Field(default=None, pattern=r"^W\d+$")
@@ -390,7 +390,7 @@ def pdf_alternatives(
 ) -> list[OpenVersion]:
     """`GET /api/papers/{paper_id}/pdf/alternatives`를 처리한다.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
     paper = _paper(session, paper_id)
     try:
@@ -408,7 +408,7 @@ def fetch_pdf(
 ) -> PdfOut:
     """`POST /api/papers/{paper_id}/pdf/fetch`를 처리한다.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
     paper = _paper(session, paper_id)
     http = request.app.state.http_client
@@ -445,7 +445,7 @@ def fetch_pdf(
 async def upload_pdf(paper_id: int, request: Request) -> PdfOut:
     """`PUT /api/papers/{paper_id}/pdf`를 처리한다. 본문이 PDF 내용이다.
 
-    @doc: docs/design/Reader.md#5-api
+    @doc: knowledge/semantic/design/Reader.md#5-api
     """
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > MAX_PDF_BYTES:

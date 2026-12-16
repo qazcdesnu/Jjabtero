@@ -1,4 +1,4 @@
-// @doc: docs/design/Citations.md#6-api와-화면
+// @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 
 import { reactive } from 'vue'
 import {
@@ -14,8 +14,8 @@ import {
   type PaperInput,
 } from './api'
 
-// @doc: docs/design/Citations.md#6-api와-화면
-// @doc: docs/design/ReaderCitations.md#5-상자
+// @doc: knowledge/semantic/design/Citations.md#6-api와-화면
+// @doc: knowledge/semantic/design/ReaderCitations.md#5-상자
 export function citedWorkInput(work: CitedWork): PaperInput {
   return {
     title: work.title ?? work.openalex_id,
@@ -30,7 +30,7 @@ export function citedWorkInput(work: CitedWork): PaperInput {
   }
 }
 
-// @doc: docs/design/Citations.md#6-api와-화면
+// @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 export function relationReasons(work: {
   cites_paper: boolean
   cited_by_paper: boolean
@@ -45,7 +45,7 @@ export function relationReasons(work: {
   return reasons
 }
 
-// @doc: docs/design/Citations.md#6-api와-화면
+// @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 export function directionTag(
   direction: Direction | 'mixed' | null,
   basis: DirectionBasis | null = null,
@@ -62,7 +62,7 @@ export function directionTag(
   return null
 }
 
-// @doc: docs/design/Citations.md#6-api와-화면
+// @doc: knowledge/semantic/design/Citations.md#6-api와-화면
 export function createCitationListState(
   onAdded: () => Promise<void> | void,
   deps = { fetchPaperCitations, fetchPaperRelated, addPaper },

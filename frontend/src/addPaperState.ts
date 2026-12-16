@@ -1,12 +1,12 @@
 // 직접 추가 창의 상태와 동작
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 
 import { reactive } from 'vue'
 import { DuplicatePaperError, addPaper, deletePaper, lookupDoi, uploadPdf, type Paper, type SearchResult } from './api'
 import { emptyForm, formProblem, infoFromForm, type PaperInfoForm } from './paperInfoForm'
 import { readPdfInfo } from './pdfInfo'
 
-// @doc: docs/design/AddPaper.md#5-화면
+// @doc: knowledge/semantic/design/AddPaper.md#5-화면
 export function createAddPaperState(deps = { readPdfInfo, addPaper, uploadPdf, deletePaper, lookupDoi }) {
   const state = reactive({
     form: emptyForm(),

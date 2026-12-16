@@ -1,6 +1,6 @@
 """Alembic 마이그레이션 환경.
 
-@doc: docs/design/Library.md#3-스키마-변경
+@doc: knowledge/semantic/design/Library.md#3-스키마-변경
 """
 
 from alembic import context
@@ -14,7 +14,7 @@ target_metadata = Base.metadata
 def run_migrations_offline() -> None:
     """SQL 문을 출력하는 오프라인 모드로 마이그레이션한다.
 
-    @doc: docs/design/Library.md#3-스키마-변경
+    @doc: knowledge/semantic/design/Library.md#3-스키마-변경
     """
     context.configure(
         url=f"sqlite:///{default_db_path()}",
@@ -29,7 +29,7 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     """데이터베이스에 연결해 마이그레이션한다.
 
-    @doc: docs/design/Library.md#3-스키마-변경
+    @doc: knowledge/semantic/design/Library.md#3-스키마-변경
     """
     # upgrade_database가 연결을 넘기면 그것을 쓰고, Alembic 명령으로 실행하면 기본 경로에 연결한다.
     connection = context.config.attributes.get("connection")

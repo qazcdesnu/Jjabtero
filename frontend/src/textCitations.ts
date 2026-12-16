@@ -1,9 +1,9 @@
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 // 링크 주석이 없는 PDF에서 글자만으로 참고문헌 항목과 본문 인용 표시를 찾는다.
 
 import type { Rect } from './annotations'
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export interface PageText {
   page: number
   // 쪽의 PDF 좌표 범위 [왼쪽, 아래, 오른쪽, 위]
@@ -11,11 +11,11 @@ export interface PageText {
   pieces: { str: string; x: number; y: number; width: number; height: number; font?: string }[]
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 // 글의 너비를 잰다(글꼴 계열은 조각의 `font`). 브라우저는 캔버스로 재고, 없으면 글자 수로 본다.
 export type MeasureText = (text: string, font?: string) => number
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export interface TextLine {
   page: number
   x: number
@@ -24,7 +24,7 @@ export interface TextLine {
   text: string
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export interface ReferenceEntry {
   number: number | null
   surname: string
@@ -37,7 +37,7 @@ export interface ReferenceEntry {
   bottom: number
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export interface TextMarker {
   entry: number
   rects: Rect[]
@@ -48,7 +48,7 @@ const HEADING = /^(?:\d+\.?\s*)?(?:references|bibliography|참고\s*문헌)$/i
 const STOP_WORD = /^(?:[A-Z]\.?\s+)?(?:appendix|appendices|supplementary)\b/i
 const STOP_CAPS = /^[A-Z](?:\.\d+)*\s+[A-Z][A-Z\s:,-]{3,}$/
 const NUMBERED = /^\s*(?:\[(\d{1,4})\]|(\d{1,4})\.\s)/
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 // 번호 양식에서 다음 항목 번호는 앞 번호보다 크고 이만큼 안이다. "2025. URL …"처럼 연도로 시작하는 이어지는 줄을 항목으로 보지 않기 위해서다.
 export const NUMBER_STEP = 3
 const YEAR = /(?:19|20)\d{2}/g
@@ -62,7 +62,7 @@ function normalizeName(text: string): string {
     .toLowerCase()
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function pageLines(page: PageText): TextLine[] {
   const pieces = page.pieces.filter((piece) => piece.str.trim())
   pieces.sort((a, b) => (Math.abs(a.y - b.y) <= 2 ? a.x - b.x : b.y - a.y))
@@ -88,7 +88,7 @@ function bodyLines(page: PageText): TextLine[] {
   return pageLines(page).filter((line) => line.y > bottom + margin && line.y < top - margin && !/^\d+$/.test(line.text))
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function hasReferenceHeading(page: PageText): boolean {
   return bodyLines(page).some(isHeading)
 }
@@ -98,7 +98,7 @@ function isHeading(line: TextLine): boolean {
   return HEADING.test(line.text) || HEADING.test(line.text.replace(/\s+/g, ''))
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function firstSurname(text: string): string {
   const body = text.replace(NUMBERED, '').trim()
   const head = body.split(/,|\.\s|\s(?:and|&)\s/)[0].trim()
@@ -127,7 +127,7 @@ function entryNumber(match: RegExpExecArray | null, bracket: boolean): number | 
   return value === undefined ? null : Number(value)
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function referenceEntries(pages: PageText[]): ReferenceEntry[] {
   const lines = dropRunningLines(pages.flatMap(bodyLines))
   let start = -1
@@ -232,7 +232,7 @@ function rectFor(page: PageText, piece: PageText['pieces'][number], start: numbe
   }
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function authorYearEntry(entries: ReferenceEntry[], surname: string, year: string, letter = ''): number {
   const name = normalizeName(surname)
   const same = entries.flatMap((entry, index) => (entry.surname === name && entry.years.includes(year) ? [index] : []))
@@ -249,7 +249,7 @@ export function authorYearEntry(entries: ReferenceEntry[], surname: string, year
 const NUMERIC_MARKER = /\[\s*(\d{1,4}(?:\s*[,;–-]\s*\d{1,4})*)\s*\]/g
 const AUTHOR_YEAR = /(\p{Lu}[\p{L}'’-]+)(?:\s+et\s+al\.?|\s+(?:and|&)\s+\p{Lu}[\p{L}'’-]+)?,?\s*\(?((?:19|20)\d{2})([a-z])?/gu
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function inReferences(page: number, y: number, entries: ReferenceEntry[]): boolean {
   if (entries.length === 0) return false
   const first = entries[0]
@@ -259,7 +259,7 @@ export function inReferences(page: number, y: number, entries: ReferenceEntry[])
   return afterStart && beforeEnd
 }
 
-// @doc: docs/design/ReaderCitations.md#2-인용-표시-찾기
+// @doc: knowledge/semantic/design/ReaderCitations.md#2-인용-표시-찾기
 export function findMarkers(page: PageText, entries: ReferenceEntry[], measure: MeasureText = countChars): TextMarker[] {
   if (entries.length === 0) return []
   const numbered = entries.some((entry) => entry.number !== null)

@@ -1,6 +1,6 @@
 """구글 드라이브 연결과 동기화 API.
 
-@doc: docs/design/DriveSync.md#6-api
+@doc: knowledge/semantic/design/DriveSync.md#6-api
 """
 
 from typing import Literal
@@ -21,7 +21,7 @@ _LOCAL_ORIGINS = ("http://127.0.0.1", "http://localhost")
 class ResolveRequest(BaseModel):
     """충돌 풀기 요청.
 
-    @doc: docs/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
     """
 
     choice: Literal["remote", "local"]
@@ -41,7 +41,7 @@ def _safe_return_to(value: str | None) -> str:
 def drive_status(request: Request) -> SyncStatus:
     """`GET /api/drive/status`를 처리한다.
 
-    @doc: docs/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
     """
     return _drive(request).status()
 
@@ -50,7 +50,7 @@ def drive_status(request: Request) -> SyncStatus:
 def connect(request: Request, return_to: str | None = None) -> RedirectResponse:
     """`GET /api/drive/connect`를 처리한다.
 
-    @doc: docs/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
     """
     redirect_uri = f"{request.base_url}api/drive/callback"
     try:
@@ -66,7 +66,7 @@ def callback(
 ) -> RedirectResponse:
     """`GET /api/drive/callback`을 처리한다.
 
-    @doc: docs/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
     """
     if error or not code:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"드라이브 연결이 취소되었습니다: {error}")
@@ -85,7 +85,7 @@ def callback(
 def sync_now(request: Request) -> SyncStatus:
     """`POST /api/drive/sync`를 처리한다.
 
-    @doc: docs/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
     """
     return _drive(request).sync()
 
@@ -94,7 +94,7 @@ def sync_now(request: Request) -> SyncStatus:
 def check_now(request: Request) -> SyncStatus:
     """`POST /api/drive/check`를 처리한다. 드라이브가 바뀌었을 때만 맞춘다.
 
-    @doc: docs/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
     """
     return _drive(request).check()
 
@@ -103,7 +103,7 @@ def check_now(request: Request) -> SyncStatus:
 def resolve(request: Request, body: ResolveRequest) -> SyncStatus:
     """`POST /api/drive/resolve`를 처리한다.
 
-    @doc: docs/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
     """
     return _drive(request).resolve(body.choice)
 
@@ -112,6 +112,6 @@ def resolve(request: Request, body: ResolveRequest) -> SyncStatus:
 def disconnect(request: Request) -> SyncStatus:
     """`POST /api/drive/disconnect`를 처리한다.
 
-    @doc: docs/design/DriveSync.md#6-api
+    @doc: knowledge/semantic/design/DriveSync.md#6-api
     """
     return _drive(request).disconnect()

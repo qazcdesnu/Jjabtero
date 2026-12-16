@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/LibraryStats.md#5-화면 -->
+<!-- @doc: knowledge/semantic/design/LibraryStats.md#5-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Chip from 'primevue/chip'

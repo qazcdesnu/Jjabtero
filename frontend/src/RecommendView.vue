@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/Citations.md#6-api와-화면 -->
+<!-- @doc: knowledge/semantic/design/Citations.md#6-api와-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Message from 'primevue/message'

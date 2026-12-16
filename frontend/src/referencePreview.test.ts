@@ -1,5 +1,5 @@
-// @doc: docs/design/ReaderCitations.md#6-테스트
-// @doc: docs/design/Reader.md#8-테스트
+// @doc: knowledge/semantic/design/ReaderCitations.md#6-테스트
+// @doc: knowledge/semantic/design/Reader.md#8-테스트
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DuplicatePaperError, NoOpenPdfError, type CitedWork, type OpenVersion, type ReferenceMatch } from './api'

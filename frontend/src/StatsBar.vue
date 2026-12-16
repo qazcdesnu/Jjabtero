@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/LibraryStats.md#5-화면 -->
+<!-- @doc: knowledge/semantic/design/LibraryStats.md#5-화면 -->
 <script setup lang="ts">
 import { BarChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'

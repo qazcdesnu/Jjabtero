@@ -1,6 +1,6 @@
 """test_pdfs 단위·통합 테스트가 함께 쓰는 도우미.
 
-@doc: docs/design/Reader.md#8-테스트
+@doc: knowledge/semantic/design/Reader.md#8-테스트
 """
 
 from pathlib import Path
@@ -19,7 +19,7 @@ PDF = b"%PDF-1.7\n" + b"x" * 100
 class FakeWeb:
     """OpenAlex와 PDF 주소에 답하는 가짜 웹.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
 
     def __init__(self, oa_url: str | None = "https://example.org/a.pdf", body: bytes = PDF) -> None:
@@ -40,7 +40,7 @@ class FakeWeb:
 def make_app(tmp_path: Path, web: FakeWeb, drive: FakeDrive | None = None, connected: bool = True):
     """가짜 웹과 가짜 드라이브를 쓰는 앱. 드라이브는 연결된 상태로 둔다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     paths = DrivePaths(tmp_path / "client.json", tmp_path / "token.json", tmp_path / "state.json", tmp_path / "backups")
     if connected:
@@ -61,6 +61,6 @@ def make_app(tmp_path: Path, web: FakeWeb, drive: FakeDrive | None = None, conne
 def add_paper(client: TestClient, **fields) -> int:
     """서재에 논문을 넣고 ID를 돌려준다.
 
-    @doc: docs/design/Reader.md#8-테스트
+    @doc: knowledge/semantic/design/Reader.md#8-테스트
     """
     return client.post("/api/papers", json={"title": "T", **fields}).json()["id"]

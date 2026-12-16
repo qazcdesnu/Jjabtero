@@ -1,6 +1,6 @@
 """사용자 설정의 저장과 API를 검증한다.
 
-@doc: docs/design/Settings.md#5-테스트
+@doc: knowledge/semantic/design/Settings.md#5-테스트
 """
 
 from pathlib import Path
@@ -15,7 +15,7 @@ from jjabtero.app import create_app
 def client(tmp_path: Path) -> tuple[TestClient, list[str]]:
     """임시 데이터베이스를 쓰는 앱의 테스트 클라이언트와 드라이브 올리기 예약 기록.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     app = create_app(frontend_dist=tmp_path / "missing", db_path=tmp_path / "library.db")
     pushes: list[str] = []
@@ -26,7 +26,7 @@ def client(tmp_path: Path) -> tuple[TestClient, list[str]]:
 def test_api_lists_settings_with_metadata(client: tuple[TestClient, list[str]]) -> None:
     """`GET /api/settings`는 항목마다 이름, 설명, 값, 기본값, 범위를 돌려준다.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     test_client, _ = client
     response = test_client.get("/api/settings")
@@ -40,7 +40,7 @@ def test_api_lists_settings_with_metadata(client: tuple[TestClient, list[str]]) 
 def test_api_update_saves_and_schedules_push(client: tuple[TestClient, list[str]]) -> None:
     """`PUT /api/settings`는 저장하고 바뀐 목록을 돌려주며 드라이브 올리기를 예약한다.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     test_client, pushes = client
     response = test_client.put("/api/settings", json={"citing_limit": 25})
@@ -53,7 +53,7 @@ def test_api_update_saves_and_schedules_push(client: tuple[TestClient, list[str]
 def test_api_rejects_invalid_with_422(client: tuple[TestClient, list[str]]) -> None:
     """잘못된 값은 422와 이유로 거절하고 드라이브 올리기를 예약하지 않는다.
 
-    @doc: docs/design/Settings.md#5-테스트
+    @doc: knowledge/semantic/design/Settings.md#5-테스트
     """
     test_client, pushes = client
     response = test_client.put("/api/settings", json={"citing_limit": 0})

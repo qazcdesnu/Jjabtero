@@ -1,7 +1,7 @@
 // 고른 로컬 PDF에서 서지 정보를 읽는다(직접 추가 창의 미리 채우기)
-// @doc: docs/design/AddPaper.md#3-pdf-정보-읽기
+// @doc: knowledge/semantic/design/AddPaper.md#3-pdf-정보-읽기
 
-// @doc: docs/design/AddPaper.md#3-pdf-정보-읽기
+// @doc: knowledge/semantic/design/AddPaper.md#3-pdf-정보-읽기
 export interface PdfInfo {
   title: string
   authors: string[]
@@ -13,7 +13,7 @@ export interface PdfInfo {
 const JUNK_TITLE = /(\.(pdf|docx?|tex|dvi)$)|^microsoft word\s*-|^untitled$/i
 
 // 문서 정보의 제목이 쓸 만하면 그것을, 아니면 파일 이름에서 .pdf를 뺀 글을 쓴다
-// @doc: docs/design/AddPaper.md#3-pdf-정보-읽기
+// @doc: knowledge/semantic/design/AddPaper.md#3-pdf-정보-읽기
 export function titleFrom(infoTitle: unknown, fileName: string): string {
   const title = typeof infoTitle === 'string' ? infoTitle.trim() : ''
   if (title && !JUNK_TITLE.test(title)) return title
@@ -21,7 +21,7 @@ export function titleFrom(infoTitle: unknown, fileName: string): string {
 }
 
 // 문서 정보의 저자를 ;, and, &로 나눈다. 쉼표는 "성, 이름"과 헷갈려 나누지 않는다
-// @doc: docs/design/AddPaper.md#3-pdf-정보-읽기
+// @doc: knowledge/semantic/design/AddPaper.md#3-pdf-정보-읽기
 export function splitAuthors(infoAuthor: unknown): string[] {
   if (typeof infoAuthor !== 'string') return []
   return infoAuthor
@@ -31,7 +31,7 @@ export function splitAuthors(infoAuthor: unknown): string[] {
 }
 
 // 글에서 처음 나오는 DOI를 찾는다. 끝의 마침표, 쉼표, 닫는 괄호는 뺀다
-// @doc: docs/design/AddPaper.md#3-pdf-정보-읽기
+// @doc: knowledge/semantic/design/AddPaper.md#3-pdf-정보-읽기
 export function findDoi(text: string): string | null {
   const found = /\b10\.\d{4,9}\/\S+/.exec(text)
   return found ? found[0].replace(/[.,;:)\]}>'"]+$/, '') : null
@@ -39,7 +39,7 @@ export function findDoi(text: string): string | null {
 
 // pdf.js로 문서 정보, 쪽 수, 앞쪽 두 쪽의 DOI를 읽는다. 읽지 못하면 파일 이름만 제목으로 쓴다.
 // pdf.js는 여기서 불러, 첫 화면 번들에 넣지 않는다.
-// @doc: docs/design/AddPaper.md#3-pdf-정보-읽기
+// @doc: knowledge/semantic/design/AddPaper.md#3-pdf-정보-읽기
 export async function readPdfInfo(file: File): Promise<PdfInfo> {
   try {
     const [{ getDocument, GlobalWorkerOptions }, { default: workerUrl }] = await Promise.all([

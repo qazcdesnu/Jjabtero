@@ -1,6 +1,6 @@
 """외부 논문 검색을 검증한다.
 
-@doc: docs/design/PaperSearch.md#5-테스트
+@doc: knowledge/semantic/design/PaperSearch.md#5-테스트
 """
 
 import httpx2
@@ -13,7 +13,7 @@ from jjabtero.search import SOURCES, SearchResult, author_names, relevance, sear
 def test_search_openalex_maps_fields() -> None:
     """OpenAlex 결과의 항목을 바꾸고, 제목 없는 결과는 버린다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     results = search_openalex(make_client(fixed_responses), "attention", 10)
     assert [result.title for result in results] == [
@@ -34,7 +34,7 @@ def test_search_openalex_maps_fields() -> None:
 def test_search_openalex_sends_query_and_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
     """검색어와 결과 수를 보내고, 환경 변수가 있으면 API 키를 붙인다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     monkeypatch.setenv("OPENALEX_API_KEY", "secret")
     seen: list[httpx2.Request] = []
@@ -51,7 +51,7 @@ def test_search_openalex_sends_query_and_api_key(monkeypatch: pytest.MonkeyPatch
 def test_search_arxiv_maps_fields_and_doi() -> None:
     """arXiv 결과의 공백을 정리하고, DOI가 없으면 arXiv DOI를 만든다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     first, second = search_arxiv(make_client(fixed_responses), "attention", 10)
     assert first.title == "Attention Is All You Need"
@@ -66,7 +66,7 @@ def test_search_arxiv_maps_fields_and_doi() -> None:
 def test_search_arxiv_drops_stopwords_from_query() -> None:
     """낱말을 AND로 잇고 불용어는 빼며, 모두 불용어면 그대로 쓴다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     queries: list[str] = []
 
@@ -86,7 +86,7 @@ def test_search_arxiv_drops_stopwords_from_query() -> None:
 def test_search_papers_merges_and_removes_duplicate_doi() -> None:
     """검색원 순서대로 잇고, 앞 결과와 DOI가 같은 결과는 뺀다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     response = search_papers(make_client(fixed_responses), "attention", ["openalex", "arxiv"], 10)
     assert [(result.source, result.title) for result in response.results] == [
@@ -101,7 +101,7 @@ def test_search_papers_merges_and_removes_duplicate_doi() -> None:
 def test_search_papers_reports_failed_source() -> None:
     """한 검색원이 실패해도 나머지 결과를 돌려주고 실패를 알린다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
 
     def handler(request: httpx2.Request) -> httpx2.Response:
@@ -117,7 +117,7 @@ def test_search_papers_reports_failed_source() -> None:
 def test_search_papers_reports_unparsable_response() -> None:
     """해석할 수 없는 응답도 실패로 알린다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     client = make_client(lambda request: httpx2.Response(200, text="not xml"))
     response = search_papers(client, "attention", ["arxiv"], 10)
@@ -128,7 +128,7 @@ def test_search_papers_reports_unparsable_response() -> None:
 def result(title: str, authors: list[str] | None = None, source: str = "openalex", year: int | None = None) -> SearchResult:
     """검색 결과 하나.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     return SearchResult(source=source, source_id=title, title=title, authors=authors or [], item_type="other", year=year)
 
@@ -136,7 +136,7 @@ def result(title: str, authors: list[str] | None = None, source: str = "openalex
 def test_author_names_split() -> None:
     """저자 검색어를 쉼표, 세미콜론, &, and로 나눈다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     assert author_names("Robeyns, Szummer; Aitchison") == ["Robeyns", "Szummer", "Aitchison"]
     assert author_names("Maxime Robeyns and Laurence Aitchison") == ["Maxime Robeyns", "Laurence Aitchison"]
@@ -146,7 +146,7 @@ def test_author_names_split() -> None:
 def test_relevance_prefers_exact_title_then_phrase_then_words() -> None:
     """제목이 같으면 가장 높고, 검색어가 제목 안에 있으면 다음, 그 밖에는 낱말 비율이다. 일반 검색은 저자도 본다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     query = "a self-improving coding agent"
     exact = relevance(result("A Self-Improving Coding Agent"), query)
@@ -162,7 +162,7 @@ def test_relevance_prefers_exact_title_then_phrase_then_words() -> None:
 def test_relevance_author_mode_counts_found_authors() -> None:
     """저자 검색은 찾는 저자 가운데 결과에 있는 비율이고, 이름 낱말이 모두 한 저자에 있어야 한다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     paper = result("X", ["Maxime Robeyns", "Martin Szummer", "Laurence Aitchison"])
     assert relevance(paper, "Robeyns, Aitchison", "author") == 1.0
@@ -173,7 +173,7 @@ def test_relevance_author_mode_counts_found_authors() -> None:
 def test_modes_change_queries() -> None:
     """제목·저자 검색은 OpenAlex 필터와 arXiv ti:, au:로 바꿔 보낸다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     sent: list[httpx2.Request] = []
 
@@ -198,7 +198,7 @@ def test_modes_change_queries() -> None:
 def test_search_papers_sorts_by_relevance(monkeypatch: pytest.MonkeyPatch) -> None:
     """검색원 순서와 상관없이 제목이 같은 결과를 맨 앞에 두고, 저자 검색은 같은 점수끼리 최신 논문을 앞에 둔다.
 
-    @doc: docs/design/PaperSearch.md#5-테스트
+    @doc: knowledge/semantic/design/PaperSearch.md#5-테스트
     """
     found = {
         "openalex": [result("Self-Improving AI Coding Agents"), result("Unrelated Paper", year=2026)],

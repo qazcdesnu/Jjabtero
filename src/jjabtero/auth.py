@@ -1,6 +1,6 @@
 """본인 전용 로그인.
 
-@doc: docs/design/Auth.md#1-방식
+@doc: knowledge/semantic/design/Auth.md#1-방식
 """
 
 import os
@@ -35,7 +35,7 @@ router = APIRouter(prefix="/api/auth")
 class AuthConfigError(Exception):
     """로그인 설정이 잘못되었다.
 
-    @doc: docs/design/Auth.md#2-켜고-끄기
+    @doc: knowledge/semantic/design/Auth.md#2-켜고-끄기
     """
 
 
@@ -43,7 +43,7 @@ class AuthConfigError(Exception):
 class AuthSettings:
     """로그인 설정.
 
-    @doc: docs/design/Auth.md#2-켜고-끄기
+    @doc: knowledge/semantic/design/Auth.md#2-켜고-끄기
     """
 
     allowed_email: str | None = None
@@ -54,14 +54,14 @@ class AuthSettings:
     def enabled(self) -> bool:
         """허용 이메일이 있으면 로그인이 켜진다.
 
-        @doc: docs/design/Auth.md#2-켜고-끄기
+        @doc: knowledge/semantic/design/Auth.md#2-켜고-끄기
         """
         return bool(self.allowed_email)
 
     def validate(self) -> None:
         """로그인이 켜졌는데 서명 키가 없거나 짧으면 `AuthConfigError`를 던진다.
 
-        @doc: docs/design/Auth.md#2-켜고-끄기
+        @doc: knowledge/semantic/design/Auth.md#2-켜고-끄기
         """
         if self.enabled and len(self.session_secret or "") < _MIN_SECRET_LENGTH:
             raise AuthConfigError(
@@ -72,7 +72,7 @@ class AuthSettings:
 def auth_settings_from_env() -> AuthSettings:
     """환경 변수에서 로그인 설정을 읽는다.
 
-    @doc: docs/design/Auth.md#2-켜고-끄기
+    @doc: knowledge/semantic/design/Auth.md#2-켜고-끄기
     """
     email = os.environ.get("JJABTERO_ALLOWED_EMAIL", "").strip() or None
     return AuthSettings(
@@ -85,7 +85,7 @@ def auth_settings_from_env() -> AuthSettings:
 class Me(BaseModel):
     """로그인 상태.
 
-    @doc: docs/design/Auth.md#5-api
+    @doc: knowledge/semantic/design/Auth.md#5-api
     """
 
     enabled: bool
@@ -107,7 +107,7 @@ async def require_login(
 ) -> Response:
     """로그인이 켜져 있으면 공개 예외 밖의 `/api` 요청을 로그인한 경우에만 통과시킨다.
 
-    @doc: docs/design/Auth.md#4-막는-범위
+    @doc: knowledge/semantic/design/Auth.md#4-막는-범위
     """
     path = request.url.path
     if (
@@ -130,7 +130,7 @@ def _safe_path(value: str | None) -> str:
 def me(request: Request) -> Me:
     """`GET /api/auth/me`를 처리한다.
 
-    @doc: docs/design/Auth.md#5-api
+    @doc: knowledge/semantic/design/Auth.md#5-api
     """
     return Me(enabled=_settings(request).enabled, email=_logged_in_email(request))
 
@@ -139,7 +139,7 @@ def me(request: Request) -> Me:
 def login(request: Request, return_to: str | None = None) -> RedirectResponse:
     """`GET /api/auth/login`을 처리한다.
 
-    @doc: docs/design/Auth.md#5-api
+    @doc: knowledge/semantic/design/Auth.md#5-api
     """
     if not _settings(request).enabled:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "로그인이 꺼져 있습니다.")
@@ -163,7 +163,7 @@ def callback(
 ) -> RedirectResponse:
     """`GET /api/auth/callback`을 처리한다.
 
-    @doc: docs/design/Auth.md#5-api
+    @doc: knowledge/semantic/design/Auth.md#5-api
     """
     settings = _settings(request)
     if not settings.enabled:
@@ -192,7 +192,7 @@ def callback(
 def logout(request: Request) -> Me:
     """`POST /api/auth/logout`을 처리한다.
 
-    @doc: docs/design/Auth.md#5-api
+    @doc: knowledge/semantic/design/Auth.md#5-api
     """
     if _settings(request).enabled:
         request.session.clear()

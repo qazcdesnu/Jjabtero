@@ -1,6 +1,6 @@
 """논문의 PDF 연결 테이블을 만든다.
 
-@doc: docs/design/Library.md#3-스키마-변경
+@doc: knowledge/semantic/design/Library.md#3-스키마-변경
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ depends_on = None
 def upgrade() -> None:
     """스키마를 이 리비전으로 올린다.
 
-    @doc: docs/design/Library.md#3-스키마-변경
+    @doc: knowledge/semantic/design/Library.md#3-스키마-변경
     """
     op.create_table(
         "paper_pdfs",
@@ -33,6 +33,6 @@ def upgrade() -> None:
 def downgrade() -> None:
     """스키마를 이전 리비전으로 되돌린다.
 
-    @doc: docs/design/Library.md#3-스키마-변경
+    @doc: knowledge/semantic/design/Library.md#3-스키마-변경
     """
     op.drop_table("paper_pdfs")

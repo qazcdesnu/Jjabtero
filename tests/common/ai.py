@@ -1,6 +1,6 @@
 """test_ai 단위·통합 테스트가 함께 쓰는 도우미.
 
-@doc: docs/design/AiChat.md#7-테스트
+@doc: knowledge/semantic/design/AiChat.md#7-테스트
 """
 
 

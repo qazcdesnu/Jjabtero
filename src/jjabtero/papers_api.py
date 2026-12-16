@@ -1,8 +1,8 @@
 """논문 검색, 추가, 목록, 삭제 API.
 
-@doc: docs/design/PaperSearch.md#3-api
-@doc: docs/design/LibraryView.md#1-api
-@doc: docs/design/ReadingStatus.md#2-저장-함수와-api
+@doc: knowledge/semantic/design/PaperSearch.md#3-api
+@doc: knowledge/semantic/design/LibraryView.md#1-api
+@doc: knowledge/semantic/design/ReadingStatus.md#2-저장-함수와-api
 """
 
 from collections.abc import Iterator
@@ -54,7 +54,7 @@ def _http_client(request: Request) -> httpx2.Client:
 class PaperOut(BaseModel):
     """논문 응답.
 
-    @doc: docs/design/PaperSearch.md#3-api
+    @doc: knowledge/semantic/design/PaperSearch.md#3-api
     """
 
     id: int
@@ -84,8 +84,8 @@ class PaperOut(BaseModel):
     def from_paper(cls, paper: Paper, topic: Topic | None = None) -> "PaperOut":
         """모델 객체를 응답으로 바꾼다. 학문은 인용 캐시에서 찾은 `topic`에서 온다.
 
-        @doc: docs/design/PaperSearch.md#3-api
-        @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+        @doc: knowledge/semantic/design/PaperSearch.md#3-api
+        @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
         """
         topic = topic or Topic()
         return cls(
@@ -116,7 +116,7 @@ class PaperOut(BaseModel):
 def papers_out(request: Request, papers: list[Paper]) -> list[PaperOut]:
     """논문들을 인용 캐시의 학문과 함께 응답으로 바꾼다. 학문은 한 번에 찾는다.
 
-    @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+    @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
     """
     topics = request.app.state.citations.topics({paper.openalex_id for paper in papers if paper.openalex_id})
     return [PaperOut.from_paper(paper, topics.get(paper.openalex_id or "")) for paper in papers]
@@ -125,7 +125,7 @@ def papers_out(request: Request, papers: list[Paper]) -> list[PaperOut]:
 def paper_out(request: Request, paper: Paper) -> PaperOut:
     """논문 하나를 인용 캐시의 학문과 함께 응답으로 바꾼다.
 
-    @doc: docs/design/LibraryStats.md#32-openalex-학문세부-학문
+    @doc: knowledge/semantic/design/LibraryStats.md#32-openalex-학문세부-학문
     """
     return papers_out(request, [paper])[0]
 
@@ -141,7 +141,7 @@ def search(
 ) -> SearchResponse:
     """`GET /api/search`를 처리한다.
 
-    @doc: docs/design/PaperSearch.md#3-api
+    @doc: knowledge/semantic/design/PaperSearch.md#3-api
     """
     query = q.strip()
     if not query:
@@ -169,7 +169,7 @@ def lookup_by_doi(
 ) -> SearchResult:
     """`GET /api/lookup/doi`를 처리한다. OpenAlex에서 DOI 하나의 정보를 찾는다.
 
-    @doc: docs/design/AddPaper.md#4-api
+    @doc: knowledge/semantic/design/AddPaper.md#4-api
     """
     try:
         normalized = normalize_doi(doi)
@@ -191,7 +191,7 @@ def create_paper(
 ) -> PaperOut:
     """`POST /api/papers`를 처리한다.
 
-    @doc: docs/design/PaperSearch.md#3-api
+    @doc: knowledge/semantic/design/PaperSearch.md#3-api
     """
     try:
         paper = add_paper(session, data)
@@ -208,7 +208,7 @@ def create_paper(
 def read_papers(request: Request, session: Annotated[Session, Depends(_session)]) -> list[PaperOut]:
     """`GET /api/papers`를 처리한다.
 
-    @doc: docs/design/LibraryView.md#1-api
+    @doc: knowledge/semantic/design/LibraryView.md#1-api
     """
     return papers_out(request, list_papers(session))
 
@@ -219,7 +219,7 @@ def remove_paper(
 ) -> Response:
     """`DELETE /api/papers/{paper_id}`를 처리한다.
 
-    @doc: docs/design/LibraryView.md#1-api
+    @doc: knowledge/semantic/design/LibraryView.md#1-api
     """
     try:
         delete_paper(session, paper_id)
@@ -238,7 +238,7 @@ def change_info(
 ) -> PaperOut:
     """`PUT /api/papers/{paper_id}`를 처리한다. 서지 정보만 바꾼다.
 
-    @doc: docs/design/AddPaper.md#4-api
+    @doc: knowledge/semantic/design/AddPaper.md#4-api
     """
     try:
         paper = update_info(session, paper_id, info)
@@ -262,7 +262,7 @@ def change_reading(
 ) -> PaperOut:
     """`PATCH /api/papers/{paper_id}`를 처리한다.
 
-    @doc: docs/design/ReadingStatus.md#2-저장-함수와-api
+    @doc: knowledge/semantic/design/ReadingStatus.md#2-저장-함수와-api
     """
     try:
         paper = update_reading(session, paper_id, update)

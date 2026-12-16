@@ -1,6 +1,6 @@
 """태그 붙이기·떼기, 이름 바꾸기·지우기.
 
-@doc: docs/design/Tags.md#3-api
+@doc: knowledge/semantic/design/Tags.md#3-api
 """
 
 import re
@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from jjabtero.models import Paper, Tag, paper_tags
 from jjabtero.papers_api import PaperOut, paper_out
 
-# @doc: docs/design/Tags.md#2-태그-이름-규칙
+# @doc: knowledge/semantic/design/Tags.md#2-태그-이름-규칙
 MAX_TAG_LENGTH = 50
 _SPACES = re.compile(r"\s+")
 
@@ -24,14 +24,14 @@ _SPACES = re.compile(r"\s+")
 class TagNameError(ValueError):
     """태그 이름이 규칙에 맞지 않는다.
 
-    @doc: docs/design/Tags.md#2-태그-이름-규칙
+    @doc: knowledge/semantic/design/Tags.md#2-태그-이름-규칙
     """
 
 
 def clean_tags(names: Iterable[str]) -> list[str]:
     """태그 이름을 다듬는다. 빈칸을 정리하고, 빈 이름과 겹친 이름을 빼며, 50자를 넘으면 `TagNameError`다.
 
-    @doc: docs/design/Tags.md#2-태그-이름-규칙
+    @doc: knowledge/semantic/design/Tags.md#2-태그-이름-규칙
     """
     cleaned: list[str] = []
     for name in names:
@@ -57,7 +57,7 @@ def _touch(paper: Paper) -> None:
 def drop_unused_tags(session: Session) -> None:
     """어느 논문에도 붙지 않은 태그를 지운다.
 
-    @doc: docs/design/Tags.md#2-태그-이름-규칙
+    @doc: knowledge/semantic/design/Tags.md#2-태그-이름-규칙
     """
     session.flush()
     used = select(paper_tags.c.tag_id)
@@ -68,7 +68,7 @@ def drop_unused_tags(session: Session) -> None:
 def set_paper_tags(session: Session, paper: Paper, names: Iterable[str]) -> Paper:
     """논문의 태그를 이 목록으로 바꾼다.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
     wanted = clean_tags(names)
     if sorted(wanted) != paper.tag_names:
@@ -82,7 +82,7 @@ def set_paper_tags(session: Session, paper: Paper, names: Iterable[str]) -> Pape
 def apply_tags(session: Session, papers: list[Paper], add: Iterable[str], remove: Iterable[str]) -> int:
     """여러 논문에 태그를 붙이고 뗀다. 바뀐 논문 수를 돌려준다.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
     adding = clean_tags(add)
     removing = set(clean_tags(remove))
@@ -104,7 +104,7 @@ def apply_tags(session: Session, papers: list[Paper], add: Iterable[str], remove
 def rename_tag(session: Session, old: str, new: str) -> int:
     """태그 이름을 바꾼다. 새 이름의 태그가 이미 있으면 합친다. 바뀐 논문 수를 돌려준다.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
     tag = session.scalar(select(Tag).where(Tag.name == old))
     if tag is None:
@@ -132,7 +132,7 @@ def rename_tag(session: Session, old: str, new: str) -> int:
 def delete_tag(session: Session, name: str) -> int:
     """모든 논문에서 태그를 떼고 지운다. 뗀 논문 수를 돌려준다.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
     tag = session.scalar(select(Tag).where(Tag.name == name))
     if tag is None:
@@ -149,7 +149,7 @@ def delete_tag(session: Session, name: str) -> int:
 class TagsIn(BaseModel):
     """논문 하나의 태그 목록.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
 
     tags: list[str]
@@ -158,7 +158,7 @@ class TagsIn(BaseModel):
 class ApplyIn(BaseModel):
     """여러 논문에 붙이고 뗄 태그.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
 
     paper_ids: list[int] = Field(min_length=1)
@@ -169,7 +169,7 @@ class ApplyIn(BaseModel):
 class RenameIn(BaseModel):
     """새 태그 이름.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
 
     name: str
@@ -178,13 +178,13 @@ class RenameIn(BaseModel):
 class ChangedOut(BaseModel):
     """바뀐 논문 수.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
 
     changed: int
 
 
-# @doc: docs/design/Tags.md#3-api
+# @doc: knowledge/semantic/design/Tags.md#3-api
 router = APIRouter(prefix="/api")
 
 
@@ -203,7 +203,7 @@ def put_paper_tags(
 ) -> PaperOut:
     """`PUT /api/papers/{paper_id}/tags`를 처리한다.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
     paper = session.get(Paper, paper_id)
     if paper is None:
@@ -220,7 +220,7 @@ def put_paper_tags(
 def post_apply_tags(body: ApplyIn, request: Request, session: Annotated[Session, Depends(_session)]) -> ChangedOut:
     """`POST /api/tags/apply`를 처리한다.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
     papers = [session.get(Paper, paper_id) for paper_id in dict.fromkeys(body.paper_ids)]
     missing = [paper_id for paper_id, paper in zip(dict.fromkeys(body.paper_ids), papers, strict=True) if paper is None]
@@ -239,7 +239,7 @@ def post_apply_tags(body: ApplyIn, request: Request, session: Annotated[Session,
 def patch_tag(name: str, body: RenameIn, request: Request, session: Annotated[Session, Depends(_session)]) -> ChangedOut:
     """`PATCH /api/tags/{name}`을 처리한다.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
     try:
         changed = rename_tag(session, name, body.name)
@@ -255,7 +255,7 @@ def patch_tag(name: str, body: RenameIn, request: Request, session: Annotated[Se
 def remove_tag(name: str, request: Request, session: Annotated[Session, Depends(_session)]) -> ChangedOut:
     """`DELETE /api/tags/{name}`을 처리한다.
 
-    @doc: docs/design/Tags.md#3-api
+    @doc: knowledge/semantic/design/Tags.md#3-api
     """
     try:
         changed = delete_tag(session, name)

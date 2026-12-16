@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/PaperSearch.md#4-화면 -->
+<!-- @doc: knowledge/semantic/design/PaperSearch.md#4-화면 -->
 <script setup lang="ts">
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'

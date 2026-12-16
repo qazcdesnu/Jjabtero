@@ -1,6 +1,6 @@
 """AI 대화의 마스터 키, API 키 암호화 저장, 모델 고르기를 검증한다.
 
-@doc: docs/design/AiChat.md#7-테스트
+@doc: knowledge/semantic/design/AiChat.md#7-테스트
 """
 
 import json
@@ -35,7 +35,7 @@ MODELS = {
 class GeminiWeb:
     """Gemini 모델 목록에 답하는 가짜 웹. 받은 요청을 모은다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
 
     def __init__(self, status: int = 200) -> None:
@@ -66,7 +66,7 @@ def _rows(tmp_path: Path, client: TestClient) -> dict[str, str]:
 def test_register_encrypts_key_and_never_returns_it(tmp_path: Path) -> None:
     """등록하면 구글에 머리글로 확인하고, 암호화한 값과 끝 네 글자만 저장하며 응답에 키가 없다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     web = GeminiWeb()
     client, data_dir = _client(tmp_path, web)
@@ -92,7 +92,7 @@ def test_register_encrypts_key_and_never_returns_it(tmp_path: Path) -> None:
 def test_register_rejected_key_saves_nothing(tmp_path: Path) -> None:
     """구글이 키를 거절하면 400이고 아무것도 저장하지 않는다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     client, _ = _client(tmp_path, GeminiWeb(status=400))
     response = client.put("/api/ai/key", json={"api_key": API_KEY})
@@ -104,7 +104,7 @@ def test_register_rejected_key_saves_nothing(tmp_path: Path) -> None:
 def test_change_delete_and_model(tmp_path: Path) -> None:
     """키를 바꿔도 고른 모델은 남고, 목록 밖 모델은 거절하며, 지우면 키만 사라진다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     client, _ = _client(tmp_path, GeminiWeb())
     client.put("/api/ai/key", json={"api_key": API_KEY})
@@ -129,7 +129,7 @@ def test_change_delete_and_model(tmp_path: Path) -> None:
 def test_key_from_other_master_key_is_locked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """다른 마스터 키로 암호화한 키는 등록됨이지만 쓸 수 없다고 보인다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     client, _ = _client(tmp_path, GeminiWeb())
     client.put("/api/ai/key", json={"api_key": API_KEY})
@@ -145,7 +145,7 @@ def test_key_from_other_master_key_is_locked(tmp_path: Path, monkeypatch: pytest
 def test_server_without_master_key_refuses(tmp_path: Path) -> None:
     """로그인이 켜진 서버에서는 마스터 키 파일을 만들지 않고 503으로 거절한다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     client, data_dir = _client(tmp_path, GeminiWeb())
     client.app.state.auth = type("Auth", (), {"enabled": True})()  # type: ignore[attr-defined]
@@ -157,7 +157,7 @@ def test_server_without_master_key_refuses(tmp_path: Path) -> None:
 class ChatWeb(GeminiWeb):
     """모델 목록과 대화에 답하는 가짜 Gemini. 대화 응답은 `reply`로 정한다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
 
     def __init__(self, reply: dict | None = None, chat_status: int = 200) -> None:
@@ -197,7 +197,7 @@ CHAT = {
 def test_chat_sends_context_and_history(tmp_path: Path) -> None:
     """고른 글과 쪽, 논문 제목은 시스템 지시로, 주고받은 말은 차례로 보내고 생각 부분은 뺀 답을 돌려준다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     web = ChatWeb()
     client, paper_id = _chat_client(tmp_path, web)
@@ -219,7 +219,7 @@ def test_chat_sends_context_and_history(tmp_path: Path) -> None:
 def test_chat_errors(tmp_path: Path) -> None:
     """없는 논문은 404, 마지막 말이 사용자 것이 아니면 422, Gemini 실패와 빈 답은 502, 키가 없으면 409다.
 
-    @doc: docs/design/AiChat.md#7-테스트
+    @doc: knowledge/semantic/design/AiChat.md#7-테스트
     """
     client, paper_id = _chat_client(tmp_path, ChatWeb(chat_status=429))
     assert client.post("/api/ai/chat", json={"paper_id": 9999, **CHAT}).status_code == 404

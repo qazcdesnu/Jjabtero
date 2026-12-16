@@ -1,4 +1,4 @@
-<!-- @doc: docs/design/UiLayout.md#5-나중에-불러오는-화면 -->
+<!-- @doc: knowledge/semantic/design/UiLayout.md#5-나중에-불러오는-화면 -->
 <script setup lang="ts">
 import Button from 'primevue/button'
 
